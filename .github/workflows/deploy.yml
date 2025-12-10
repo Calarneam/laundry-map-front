@@ -19,8 +19,10 @@ jobs:
 
       - name: Deploy to server
         run: |
-          ssh -i ~/.ssh/deploy_key -p ${{ secrets.PORT || 22 }} ${{ secrets.USERNAME }}@${{ secrets.HOST }} << 'EOF'
+          ssh -i ~/.ssh/deploy_key -p ${{ secrets.PORT || 22 }} ${{ secrets.USER }}@${{ secrets.HOST }} << 'EOF'
             cd /var/www/laundrymap-front
+            git config --global --add safe.directory /var/www/laundrymap-front
+            sudo chown -R $USER:$USER /var/www/laundrymap-front
             git pull origin main
             npm install
             npm run build
