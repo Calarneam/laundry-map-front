@@ -21,10 +21,7 @@ jobs:
         run: |
           ssh -i ~/.ssh/deploy_key -p ${{ secrets.PORT || 22 }} ${{ secrets.USERNAME }}@${{ secrets.HOST }} << 'EOF'
             cd /var/www/laundrymap-front
-            git config --global --add safe.directory /var/www/laundrymap-front
-            sudo chown -R $USER:$USER /var/www/laundrymap-front
-            ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
-            git pull origin main || echo "Git pull failed, continuing with existing code"
+            git pull origin main
             npm install
             npm run build
           EOF
