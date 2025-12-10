@@ -10,16 +10,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Setup SSH Key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H ${{ secrets.HOST }} >> ~/.ssh/known_hosts
+
       - name: Deploy to server
-        uses: appleboy/ssh-action@v1.0.0
-        with:
-          host: ${{ secrets.HOST }}
-          username: ${{ secrets.USER }}
-          password: ${{ secrets.PASSWORD }}
-          port: ${{ secrets.PORT || 22 }}
-          debug: true
-          script: |
+        run: |
+          ssh -i ~/.ssh/deploy_key -p ${{ secrets.PORT || 22 }} ${{ secrets.USER }}@${{ secrets.HOST }} << 'EOF'
             cd /var/www/laundrymap-front
             git pull origin main
             npm install
             npm run build
+          EOF
