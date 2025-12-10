@@ -21,6 +21,7 @@ jobs:
         run: |
           ssh -i ~/.ssh/deploy_key -p ${{ secrets.PORT || 22 }} ${{ secrets.USERNAME }}@${{ secrets.HOST }} << 'EOF'
             cd /var/www/laundrymap-front
+            git reset --hard
             git pull origin main
             npm install
             npm run build
