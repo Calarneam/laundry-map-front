@@ -1,0 +1,14 @@
+{
+  "app": {
+    "title": "Laundry Map",
+    "comingSoon": "Bientôt disponible..."
+  },
+  "language": {
+    "label": "Langue",
+    "english": "Anglais",
+    "french": "Français"
+  },
+  "accessibility": {
+    "videoBackground": "Vidéo d'arrière-plan montrant une laverie automatique"
+  }
+}

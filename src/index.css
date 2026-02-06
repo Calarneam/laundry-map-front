@@ -21,6 +21,10 @@ a {
 a:hover {
   color: #535bf2;
 }
+a:focus {
+  outline: 2px solid #646cff;
+  outline-offset: 2px;
+}
 
 body {
   margin: 0;
@@ -50,6 +54,24 @@ button:hover {
 button:focus,
 button:focus-visible {
   outline: 4px auto -webkit-focus-ring-color;
+}
+
+/* Skip to main content link for screen readers */
+.skip-to-main {
+  position: absolute;
+  left: -9999px;
+  z-index: 999;
+}
+
+.skip-to-main:focus {
+  left: 50%;
+  transform: translateX(-50%);
+  top: 0;
+  background: #646cff;
+  color: white;
+  padding: 0.5em 1em;
+  text-decoration: none;
+  border-radius: 0 0 8px 8px;
 }
 
 @media (prefers-color-scheme: light) {
