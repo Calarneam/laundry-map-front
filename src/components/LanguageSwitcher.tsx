@@ -7,7 +7,6 @@ function LanguageSwitcher() {
   const changeLanguage = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const newLanguage = event.target.value;
     i18n.changeLanguage(newLanguage);
-    document.documentElement.lang = newLanguage;
   };
 
   return (

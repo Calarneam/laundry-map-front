@@ -9,6 +9,7 @@
     "french": "Français"
   },
   "accessibility": {
-    "videoBackground": "Vidéo d'arrière-plan montrant une laverie automatique"
+    "videoBackground": "Vidéo d'arrière-plan montrant une laverie automatique",
+    "skipToMainContent": "Aller au contenu principal"
   }
 }
