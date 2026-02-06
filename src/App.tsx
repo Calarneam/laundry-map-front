@@ -9,7 +9,7 @@ function App() {
 
   return (
     <>
-      <a href="#main-content" className="skip-to-main">Skip to main content</a>
+      <a href="#main-content" className="skip-to-main">{t('accessibility.skipToMainContent')}</a>
       <LanguageSwitcher />
       <video 
         className="video-background" 

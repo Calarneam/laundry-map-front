@@ -9,6 +9,7 @@
     "french": "French"
   },
   "accessibility": {
-    "videoBackground": "Background video showing an automatic laundry facility"
+    "videoBackground": "Background video showing an automatic laundry facility",
+    "skipToMainContent": "Skip to main content"
   }
 }
