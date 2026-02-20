@@ -1,20 +1,24 @@
 ---
-name: Feature request
-about: Suggest an idea for this project
-title: ''
-labels: ''
+name: '🚀 Tâche / User Story'
+about: Créer une tâche pour le Front ou le Back
+title: '[US-XX] Nom de la tâche'
+labels: 'type: feature'
 assignees: ''
 
 ---
 
-**Is your feature request related to a problem? Please describe.**
-A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]
+## 📖 Description
+*Référence au backlog : US # (ex: US 11 - API WI-LINE)*
+*En tant que [Rôle], je veux [Action] afin de [Bénéfice].*
 
-**Describe the solution you'd like**
-A clear and concise description of what you want to happen.
+## 🛠 To-Do List (Checklist)
+- [ ] Sous-tâche technique 1
+- [ ] Sous-tâche technique 2
+- [ ] Tests unitaires / Vérification manuelle
 
-**Describe alternatives you've considered**
-A clear and concise description of any alternative solutions or features you've considered.
+## 🔗 Lien Cross-Repo
+*Si cette tâche nécessite une modification côté [Front/Back], mettez le lien vers l'autre issue ici :*
+- Lien : # (ou URL du ticket sur l'autre repo)
 
-**Additional context**
-Add any other context or screenshots about the feature request here.
+## 📝 Notes complémentaires
+*Screenshots, documentation API, ou contraintes particulières.*
