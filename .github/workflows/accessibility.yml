@@ -46,6 +46,12 @@ jobs:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           LHCI_RESULT: ${{ steps.lhci.outputs.result }}
           LHCI_STATUS: ${{ steps.lhci.outcome }}
+          PUSHER: ${{ github.actor }}
+          BRANCH: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+          RUN_ID: ${{ github.run_id }}
         run: |
           if [ "$LHCI_STATUS" = "success" ]; then
             COLOR=3066993
@@ -57,38 +63,38 @@ jobs:
             STATUS_TEXT="Failed"
           fi
 
-          PUSHER="${{ github.actor }}"
-          BRANCH="${{ github.ref_name }}"
-          REPO="${{ github.repository }}"
-          COMMIT_SHA="${{ github.sha }}"
           SHORT_SHA="${COMMIT_SHA:0:7}"
-          COMMIT_MSG=$(echo '${{ github.event.head_commit.message }}' | head -1 | sed 's/"/\\"/g')
           COMMIT_URL="https://github.com/${REPO}/commit/${COMMIT_SHA}"
-          RUN_URL="https://github.com/${REPO}/actions/runs/${{ github.run_id }}"
+          RUN_URL="https://github.com/${REPO}/actions/runs/${RUN_ID}"
 
-          # Truncate LHCI output for Discord embed (max ~1000 chars)
-          LHCI_SUMMARY=$(echo "$LHCI_RESULT" | head -20 | cut -c1-1000 | sed 's/"/\\"/g' | sed ':a;N;$!ba;s/\n/\\n/g')
+          # Sanitize commit message for JSON (first line only)
+          SAFE_MSG=$(echo "$COMMIT_MSG" | head -1 | sed 's/\\/\\\\/g; s/"/\\"/g; s/\t/\\t/g')
 
-          PAYLOAD=$(cat <<EOJSON
+          # Truncate LHCI output for Discord embed
+          LHCI_SUMMARY=$(echo "$LHCI_RESULT" | head -20 | cut -c1-1000 | sed 's/\\/\\\\/g; s/"/\\"/g; s/\t/\\t/g' | sed ':a;N;$!ba;s/\n/\\n/g')
+
+          TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+          # Build JSON payload via jq for safe escaping
+          cat > /tmp/discord-payload.json <<EOJSON
           {
             "embeds": [{
               "title": "${STATUS_EMOJI} Accessibility Check — ${STATUS_TEXT}",
               "color": ${COLOR},
               "fields": [
-                { "name": "👤 Pushed by", "value": "**${PUSHER}**", "inline": true },
-                { "name": "🌿 Branch", "value": "\`${BRANCH}\`", "inline": true },
-                { "name": "📝 Commit", "value": "[\`${SHORT_SHA}\`](${COMMIT_URL}) ${COMMIT_MSG}", "inline": false },
-                { "name": "📊 Lighthouse Results", "value": "\`\`\`\n${LHCI_SUMMARY}\n\`\`\`", "inline": false },
-                { "name": "🔗 Details", "value": "[Voir le workflow](${RUN_URL})", "inline": false }
+                { "name": "Pushed by", "value": "**${PUSHER}**", "inline": true },
+                { "name": "Branch", "value": "${BRANCH}", "inline": true },
+                { "name": "Commit", "value": "[${SHORT_SHA}](${COMMIT_URL}) ${SAFE_MSG}", "inline": false },
+                { "name": "Lighthouse Results", "value": "```\n${LHCI_SUMMARY}\n```", "inline": false },
+                { "name": "Details", "value": "[Voir le workflow](${RUN_URL})", "inline": false }
               ],
-              "timestamp": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+              "timestamp": "${TIMESTAMP}"
             }]
           }
           EOJSON
-          )
 
-          curl -H "Content-Type: application/json" \
-               -d "$PAYLOAD" \
+          curl -s -H "Content-Type: application/json" \
+               -d @/tmp/discord-payload.json \
                "$DISCORD_WEBHOOK"
 
       - name: Fail if Lighthouse failed
