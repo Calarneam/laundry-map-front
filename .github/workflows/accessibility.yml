@@ -28,6 +28,9 @@ jobs:
       - name: Build project
         run: npm run build
 
+      - name: Discover routes from build
+        run: node scripts/discover-routes.js
+
       - name: Serve and run Lighthouse CI
         id: lhci
         run: |
@@ -43,7 +46,8 @@ jobs:
       - name: Notify Discord
         if: always()
         env:
-          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_CHANNEL_ID: "1435585361572139081"
           LHCI_RESULT: ${{ steps.lhci.outputs.result }}
           LHCI_STATUS: ${{ steps.lhci.outcome }}
           PUSHER: ${{ github.actor }}
@@ -96,9 +100,11 @@ jobs:
           }
           EOJSON
 
-          curl -s -H "Content-Type: application/json" \
+          curl -s -X POST \
+               -H "Authorization: Bot ${DISCORD_BOT_TOKEN}" \
+               -H "Content-Type: application/json" \
                -d @/tmp/discord-payload.json \
-               "$DISCORD_WEBHOOK"
+               "https://discord.com/api/v10/channels/${DISCORD_CHANNEL_ID}/messages"
 
       - name: Fail if Lighthouse failed
         if: steps.lhci.outcome == 'failure'

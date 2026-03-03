@@ -1,9 +1,24 @@
+const fs = require('fs');
+const path = require('path');
+
+// Load discovered URLs from build, fallback to homepage
+const urlsFile = path.resolve(__dirname, '.lhci-urls.json');
+let urls = ['http://localhost:9123/'];
+if (fs.existsSync(urlsFile)) {
+  try {
+    urls = JSON.parse(fs.readFileSync(urlsFile, 'utf-8'));
+    console.log(`Lighthouse will test ${urls.length} URL(s):`, urls);
+  } catch (e) {
+    console.warn('Failed to read .lhci-urls.json, using default homepage');
+  }
+}
+
 module.exports = {
   ci: {
     collect: {
       // Serve the built files and run Lighthouse against them
       staticDistDir: './dist',
-      url: ['http://localhost/'],
+      url: urls,
       numberOfRuns: 1,
     },
     assert: {
