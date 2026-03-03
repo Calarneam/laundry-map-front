@@ -41,7 +41,7 @@ jobs:
         continue-on-error: true
 
       - name: Notify Discord
-        if: always()
+        if: steps.lhci.outcome == 'failure'
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           LHCI_STATUS: ${{ steps.lhci.outcome }}
