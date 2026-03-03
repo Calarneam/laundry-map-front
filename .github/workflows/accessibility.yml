@@ -75,9 +75,12 @@ jobs:
 
           TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
-          # Build JSON payload via jq for safe escaping
+          # Ping all team members
+          MENTIONS="<@292347888187473920> <@654214579102023710> <@356873947771568132> <@353429345508786178>"
+
           cat > /tmp/discord-payload.json <<EOJSON
           {
+            "content": "${MENTIONS}",
             "embeds": [{
               "title": "${STATUS_EMOJI} Accessibility Check — ${STATUS_TEXT}",
               "color": ${COLOR},
