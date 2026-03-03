@@ -1,0 +1,15 @@
+{
+  "app": {
+    "title": "Laundry Map",
+    "comingSoon": "Coming soon..."
+  },
+  "language": {
+    "label": "Language",
+    "english": "English",
+    "french": "French"
+  },
+  "accessibility": {
+    "videoBackground": "Background video showing an automatic laundry facility",
+    "skipToMainContent": "Skip to main content"
+  }
+}
