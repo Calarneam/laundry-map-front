@@ -46,8 +46,7 @@ jobs:
       - name: Notify Discord
         if: always()
         env:
-          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
-          DISCORD_CHANNEL_ID: "1435585361572139081"
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           LHCI_RESULT: ${{ steps.lhci.outputs.result }}
           LHCI_STATUS: ${{ steps.lhci.outcome }}
           PUSHER: ${{ github.actor }}
@@ -100,11 +99,9 @@ jobs:
           }
           EOJSON
 
-          curl -s -X POST \
-               -H "Authorization: Bot ${DISCORD_BOT_TOKEN}" \
-               -H "Content-Type: application/json" \
+          curl -s -H "Content-Type: application/json" \
                -d @/tmp/discord-payload.json \
-               "https://discord.com/api/v10/channels/${DISCORD_CHANNEL_ID}/messages"
+               "$DISCORD_WEBHOOK"
 
       - name: Fail if Lighthouse failed
         if: steps.lhci.outcome == 'failure'
