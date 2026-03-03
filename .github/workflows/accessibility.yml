@@ -35,10 +35,7 @@ jobs:
         id: lhci
         run: |
           npm install -g @lhci/cli@0.14.x
-          lhci autorun 2>&1 | tee lhci-output.txt
-          echo "result<<EOF" >> $GITHUB_OUTPUT
-          tail -40 lhci-output.txt >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          lhci autorun 2>&1 | tee lhci-output.txt || true
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
         continue-on-error: true
@@ -47,7 +44,6 @@ jobs:
         if: always()
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-          LHCI_RESULT: ${{ steps.lhci.outputs.result }}
           LHCI_STATUS: ${{ steps.lhci.outcome }}
           PUSHER: ${{ github.actor }}
           BRANCH: ${{ github.ref_name }}
@@ -73,8 +69,30 @@ jobs:
           # Sanitize commit message for JSON (first line only)
           SAFE_MSG=$(echo "$COMMIT_MSG" | head -1 | sed 's/\\/\\\\/g; s/"/\\"/g; s/\t/\\t/g')
 
-          # Truncate LHCI output for Discord embed
-          LHCI_SUMMARY=$(echo "$LHCI_RESULT" | head -20 | cut -c1-1000 | sed 's/\\/\\\\/g; s/"/\\"/g; s/\t/\\t/g' | sed ':a;N;$!ba;s/\n/\\n/g')
+          # Read LHCI output and extract scores
+          REPORT_LINK=""
+          SCORE_PERF="N/A"
+          SCORE_A11Y="N/A"
+          SCORE_BP="N/A"
+          SCORE_SEO="N/A"
+          if [ -f lhci-output.txt ]; then
+            REPORT_LINK=$(grep -oP 'https://storage\.googleapis\.com[^\s]*\.html' lhci-output.txt | head -1 || true)
+            # Extract scores (lhci outputs lines like: "Performance: 95", "Accessibility: 100", etc.)
+            SCORE_PERF=$(grep -oP 'Performance:\s*\K[0-9]+' lhci-output.txt | tail -1 || echo "N/A")
+            SCORE_A11Y=$(grep -oP 'Accessibility:\s*\K[0-9]+' lhci-output.txt | tail -1 || echo "N/A")
+            SCORE_BP=$(grep -oP 'Best.Practices:\s*\K[0-9]+' lhci-output.txt | tail -1 || echo "N/A")
+            SCORE_SEO=$(grep -oP 'SEO:\s*\K[0-9]+' lhci-output.txt | tail -1 || echo "N/A")
+          fi
+
+          # Emoji helper: green >= 90, orange >= 50, red < 50
+          score_emoji() {
+            local s=$1
+            if [ "$s" = "N/A" ]; then echo "⚪"; elif [ "$s" -ge 90 ]; then echo "🟢"; elif [ "$s" -ge 50 ]; then echo "🟠"; else echo "🔴"; fi
+          }
+          EMOJI_PERF=$(score_emoji "$SCORE_PERF")
+          EMOJI_A11Y=$(score_emoji "$SCORE_A11Y")
+          EMOJI_BP=$(score_emoji "$SCORE_BP")
+          EMOJI_SEO=$(score_emoji "$SCORE_SEO")
 
           TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
@@ -91,8 +109,11 @@ jobs:
                 { "name": "Pushed by", "value": "**${PUSHER}**", "inline": true },
                 { "name": "Branch", "value": "${BRANCH}", "inline": true },
                 { "name": "Commit", "value": "[${SHORT_SHA}](${COMMIT_URL}) ${SAFE_MSG}", "inline": false },
-                { "name": "Lighthouse Results", "value": "```\n${LHCI_SUMMARY}\n```", "inline": false },
-                { "name": "Details", "value": "[Voir le workflow](${RUN_URL})", "inline": false }
+                { "name": "${EMOJI_PERF} Performance", "value": "**${SCORE_PERF}**/100", "inline": true },
+                { "name": "${EMOJI_A11Y} Accessibility", "value": "**${SCORE_A11Y}**/100", "inline": true },
+                { "name": "${EMOJI_BP} Best Practices", "value": "**${SCORE_BP}**/100", "inline": true },
+                { "name": "${EMOJI_SEO} SEO", "value": "**${SCORE_SEO}**/100", "inline": true },
+                { "name": "Details", "value": "[Voir le workflow](${RUN_URL})${REPORT_LINK:+\n[Voir le rapport Lighthouse](${REPORT_LINK})}", "inline": false }
               ],
               "timestamp": "${TIMESTAMP}"
             }]
