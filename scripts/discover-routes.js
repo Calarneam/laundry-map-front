@@ -8,9 +8,12 @@
  * Output: writes .lhci-urls.json to project root
  */
 
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
+import http from 'http';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const DIST_DIR = path.resolve(__dirname, '..', 'dist');
 const PORT = 9123;
