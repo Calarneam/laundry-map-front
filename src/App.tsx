@@ -23,7 +23,6 @@ function App() {
         <h1>{t('app.title')}</h1>
         <p>{t('app.comingSoon')}</p>
       </main>
-      de la merde
     </>
   )
 }
