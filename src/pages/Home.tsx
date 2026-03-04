@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+
 function Home() {
   return (
     <>
@@ -5,6 +7,7 @@ function Home() {
       <main id="main-content" className="content">
         <h1>Laundry Map</h1>
         <p>Home Page</p>
+        <Button variant="outline">Click me</Button>
       </main>
     </>
   );
