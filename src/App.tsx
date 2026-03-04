@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import LanguageSwitcher from './components/LanguageSwitcher';
 import { useDocumentLang } from './hooks/useDocumentLang';
 import './App.css'
 
@@ -10,7 +9,6 @@ function App() {
   return (
     <>
       <a href="#main-content" className="skip-to-main">{t('accessibility.skipToMainContent')}</a>
-      <LanguageSwitcher />
       <video 
         className="video-background" 
         autoPlay 
