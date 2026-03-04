@@ -21,19 +21,14 @@ jobs:
 
       - name: Install dependencies
         run: |
-          cd laundry-map-front
           rm -rf node_modules package-lock.json || true
           npm install
 
       - name: Run lint
-        run: |
-          cd laundry-map-front
-          npm run lint
+        run: npm run lint
 
       - name: Run build
-        run: |
-          cd laundry-map-front
-          npm run build
+        run: npm run build
 
       - name: Archive build output
         uses: actions/upload-artifact@v4

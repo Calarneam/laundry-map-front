@@ -10,6 +10,9 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
       - name: Setup SSH Key
         run: |
           mkdir -p ~/.ssh
@@ -19,14 +22,11 @@ jobs:
 
       - name: Install dependencies
         run: |
-          cd laundry-map-front
           rm -rf node_modules package-lock.json || true
           npm install
 
       - name: Run lint
-        run: |
-          cd laundry-map-front
-          npm run lint
+        run: npm run lint
 
       - name: Deploy to server
         id: perform_deploy
@@ -35,7 +35,6 @@ jobs:
             cd /var/www/laundrymap-front
             git reset --hard
             git pull origin main
-            cd laundry-map-front
             npm install
             npm run build
           EOF
