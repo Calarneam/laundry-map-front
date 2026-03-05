@@ -30,7 +30,11 @@ import { InputGroup, InputGroupText } from "@/components/ui/input-group";
 import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
-import { Bold, Italic } from "lucide-react";
+import { Bold, Italic, Sliders, Wifi, ParkingCircle, Shirt, Bath, Accessibility, ShieldCheck } from "lucide-react";
+import { IconButton } from "@/components/ui/icon-button";
+import { MapPin } from "@/components/ui/map-pin";
+import { SearchInput } from "@/components/ui/search-input";
+import { FeatureCard } from "@/components/ui/feature-card";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
     return (
@@ -68,6 +72,31 @@ function ComponentsLibrary() {
                 {/* BUTTON GOOGLE */}
                 <Section title="ButtonGoogle">
                     <ButtonGoogle />
+                </Section>
+
+                <Section title="SearchInput">
+                    <SearchInput placeholder="Rechercher..." className="w-64" />
+                </Section>
+
+                <Section title="IconButton">
+                    <IconButton aria-label="Filtres" icon={<Sliders className="size-5" />} rotate={90} />
+                </Section>
+
+                <Section title="MapPin">
+                    <MapPin label="Laverie A" />
+                    <MapPin size="sm" label="Laverie B" />
+                    <MapPin size="lg" label="Laverie C" className="ml-2" />
+                </Section>
+
+                <Section title="FeatureCard">
+                    <div className="grid w-full max-w-md grid-cols-2 gap-3">
+                        <FeatureCard icon={<Wifi className="size-5" />} label="Wi-Fi" />
+                        <FeatureCard icon={<ParkingCircle className="size-5" />} label="Parking" />
+                        <FeatureCard icon={<Shirt className="size-5" />} label="Lessive" />
+                        <FeatureCard icon={<Bath className="size-5" />} label="WC" />
+                        <FeatureCard icon={<Accessibility className="size-5" />} label="Accès PMR" />
+                        <FeatureCard icon={<ShieldCheck className="size-5" />} label="Sécurité" />
+                    </div>
                 </Section>
 
                 {/* INPUT / AUTH */}
