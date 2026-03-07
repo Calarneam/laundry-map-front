@@ -475,7 +475,6 @@ function ComponentsLibrary() {
 
                 <Section title="OpeningHours">
                     <OpeningHours
-                        now={new Date(2026, 2, 4)}
                         schedule={{
                             1: { open: "08:00", close: "22:00" },
                             2: { open: "08:00", close: "22:00" },
