@@ -569,7 +569,7 @@ function ComponentsLibrary() {
                         <ReviewModal
                             open={showReviewModal}
                             onOpenChange={(v) => setShowReviewModal(v)}
-                            onSubmit={(_payload) => {}}
+                            onSubmit={() => {}}
                         />
                     </div>
                 </Section>

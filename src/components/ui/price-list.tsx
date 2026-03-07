@@ -57,10 +57,10 @@ export function PriceList({ title, items, className }: PriceListProps) {
         <h2 className="mb-4 text-xl font-extrabold text-foreground">{title}</h2>
       )}
       <div className="rounded-2xl  bg-card">
-        {items.map((item, idx) => (
+        {items.map((item) => (
           <div
-            key={idx}
-            className={cn(idx < items.length - 1 && "border-b border-muted-foreground/20")}>
+            key={`${item.name}-${item.description ?? ""}-${item.price}-${item.currency ?? ""}`}
+            className={cn(item !== items[items.length - 1] && "border-b border-muted-foreground/20")}>
             <PriceRow {...item} />
           </div>
         ))}

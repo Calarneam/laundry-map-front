@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Star } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -23,13 +23,17 @@ export interface ReviewModalProps {
 }
 
 export function ReviewModal({ open, onOpenChange, onSubmit }: ReviewModalProps) {
-  const [isOpen, setIsOpen] = useState<boolean>(!!open)
+  const [internalOpen, setInternalOpen] = useState<boolean>(false)
   const [rating, setRating] = useState<number>(4)
   const [text, setText] = useState("")
+  const isControlled = open !== undefined
+  const isOpen = isControlled ? open : internalOpen
 
   // Keep controlled/uncontrolled in sync
   const handleOpenChange = (v: boolean) => {
-    setIsOpen(v)
+    if (!isControlled) {
+      setInternalOpen(v)
+    }
     onOpenChange?.(v)
     if (!v) {
       // reset on close
@@ -37,11 +41,6 @@ export function ReviewModal({ open, onOpenChange, onSubmit }: ReviewModalProps) 
       setText("")
     }
   }
-
-  // sync when parent controls `open` prop
-  useEffect(() => {
-    if (open !== undefined) setIsOpen(open)
-  }, [open])
 
   const handleSubmit = () => {
     onSubmit?.({ rating, text })
@@ -83,8 +82,9 @@ export function ReviewModal({ open, onOpenChange, onSubmit }: ReviewModalProps) 
         </div>
 
         <div className="mt-4">
-          <label className="mb-2 block text-sm font-medium text-foreground">Rédiger un avis</label>
+          <label htmlFor="review-text" className="mb-2 block text-sm font-medium text-foreground">Rédiger un avis</label>
           <Textarea
+            id="review-text"
             placeholder="Partagez votre expérience... Les locaux étaient-ils propres ? Des machines disponibles ?"
             value={text}
             onChange={(e) => setText((e.target as HTMLTextAreaElement).value)}

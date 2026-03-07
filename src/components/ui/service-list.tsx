@@ -63,9 +63,9 @@ export function ServiceList({ title, items, columns = 2, className }: ServiceLis
       {title && (
         <h2 className="mb-6 text-xl font-extrabold text-foreground">{title}</h2>
       )}
-      <ul className={cn("grid gap-x-2 gap-y-1", gridCols)} role="list">
-        {items.map((item, idx) => (
-          <li key={idx}>
+      <ul className={cn("grid gap-x-2 gap-y-1", gridCols)}>
+        {items.map((item) => (
+          <li key={item.label}>
             <ServiceRow {...item} />
           </li>
         ))}

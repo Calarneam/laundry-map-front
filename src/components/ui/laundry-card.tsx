@@ -45,7 +45,6 @@ export function LaundryCard({
 
   return (
     <article
-      onClick={onClick}
       className={cn(
         "flex items-center gap-4 rounded-2xl bg-card p-3 shadow-sm",
         onClick && "cursor-pointer hover:bg-muted/50 transition-colors",
@@ -53,6 +52,12 @@ export function LaundryCard({
       )}
     >
       {/* Thumbnail */}
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex min-w-0 flex-1 items-center gap-4 text-left"
+        aria-label={`Ouvrir ${name}`}
+      >
       <div className="shrink-0 h-20 w-20 rounded-xl overflow-hidden  bg-muted">
         {imageSrc ? (
           <img src={imageSrc} alt={name} className="h-full w-full object-cover" />
@@ -68,23 +73,6 @@ export function LaundryCard({
         {/* Titre + favori */}
         <div className="flex items-start justify-between gap-2">
           <h3 className="text-base font-bold text-foreground truncate">{name}</h3>
-          <button
-            type="button"
-            aria-label={isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
-            onClick={(e) => {
-              e.stopPropagation()
-              onFavoriteToggle?.()
-            }}
-            className="shrink-0 p-1 -mt-0.5 rounded-full transition-colors hover:bg-muted"
-          >
-            <Heart
-              className={cn(
-                "size-5 *:fill-current transition-colors",
-                isFavorite ? "text-primary" : "text-muted-foreground/30"
-              )}
-              strokeWidth={0}
-            />
-          </button>
         </div>
 
         {/* Badge machines + point live */}
@@ -129,6 +117,22 @@ export function LaundryCard({
           )}
         </div>
       </div>
+      </button>
+
+      <button
+        type="button"
+        aria-label={isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
+        onClick={onFavoriteToggle}
+        className="shrink-0 self-start p-1 -mt-0.5 rounded-full transition-colors hover:bg-muted"
+      >
+        <Heart
+          className={cn(
+            "size-5 *:fill-current transition-colors",
+            isFavorite ? "text-primary" : "text-muted-foreground/30"
+          )}
+          strokeWidth={0}
+        />
+      </button>
     </article>
   )
 }

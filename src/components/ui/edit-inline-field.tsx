@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react"
+import { useState, useRef } from "react"
 import { Pencil, Check, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -24,11 +24,6 @@ export function EditInlineField({
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(value)
   const inputRef = useRef<HTMLInputElement>(null)
-
-  // Sync quand la valeur parent change
-  useEffect(() => {
-    if (!editing) setDraft(value)
-  }, [value, editing])
 
   const handleEdit = () => {
     setDraft(value)

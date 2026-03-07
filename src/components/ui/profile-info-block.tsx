@@ -29,9 +29,9 @@ export function ProfileInfoBlock({ title, items, className }: ProfileInfoBlockPr
         <h2 className="mb-2 text-sm font-semibold text-foreground">{title}</h2>
       )}
       <div className="rounded-2xl bg-card shadow-sm divide-y divide-gray-200">
-        {items.map((item, i) => (
+        {items.map((item) => (
           <div
-            key={i}
+            key={`${item.label}-${item.value}`}
             className="flex items-center gap-3 px-4 py-3.5"
           >
             {/* Icône */}

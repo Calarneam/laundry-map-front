@@ -128,7 +128,7 @@ export function ReviewCard({
           {responses && responses.length > 0 ? (
             <div className="mt-4 flex flex-col gap-2">
               {responses.map((r, i) => (
-                <div key={i} className="flex items-start gap-3">
+                <div key={`${r.author ?? "response"}-${r.timeAgo ?? ""}-${r.text}`} className="flex items-start gap-3">
                   <div className="w-1 shrink-0 self-stretch rounded-full bg-primary" aria-hidden />
                   <div className="flex-1 rounded-lg bg-muted/40 p-3">
                     <div className="flex items-center justify-between mb-2">
