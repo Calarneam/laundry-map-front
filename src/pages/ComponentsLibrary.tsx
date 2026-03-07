@@ -28,9 +28,8 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 import { Field } from "@/components/ui/field";
 import { InputGroup, InputGroupText } from "@/components/ui/input-group";
 import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
-import { Toaster } from "@/components/ui/sonner";
-import { toast } from "sonner";
-import { Bold, Italic, Sliders, Wifi, ParkingCircle, Shirt, Bath, Accessibility, ShieldCheck, Plus, ChevronRight, Bell, CreditCard } from "lucide-react";
+
+import { Bold, Italic, Sliders, Wifi, ParkingCircle, Shirt, Bath, Accessibility, ShieldCheck, Plus, ChevronRight, Bell, CreditCard, User, Mail, Lock, Globe, Moon } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
 import { MapPin } from "@/components/ui/map-pin";
 import { SearchInput } from "@/components/ui/search-input";
@@ -44,6 +43,22 @@ import { ServiceList } from "@/components/ui/service-list";
 import { PriceList } from "@/components/ui/price-list";
 import { ReviewModal } from "@/components/ui/review-modal";
 import { ReviewCard } from "@/components/ui/review-card";
+import { LaundryCard } from "@/components/ui/laundry-card";
+import { AvatarUpload } from "@/components/ui/avatar-upload";
+import { ProfileInfoBlock } from "@/components/ui/profile-info-block";
+import { EditInlineField } from "@/components/ui/edit-inline-field";
+import { PreferenceRow } from "@/components/ui/preference-row";
+import { AppearanceToggle, type AppearanceMode } from "@/components/ui/appearance-toggle";
+import { ButtonLogout } from "@/components/ui/button-logout";
+import { ButtonDangerDelete } from "@/components/ui/button-danger-delete";
+import { ReportTagSelector } from "@/components/ui/report-tag-selector";
+import { ModalConfirmDelete } from "@/components/ui/modal-confirm-delete";
+import { ModalReportReview } from "@/components/ui/modal-report-review";
+import { BannerWarning } from "@/components/ui/banner-warning";
+import { ModalDirections } from "@/components/ui/modal-directions";
+import { BottomNavBar, type NavTab } from "@/components/ui/bottom-nav-bar";
+import { TopAppBar } from "@/components/ui/top-app-bar";
+import { BackButton } from "@/components/ui/back-button";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
     return (
@@ -58,9 +73,19 @@ function ComponentsLibrary() {
     const [password, setPassword] = useState("");
     const [confirm, setConfirm] = useState("");
     const [showReviewModal, setShowReviewModal] = useState(false);
+    const [favorite, setFavorite] = useState(true);
+    const [profileName, setProfileName] = useState("Alex Johnson");
+    const [profileEmail, setProfileEmail] = useState("alex.johnson@example.com");
+    const [appearance, setAppearance] = useState<AppearanceMode>("auto");
+    const [showDeleteComment, setShowDeleteComment] = useState(false);
+    const [showDeleteAccount, setShowDeleteAccount] = useState(false);
+    const [showReport, setShowReport] = useState(false);
+    const [showBanner, setShowBanner] = useState(true);
+    const [selectedTags, setSelectedTags] = useState<string[]>([]);
+    const [showDirections, setShowDirections] = useState(false);
+    const [activeTab, setActiveTab] = useState<NavTab>("profile");
     return (
         <TooltipProvider>
-            <Toaster />
             <a href="#main-content" className="skip-to-main">Aller au contenu principal</a>
             <main id="main-content" className="container mx-auto p-8">
                 <h1 className="text-3xl font-bold mb-2">Components Library</h1>
@@ -447,13 +472,7 @@ function ComponentsLibrary() {
                     </NavigationMenu>
                 </Section>
 
-                {/* TOAST / SONNER */}
-                <Section title="Toast (Sonner)">
-                    <Button variant="outline" onClick={() => toast("Commentaire enregistré !")}>Toast info</Button>
-                    <Button variant="outline" onClick={() => toast.success("Laverie ajoutée aux favoris.")}>Toast succès</Button>
-                    <Button variant="outline" onClick={() => toast.error("Une erreur est survenue.")}>Toast erreur</Button>
-                    <Button variant="outline" onClick={() => toast.warning("Votre session expire bientôt.")}>Toast avertissement</Button>
-                </Section>
+
                 <Section title="OpeningHours">
                     <OpeningHours
                         now={new Date(2026, 2, 4)}
@@ -539,7 +558,7 @@ function ComponentsLibrary() {
                                 2: 2,
                                 1: 3,
                             }}
-                            onWriteReview={() => alert("Écrire un avis")}
+                            onWriteReview={() => setShowReviewModal(true)}
                         />
                     </div>
                 </Section>
@@ -550,7 +569,7 @@ function ComponentsLibrary() {
                         <ReviewModal
                             open={showReviewModal}
                             onOpenChange={(v) => setShowReviewModal(v)}
-                            onSubmit={(payload) => toast.success(`Merci pour votre avis (${payload.rating}★)`)}
+                            onSubmit={(_payload) => {}}
                         />
                     </div>
                 </Section>
@@ -563,6 +582,8 @@ function ComponentsLibrary() {
                             rating={4}
                             timeAgo="Il y a 1 semaine"
                             text={"Bon rapport qualité-prix, mais les machines étaient un peu bruyantes. Le personnel était sympa et l'emplacement est pratique."}
+                            onReport={() => setShowReport(true)}
+                            onDelete={() => setShowDeleteComment(true)}
                         />
                         <ReviewCard
                             name="John Doe"
@@ -570,6 +591,8 @@ function ComponentsLibrary() {
                             rating={5}
                             timeAgo="Il y a 2 jours"
                             text={"Les machines étaient propres, mais le lecteur de carte du séchoir n°4 ne fonctionnait pas très bien. Par contre, il y a une rampe d'accès pratique à l'entrée !"}
+                            onReport={() => setShowReport(true)}
+                            onDelete={() => setShowDeleteComment(true)}
                             responses={[
                                 {
                                     author: "Réponse du propriétaire",
@@ -577,8 +600,193 @@ function ComponentsLibrary() {
                                     text: "Bonjour Marc, nos tarifs incluent la lessive écologique et l'adoucissant injectés automatiquement, ce qui explique la différence. Merci de votre visite !",
                                 },
                             ]}
+                            onReportResponse={() => setShowReport(true)}
+                            onDeleteResponse={() => setShowDeleteComment(true)}
                         />
                     </div>
+                </Section>
+
+                <Section title="LaundryCard">
+                    <div className="w-full max-w-sm flex flex-col gap-4">
+                        <LaundryCard
+                            name="Sparkle Spin Laundromat"
+                            imageSrc="https://images.unsplash.com/photo-1604335399105-a0c585fd81a1?w=200&h=200&fit=crop"
+                            machineCount={4}
+                            dryerCount={2}
+                            isLive
+                            distance={0.5}
+                            accessible
+                            isFavorite={favorite}
+                            onFavoriteToggle={() => setFavorite(f => !f)}
+                        />
+                        <LaundryCard
+                            name="Laverie du Centre"
+                            machineCount={2}
+                            isLive={false}
+                            distance={1.2}
+                            accessible={false}
+                            isFavorite={false}
+                        />
+                    </div>
+                </Section>
+
+                {/* PROFILE */}
+                <Section title="AvatarUpload">
+                    <AvatarUpload
+                        name="Alex Johnson"
+                        src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&h=200&fit=crop"
+                        onFileChange={(f) => console.log("New avatar:", f.name)}
+                    />
+                    <AvatarUpload name="Marie Dupont" size="sm" />
+                    <AvatarUpload name="John Doe" size="lg" />
+                </Section>
+
+                <Section title="ProfileInfoBlock">
+                    <div className="w-full max-w-sm">
+                        <ProfileInfoBlock
+                            title="Infos Personnelles"
+                            items={[
+                                { icon: <User className="size-4" />, label: "Nom et Prénom", value: profileName, editable: true, onEdit: () => {} },
+                                { icon: <Mail className="size-4" />, label: "Email", value: profileEmail, editable: false },
+                                { icon: <Lock className="size-4" />, label: "Mot de passe", value: "motdepasse", secret: true, editable: true, onEdit: () => {} },
+                            ]}
+                        />
+                    </div>
+                </Section>
+
+                <Section title="EditInlineField">
+                    <div className="w-full max-w-sm flex flex-col gap-4">
+                        <EditInlineField label="Nom et Prénom" value={profileName} onSave={setProfileName} />
+                        <EditInlineField label="Email" value={profileEmail} type="email" onSave={setProfileEmail} />
+                    </div>
+                </Section>
+
+                <Section title="PreferenceRow">
+                    <div className="w-full max-w-sm rounded-2xl bg-card shadow-sm divide-y divide-border overflow-hidden">
+                        <PreferenceRow
+                            icon={<Globe className="size-4" />}
+                            iconBg="bg-primary/10"
+                            iconColor="text-primary"
+                            label="Langage"
+                            value="Français (FR)"
+                            onClick={() => {}}
+                        />
+                        <PreferenceRow
+                            icon={<Moon className="size-4" />}
+                            iconBg="bg-violet-100"
+                            iconColor="text-violet-600"
+                            label="Apparence"
+                        >
+                            <AppearanceToggle value={appearance} onChange={setAppearance} />
+                        </PreferenceRow>
+                    </div>
+                </Section>
+
+                <Section title="AppearanceToggle">
+                    <AppearanceToggle value={appearance} onChange={setAppearance} />
+                </Section>
+
+                <Section title="ButtonLogout">
+                    <div className="w-full max-w-sm">
+                        <ButtonLogout />
+                    </div>
+                </Section>
+
+                <Section title="ButtonDangerDelete">
+                    <div className="w-full max-w-sm">
+                        <ButtonDangerDelete
+                            onClick={() => setShowDeleteAccount(true)}
+                            description="Cette action est irréversible"
+                        />
+                    </div>
+                </Section>
+
+                <Section title="ReportTagSelector">
+                    <ReportTagSelector
+                        selected={selectedTags}
+                        mode="multi"
+                        onChange={setSelectedTags}
+                    />
+                </Section>
+
+                <Section title="ModalConfirmDelete">
+                    <div className="flex gap-3">
+                        <Button variant="destructive" onClick={() => setShowDeleteComment(true)}>Supprimer commentaire</Button>
+                        <Button variant="destructive" onClick={() => setShowDeleteAccount(true)}>Supprimer compte</Button>
+                    </div>
+                    <ModalConfirmDelete
+                        open={showDeleteComment}
+                        onOpenChange={setShowDeleteComment}
+                        target="comment"
+                        onConfirm={() => setShowDeleteComment(false)}
+                    />
+                    <ModalConfirmDelete
+                        open={showDeleteAccount}
+                        onOpenChange={setShowDeleteAccount}
+                        target="account"
+                        onConfirm={() => setShowDeleteAccount(false)}
+                    />
+                </Section>
+
+                <Section title="ModalReportReview">
+                    <Button variant="outline" onClick={() => setShowReport(true)}>Signaler un avis</Button>
+                    <ModalReportReview
+                        open={showReport}
+                        onOpenChange={setShowReport}
+                        onSubmit={() => {}}
+                    />
+                </Section>
+
+                <Section title="BannerWarning">
+                    <div className="w-full max-w-sm flex flex-col gap-3">
+                        {showBanner && (
+                            <BannerWarning
+                                variant="warning"
+                                title="Commentaire non publié"
+                                description="Votre message contient des propos offensants ou inappropriés."
+                                onClose={() => setShowBanner(false)}
+                            />
+                        )}
+                        {!showBanner && (
+                            <Button variant="outline" size="sm" onClick={() => setShowBanner(true)}>Réafficher le banner</Button>
+                        )}
+                        <BannerWarning variant="info" title="Mise à jour disponible" description="Une nouvelle version de l'application est disponible." />
+                        <BannerWarning variant="success" title="Avis publié" description="Votre avis a bien été enregistré." />
+                    </div>
+                </Section>
+
+                <Section title="BottomNavBar">
+                    <div className="w-full max-w-sm rounded-2xl overflow-hidden border border-border shadow-sm">
+                        <BottomNavBar active={activeTab} onTabChange={setActiveTab} />
+                    </div>
+                </Section>
+
+                <Section title="TopAppBar">
+                    <div className="w-full max-w-sm flex flex-col gap-3">
+                        <div className="rounded-2xl overflow-hidden border border-border shadow-sm">
+                            <TopAppBar title="Explorez" />
+                        </div>
+                        <div className="rounded-2xl overflow-hidden border border-border shadow-sm">
+                            <TopAppBar title="Mes avis et commentaires" showBack onBack={() => {}} />
+                        </div>
+                        <div className="rounded-2xl overflow-hidden border border-border shadow-sm">
+                            <TopAppBar title="Profil" showBack onBack={() => {}} trailing={<Button variant="ghost" size="icon-sm"><span className="text-xs font-semibold text-primary">Édit.</span></Button>} />
+                        </div>
+                    </div>
+                </Section>
+
+                <Section title="BackButton">
+                    <BackButton onClick={() => {}} />
+                </Section>
+
+                <Section title="ModalDirections">
+                    <Button variant="outline" onClick={() => setShowDirections(true)}>Voir les itinéraires</Button>
+                    <ModalDirections
+                        open={showDirections}
+                        onOpenChange={setShowDirections}
+                        address="97 Rue des Bleuets"
+                        city="Créteil 94000"
+                    />
                 </Section>
             </main>
         </TooltipProvider>

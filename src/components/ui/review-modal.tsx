@@ -71,8 +71,7 @@ export function ReviewModal({ open, onOpenChange, onSubmit }: ReviewModalProps) 
                   )}
                 >
                   <Star
-                    className={cn("size-8", rating >= n ? "text-primary" : "text-muted-foreground/40")}
-                    fill={rating >= n ? "currentColor" : "none"}
+                    className={cn("size-8 [&>*]:fill-current", rating >= n ? "text-primary" : "text-gray-300")}
                     strokeWidth={0}
                   />
                 </button>

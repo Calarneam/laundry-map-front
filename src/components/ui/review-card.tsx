@@ -1,5 +1,12 @@
-import { Star } from "lucide-react"
+import { Star, MoreVertical, Flag, Trash2 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/components/ui/dropdown-menu"
 
 export interface ReviewCardProps {
   name: string
@@ -11,21 +18,70 @@ export interface ReviewCardProps {
   text: string
   /** Réponses du propriétaire/modérateur (affichées sous l'avis) */
   responses?: Array<{ author?: string; text: string; timeAgo?: string }>
+  /** Callbacks kebab menu commentaire principal */
+  onReport?: () => void
+  onDelete?: () => void
+  /** Callbacks kebab menu des réponses (index de la réponse) */
+  onReportResponse?: (index: number) => void
+  onDeleteResponse?: (index: number) => void
   className?: string
 }
 
 function StarRow({ rating = 5 }: { rating?: number }) {
   return (
-    <span className="inline-flex items-center gap-1" aria-hidden>
-      {Array.from({ length: 5 }, (_, i) => (
-        <Star
-          key={i}
-          className={cn("size-4", i < Math.round(rating) ? "text-primary" : "text-muted-foreground/40")}
-          fill={i < Math.round(rating) ? "currentColor" : "none"}
-          strokeWidth={0}
-        />
-      ))}
+    <span className="inline-flex items-center gap-1" aria-hidden={true}>
+      {Array.from({ length: 5 }, (_, i) => {
+        const filled = i < Math.round(rating)
+        return (
+          <Star
+            key={i}
+            className={cn("size-4 [&>*]:fill-current", filled ? "text-primary" : "text-gray-300")}
+            strokeWidth={0}
+          />
+        )
+      })}
     </span>
+  )
+}
+
+function KebabMenu({
+  onReport,
+  onDelete,
+}: {
+  onReport?: () => void
+  onDelete?: () => void
+}) {
+  if (!onReport && !onDelete) return null
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className="flex items-center justify-center h-7 w-7 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors outline-none"
+        aria-label="Options"
+      >
+        <MoreVertical className="size-4" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" side="bottom">
+        {onReport && (
+          <DropdownMenuItem
+            className="gap-2 text-muted-foreground"
+            onClick={onReport}
+          >
+            <Flag className="size-4" />
+            Signaler
+          </DropdownMenuItem>
+        )}
+        {onReport && onDelete && <DropdownMenuSeparator />}
+        {onDelete && (
+          <DropdownMenuItem
+            className="gap-2 text-destructive focus:text-destructive"
+            onClick={onDelete}
+          >
+            <Trash2 className="size-4" />
+            Supprimer
+          </DropdownMenuItem>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 
@@ -37,6 +93,10 @@ export function ReviewCard({
   timeAgo,
   text,
   responses,
+  onReport,
+  onDelete,
+  onReportResponse,
+  onDeleteResponse,
   className,
 }: ReviewCardProps) {
   return (
@@ -53,24 +113,33 @@ export function ReviewCard({
           )}
         </div>
 
-        <div className="flex-1">
-          <div className="flex items-center gap-3">
-            <h3 className="text-base font-semibold text-foreground">{name}</h3>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <h3 className="text-base font-semibold text-foreground truncate">{name}</h3>
             <StarRow rating={rating} />
-            <span className="text-muted-foreground">&middot; {timeAgo}</span>
+            <span className="text-muted-foreground shrink-0">&middot; {timeAgo}</span>
+            <div className="ml-auto shrink-0">
+              <KebabMenu onReport={onReport} onDelete={onDelete} />
+            </div>
           </div>
 
           <p className="mt-3 text-foreground leading-relaxed">{text}</p>
 
           {responses && responses.length > 0 ? (
-            <div className="mt-4">
+            <div className="mt-4 flex flex-col gap-2">
               {responses.map((r, i) => (
                 <div key={i} className="flex items-start gap-3">
-                  <div className="w-1 shrink-0 rounded-l-md bg-primary" aria-hidden />
+                  <div className="w-1 shrink-0 self-stretch rounded-full bg-primary" aria-hidden />
                   <div className="flex-1 rounded-lg bg-muted/40 p-3">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-semibold text-foreground">{r.author ?? "Réponse"}</span>
-                      {r.timeAgo ? <span className="text-xs text-muted-foreground">{r.timeAgo}</span> : null}
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold text-foreground">{r.author ?? "Réponse"}</span>
+                        {r.timeAgo ? <span className="text-xs text-muted-foreground">{r.timeAgo}</span> : null}
+                      </div>
+                      <KebabMenu
+                        onReport={onReportResponse ? () => onReportResponse(i) : undefined}
+                        onDelete={onDeleteResponse ? () => onDeleteResponse(i) : undefined}
+                      />
                     </div>
                     <div className="text-sm text-foreground leading-relaxed">{r.text}</div>
                   </div>
