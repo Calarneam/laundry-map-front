@@ -30,11 +30,20 @@ import { InputGroup, InputGroupText } from "@/components/ui/input-group";
 import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger } from "@/components/ui/navigation-menu";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
-import { Bold, Italic, Sliders, Wifi, ParkingCircle, Shirt, Bath, Accessibility, ShieldCheck } from "lucide-react";
+import { Bold, Italic, Sliders, Wifi, ParkingCircle, Shirt, Bath, Accessibility, ShieldCheck, Plus, ChevronRight, Bell, CreditCard } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
 import { MapPin } from "@/components/ui/map-pin";
 import { SearchInput } from "@/components/ui/search-input";
 import { FeatureCard } from "@/components/ui/feature-card";
+import { RatingSummary } from "@/components/ui/rating-summary";
+import { RatingOverview } from "@/components/ui/rating-overview";
+import { OpeningHours } from "@/components/ui/opening-hours";
+import { LiveBadge } from "@/components/ui/live-badge";
+import { MachineBadge } from "@/components/ui/machine-badge";
+import { ServiceList } from "@/components/ui/service-list";
+import { PriceList } from "@/components/ui/price-list";
+import { ReviewModal } from "@/components/ui/review-modal";
+import { ReviewCard } from "@/components/ui/review-card";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
     return (
@@ -48,6 +57,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function ComponentsLibrary() {
     const [password, setPassword] = useState("");
     const [confirm, setConfirm] = useState("");
+    const [showReviewModal, setShowReviewModal] = useState(false);
     return (
         <TooltipProvider>
             <Toaster />
@@ -67,6 +77,12 @@ function ComponentsLibrary() {
                     <Button size="sm">Small</Button>
                     <Button size="lg">Large</Button>
                     <Button disabled>Disabled</Button>
+                    <div className="flex items-center gap-2 mt-2">
+                        <Button icon={<Plus className="size-4" />}>Ajouter</Button>
+                        <Button icon={<Bell className="size-4" />} variant="outline">Notifications</Button>
+                        <Button icon={<ChevronRight className="size-4" />} iconPosition="end">Suivant</Button>
+                        <Button icon={<Plus className="size-4" />} size="icon" aria-label="Ajouter" />
+                    </div>
                 </Section>
 
                 {/* BUTTON GOOGLE */}
@@ -437,6 +453,132 @@ function ComponentsLibrary() {
                     <Button variant="outline" onClick={() => toast.success("Laverie ajoutée aux favoris.")}>Toast succès</Button>
                     <Button variant="outline" onClick={() => toast.error("Une erreur est survenue.")}>Toast erreur</Button>
                     <Button variant="outline" onClick={() => toast.warning("Votre session expire bientôt.")}>Toast avertissement</Button>
+                </Section>
+                <Section title="OpeningHours">
+                    <OpeningHours
+                        now={new Date(2026, 2, 4)}
+                        schedule={{
+                            1: { open: "08:00", close: "22:00" },
+                            2: { open: "08:00", close: "22:00" },
+                            3: { open: "08:00", close: "22:00" },
+                            4: { open: "08:00", close: "22:00" },
+                            5: { open: "08:00", close: "23:00" },
+                            6: { open: "09:00", close: "23:00" },
+                            0: { open: "09:00", close: "21:00" },
+                        }}
+                    />
+                </Section>
+
+                <Section title="LiveBadge">
+                    <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-2">
+                            <LiveBadge isLive label="Live" />
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <LiveBadge isLive={false} label="Hors ligne" />
+                        </div>
+                    </div>
+                </Section>
+
+                <Section title="Machines">
+                    <div className="flex items-center gap-8">
+                        <MachineBadge Icon={Bath} label="Machine" status="available" />
+                        <MachineBadge Icon={Bath} label="Machine" status="available" />
+                        <MachineBadge Icon={Bath} label="Séchoir" status="in-use" remainingMinutes={12} />
+                        <MachineBadge Icon={Bath} label="Machine" status="in-use" remainingMinutes={24} />
+                        <MachineBadge Icon={Bath} label="Machine" status="broken" />
+                    </div>
+                </Section>
+
+                <Section title="ServiceList">
+                    <ServiceList
+                        title="Services"
+                        items={[
+                            { Icon: Wifi,        label: "Wi-Fi",            color: "primary" },
+                            { Icon: Accessibility, label: "Accessible",     color: "green"   },
+                            { Icon: ParkingCircle, label: "Parking",        color: "red"     },
+                            { Icon: CreditCard,  label: "Paiement par carte", color: "amber" },
+                        ]}
+                    />
+                </Section>
+
+                <Section title="PriceList">
+                    <PriceList
+                        title="Tarifs"
+                        items={[
+                            { name: "Petit lavage",  description: "Machine (7kg)",           price: 3.5  },
+                            { name: "Grand lavage",  description: "Machine (10kg)",          price: 5.0  },
+                            { name: "Sèchage",       description: "Par tranche de 15 minutes", price: 1.0 },
+                        ]}
+                    />
+                </Section>
+
+                <Section title="RatingSummary">
+                    <RatingSummary
+                        rating={4.8}
+                        totalReviews={120}
+                        distribution={{
+                            5: 90,
+                            4: 20,
+                            3: 5,
+                            2: 2,
+                            1: 3,
+                        }}
+                    />
+                </Section>
+
+                <Section title="RatingOverview">
+                    <div className="w-80">
+                        <RatingOverview
+                            rating={4.8}
+                            totalReviews={120}
+                            distribution={{
+                                5: 90,
+                                4: 20,
+                                3: 5,
+                                2: 2,
+                                1: 3,
+                            }}
+                            onWriteReview={() => alert("Écrire un avis")}
+                        />
+                    </div>
+                </Section>
+
+                <Section title="WriteReview">
+                    <div className="w-80">
+                        <Button onClick={() => setShowReviewModal(true)}>Ouvrir le formulaire d'avis</Button>
+                        <ReviewModal
+                            open={showReviewModal}
+                            onOpenChange={(v) => setShowReviewModal(v)}
+                            onSubmit={(payload) => toast.success(`Merci pour votre avis (${payload.rating}★)`)}
+                        />
+                    </div>
+                </Section>
+
+                <Section title="ReviewCard">
+                    <div className="w-full flex flex-col gap-4 max-w-lg">
+                        <ReviewCard
+                            name="Marc Dupont"
+                            initials="MD"
+                            rating={4}
+                            timeAgo="Il y a 1 semaine"
+                            text={"Bon rapport qualité-prix, mais les machines étaient un peu bruyantes. Le personnel était sympa et l'emplacement est pratique."}
+                        />
+                        <ReviewCard
+                            name="John Doe"
+                            initials="JD"
+                            rating={5}
+                            timeAgo="Il y a 2 jours"
+                            text={"Les machines étaient propres, mais le lecteur de carte du séchoir n°4 ne fonctionnait pas très bien. Par contre, il y a une rampe d'accès pratique à l'entrée !"}
+                            responses={[
+                                {
+                                    author: "Réponse du propriétaire",
+                                    timeAgo: "Il y a 2 semaines",
+                                    text: "Bonjour Marc, nos tarifs incluent la lessive écologique et l'adoucissant injectés automatiquement, ce qui explique la différence. Merci de votre visite !",
+                                },
+                            ]}
+                        />
+                    </div>
                 </Section>
             </main>
         </TooltipProvider>
