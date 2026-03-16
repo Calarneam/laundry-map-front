@@ -6,5 +6,44 @@
   "accessibility": {
     "videoBackground": "Vidéo d'arrière-plan montrant une laverie automatique",
     "skipToMainContent": "Aller au contenu principal"
+  },
+  "auth": {
+    "register": {
+      "title": "Créez votre compte",
+      "description": "Rejoignez LaundryMap pour suivre vos machines et trouver des établissements.",
+      "orRegisterWith": "Ou s'inscrire avec",
+      "googleButton": "S'inscrire avec Google",
+      "firstNameLabel": "Prénom",
+      "firstNamePlaceholder": "John",
+      "lastNameLabel": "Nom",
+      "lastNamePlaceholder": "Doe",
+      "emailLabel": "Email",
+      "emailPlaceholder": "nom@exemple.com",
+      "passwordLabel": "Mot de passe",
+      "passwordPlaceholder": "Créez votre mot de passe",
+      "confirmPasswordLabel": "Confirmez le mot de passe",
+      "confirmPasswordPlaceholder": "Confirmez votre mot de passe",
+      "passwordStrength": "Force du mot de passe",
+      "ruleMinLength": "Au moins 8 caractères",
+      "ruleDigit": "Contient un chiffre",
+      "ruleSpecialChar": "Contient un caractère spécial",
+      "submitButton": "Inscription",
+      "alreadyHaveAccount": "Déjà un compte ?",
+      "loginLink": "Se connecter",
+      "areYouProfessional": "Vous êtes un professionnel ?",
+      "professionalRegisterLink": "S'inscrire"
+    },
+    "errors": {
+      "firstNameRequired": "Le prénom est requis",
+      "lastNameRequired": "Le nom est requis",
+      "emailRequired": "L'email est requis",
+      "emailInvalid": "Adresse email invalide",
+      "passwordRequired": "Le mot de passe est requis",
+      "passwordMinLength": "Au moins 8 caractères",
+      "passwordDigit": "Doit contenir un chiffre",
+      "passwordSpecialChar": "Doit contenir un caractère spécial",
+      "confirmPasswordRequired": "La confirmation est requise",
+      "passwordsDontMatch": "Les mots de passe ne correspondent pas"
+    }
   }
 }

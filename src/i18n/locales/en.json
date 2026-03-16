@@ -6,5 +6,44 @@
   "accessibility": {
     "videoBackground": "Background video showing an automatic laundry facility",
     "skipToMainContent": "Skip to main content"
+  },
+  "auth": {
+    "register": {
+      "title": "Create your account",
+      "description": "Join LaundryMap to track your machines and find laundry facilities.",
+      "orRegisterWith": "Or sign up with",
+      "googleButton": "Sign up with Google",
+      "firstNameLabel": "First name",
+      "firstNamePlaceholder": "John",
+      "lastNameLabel": "Last name",
+      "lastNamePlaceholder": "Doe",
+      "emailLabel": "Email",
+      "emailPlaceholder": "name@example.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Create your password",
+      "confirmPasswordLabel": "Confirm password",
+      "confirmPasswordPlaceholder": "Confirm your password",
+      "passwordStrength": "Password strength",
+      "ruleMinLength": "At least 8 characters",
+      "ruleDigit": "Contains a number",
+      "ruleSpecialChar": "Contains a special character",
+      "submitButton": "Sign up",
+      "alreadyHaveAccount": "Already have an account?",
+      "loginLink": "Log in",
+      "areYouProfessional": "Are you a professional?",
+      "professionalRegisterLink": "Sign up"
+    },
+    "errors": {
+      "firstNameRequired": "First name is required",
+      "lastNameRequired": "Last name is required",
+      "emailRequired": "Email is required",
+      "emailInvalid": "Invalid email address",
+      "passwordRequired": "Password is required",
+      "passwordMinLength": "At least 8 characters",
+      "passwordDigit": "Must contain a number",
+      "passwordSpecialChar": "Must contain a special character",
+      "confirmPasswordRequired": "Confirmation is required",
+      "passwordsDontMatch": "Passwords do not match"
+    }
   }
 }
