@@ -54,7 +54,7 @@ interface BannerToastOptions {
 const showBannerToast = (variant: BannerVariant, title: string, options?: BannerToastOptions) => {
   sonnerToast.custom(
     (t) => (
-      <div className="w-full sm:w-[356px] rounded-2xl bg-background shadow-lg">
+      <div className="w-full rounded-2xl bg-background shadow-lg">
         <BannerWarning
           variant={variant}
           title={title}
