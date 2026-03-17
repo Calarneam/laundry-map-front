@@ -21,7 +21,7 @@ function ButtonGoogle({ label = "S'inscrire avec Google", className, ...props }:
     <Button
       variant="outline"
       size="lg"
-      className={cn("w-full bg-white gap-3 font-normal shadow-sm h-14 cursor-pointer", className)}
+      className={cn("w-full bg-white gap-3 font-normal shadow-sm h-14 cursor-pointer hover:bg-primary/10", className)}
       {...props}
     >
       <GoogleIcon />

@@ -4,6 +4,7 @@ import NotFound from './pages/NotFound';
 import ComponentsLibrary from './pages/ComponentsLibrary';
 import RegisterUser from './pages/auth/RegisterUser';
 import { ROUTES } from './routes';
+import { Toaster } from './components/ui/sonner';
 
 const router = createBrowserRouter([
   {
@@ -11,7 +12,7 @@ const router = createBrowserRouter([
     Component: Home,
   },
   {
-    path: ROUTES.REGISTER,
+    path: ROUTES.REGISTER.ROOT,
     children: [
       { path: "user", Component: RegisterUser },
     ]
@@ -28,7 +29,10 @@ const router = createBrowserRouter([
 
 function App() {
   return (
-    <RouterProvider router={router} />
+    <>
+      <Toaster />
+      <RouterProvider router={router} />
+    </>
   )
 }
 

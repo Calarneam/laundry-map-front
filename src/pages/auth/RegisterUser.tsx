@@ -1,4 +1,5 @@
-import { useForm } from "react-hook-form";
+import { useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { ButtonGoogle } from "@/components/ui/button-google";
 import { SeparatorWithText } from "@/components/ui/separator-with-text";
@@ -6,9 +7,14 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordStrengthIndicator } from "@/components/ui/password-strength-indicator";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import { Link, useNavigate } from "react-router-dom";
+import { ROUTES } from "@/routes";
+import { authService } from "@/services/auth.service";
+import { toast } from "@/components/ui/sonner";
 
-type RegisterFormData = {
+export type RegisterFormData = {
     firstName: string;
     lastName: string;
     email: string;
@@ -18,21 +24,42 @@ type RegisterFormData = {
 
 function RegisterUser() {
     const { t } = useTranslation();
+    const [isLoading, setIsLoading] = useState(false);
+    const navigate = useNavigate();
     const {
         register,
         handleSubmit,
-        watch,
+        control,
         formState: { errors, isValid },
     } = useForm<RegisterFormData>({ mode: "onChange" });
 
-    const passwordValue = watch("password", "");
+    const passwordValue = useWatch({ control, name: "password", defaultValue: "" });
 
-    const onSubmit = (data: RegisterFormData) => {
-        console.log(data);
+    const onSubmit = async (data: RegisterFormData) => {
+        setIsLoading(true);
+        try {
+          const result = await authService.registerUser(data);
+          console.log(result);
+          toast.banner.success(t('auth.register.success'), {
+            description: t('auth.register.successDescription'),
+          });
+          navigate(ROUTES.LOGIN);
+        } catch (error) {
+          toast.banner.error(t('auth.register.error'), {
+            description: error instanceof Error ? error.message : t('auth.register.errorDescription'),
+          });
+        } finally {
+          setIsLoading(false);
+        }
     };
 
     return (
-        <div className="w-full h-screen flex flex-col items-center justify-start">
+      <div className="relative w-full h-screen flex flex-col items-center justify-start">
+            {isLoading && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+                    <Spinner className="size-10 text-primary" />
+                </div>
+            )}
             <main className="container flex flex-col items-center justify-start gap-4">
                 <div className="flex flex-col items-center justify-center gap-2">
                     <h1 className="text-3xl font-bold">{t('auth.register.title')}</h1>
@@ -141,27 +168,33 @@ function RegisterUser() {
 
                     {/* Bouton Inscription */}
                     <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid}>
-                        Inscription
+                        {t('auth.register.submitButton')}
                     </Button>
                 </form>
 
                 <div className="flex flex-col items-center justify-center">
                     <div className="flex items-center justify-center">
-                        <p className="text-muted-foreground text-center">
+                        <p className="text-muted text-center">
                             {t('auth.register.alreadyHaveAccount')}
                         </p>
-                        <Button variant="link">
+                        <Link 
+                          to={ROUTES.LOGIN} 
+                          className={buttonVariants({ variant: "link" })}
+                        >
                             {t('auth.register.loginLink')}
-                        </Button>
+                        </Link>
                     </div>
 
-                <div className="flex items-center justify-center">
-                        <p className="text-muted-foreground text-center">
+                    <div className="flex items-center justify-center">
+                        <p className="text-muted text-center">
                             {t('auth.register.areYouProfessional')}
                         </p>
-                        <Button variant="link">
+                        <Link 
+                          to={ROUTES.REGISTER.PRO}
+                          className={buttonVariants({ variant: "link" })} 
+                        >
                             {t('auth.register.professionalRegisterLink')}
-                        </Button>
+                        </Link>
                     </div>
                 </div>
             </main>

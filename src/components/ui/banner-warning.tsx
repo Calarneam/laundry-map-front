@@ -75,7 +75,7 @@ export function BannerWarning({
           aria-label="Fermer"
           onClick={onClose}
           className={cn(
-            "shrink-0 p-0.5 rounded-md transition-opacity hover:opacity-70 outline-none",
+            "shrink-0 p-0.5 rounded-md transition-opacity hover:opacity-70 outline-none cursor-pointer",
             s.icon
           )}
         >
