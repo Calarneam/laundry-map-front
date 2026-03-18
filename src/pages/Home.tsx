@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { ButtonGoogle } from "@/components/ui/button-google";
-import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 function Home() {
@@ -8,7 +7,6 @@ function Home() {
     console.log("Google button clicked");
   };
 
-  const { t } = useTranslation();
   return (
     <>
     <div className="w-full h-screen flex flex-col items-center justify-start p-8">
