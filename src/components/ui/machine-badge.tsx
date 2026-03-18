@@ -5,8 +5,11 @@ export type MachineStatus = "available" | "in-use" | "offline" | "broken"
 
 export interface MachineBadgeProps {
   Icon?: React.ElementType
-  label: string
+  label?: string
+  /** optional: when omitted, no status label is shown and circle uses neutral style */
   status?: MachineStatus
+  /** when false, circle keeps status color but status text (Disponible, En cours…) is hidden */
+  showStatusLabel?: boolean
   /** minutes remaining when in-use */
   remainingMinutes?: number
   size?: "sm" | "md" | "lg"
@@ -16,7 +19,8 @@ export interface MachineBadgeProps {
 export function MachineBadge({
   Icon,
   label,
-  status = "available",
+  status,
+  showStatusLabel = true,
   remainingMinutes,
   size = "md",
   className,
@@ -29,6 +33,7 @@ export function MachineBadge({
 
   const isAvailable = status === "available"
   const isInUse     = status === "in-use"
+  const hasStatus   = status != null
 
   return (
     <div className={cn("flex flex-col items-center gap-2", className)}>
@@ -37,6 +42,7 @@ export function MachineBadge({
         className={cn(
           "flex items-center justify-center rounded-full border-[3px]",
           sizeMap.container,
+          !hasStatus && "border-border bg-muted/30",
           isAvailable && "border-primary bg-primary/10",
           isInUse      && "border-muted-foreground/20 bg-muted/40",
           status === "offline" && "border-border/40 bg-muted/20",
@@ -57,15 +63,17 @@ export function MachineBadge({
       {/* Texte */}
       <div className="text-center leading-tight">
         <div className={cn("font-bold text-foreground", sizeMap.text)}>{label}</div>
-        <div className={cn("tabular-nums", sizeMap.text, isAvailable ? "text-primary" : "text-muted-foreground")}>
-          {isAvailable
-            ? "Disponible"
-            : status === "broken"
-              ? "En panne"
-              : isInUse
-                ? remainingMinutes != null ? `${remainingMinutes}m restant` : "En cours"
-                : "Hors ligne"}
-        </div>
+        {hasStatus && showStatusLabel && (
+          <div className={cn("tabular-nums", sizeMap.text, isAvailable ? "text-primary" : "text-muted-foreground")}>
+            {isAvailable
+              ? "Disponible"
+              : status === "broken"
+                ? "En panne"
+                : isInUse
+                  ? remainingMinutes != null ? `${remainingMinutes}m restant` : "En cours"
+                  : "Hors ligne"}
+          </div>
+        )}
       </div>
     </div>
   )

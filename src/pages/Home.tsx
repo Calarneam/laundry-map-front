@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
+import { ButtonGoogle } from "@/components/ui/button-google";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
-import { ButtonGoogle } from "@/components/ui/button-google";
 
 function Home() {
   const handleGoogleClick = () => {
