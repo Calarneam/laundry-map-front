@@ -14,7 +14,7 @@ import { ROUTES } from "@/routes";
 import { authService } from "@/services/auth.service";
 import { toast } from "@/components/ui/sonner";
 
-export type RegisterFormData = {
+export interface IRegisterFormData {
     firstName: string;
     lastName: string;
     email: string;
@@ -31,11 +31,11 @@ function RegisterUser() {
         handleSubmit,
         control,
         formState: { errors, isValid },
-    } = useForm<RegisterFormData>({ mode: "onChange" });
+    } = useForm<IRegisterFormData>({ mode: "onChange" });
 
     const passwordValue = useWatch({ control, name: "password", defaultValue: "" });
 
-    const onSubmit = async (data: RegisterFormData) => {
+    const onSubmit = async (data: IRegisterFormData) => {
         setIsLoading(true);
         try {
           const result = await authService.registerUser(data);
