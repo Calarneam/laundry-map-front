@@ -68,7 +68,7 @@ function RegisterUser() {
                     </p>
                 </div>
 
-                <div className="flex flex-col items-center justify-center gap-8 w-full mt-4">
+                <div className="flex flex-col items-center justify-center gap-4 w-full mt-4">
                     <ButtonGoogle label={t('auth.register.googleButton')} />
                     <SeparatorWithText label={t('auth.register.orRegisterWith')} />
                 </div>
