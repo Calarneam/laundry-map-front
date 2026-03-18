@@ -27,7 +27,7 @@ export function MachineBadge({
 }: MachineBadgeProps) {
   const sizeMap = {
     sm: { container: "size-16",  icon: "size-6",  text: "text-xs"   },
-    md: { container: "size-24",  icon: "size-9",  text: "text-sm"   },
+    md: { container: "size-24",  icon: "size-12",  text: "text-sm"   },
     lg: { container: "size-28",  icon: "size-11", text: "text-base" },
   }[size]
 

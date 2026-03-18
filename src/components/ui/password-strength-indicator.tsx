@@ -7,9 +7,9 @@ type Rule = {
 }
 
 const DEFAULT_RULES: Rule[] = [
-  { labelKey: "auth.register.ruleMinLength", test: (v) => v.length >= 8 },
-  { labelKey: "auth.register.ruleDigit", test: (v) => /\d/.test(v) },
-  { labelKey: "auth.register.ruleSpecialChar", test: (v) => /[^A-Za-z0-9]/.test(v) },
+  { labelKey: "auth.form.ruleMinLength", test: (v) => v.length >= 8 },
+  { labelKey: "auth.form.ruleDigit", test: (v) => /\d/.test(v) },
+  { labelKey: "auth.form.ruleSpecialChar", test: (v) => /[^A-Za-z0-9]/.test(v) },
 ]
 
 type PasswordStrengthIndicatorProps = {
@@ -28,7 +28,7 @@ function PasswordStrengthIndicator({
   return (
     <div className={cn("flex flex-col gap-2 p-4 bg-white rounded-lg", className)}>
       <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-1">
-        {t("auth.register.passwordStrength")}
+        {t("auth.form.passwordStrength")}
       </p>
       {rules.map((rule) => {
         const passed = value.length > 0 && rule.test(value)

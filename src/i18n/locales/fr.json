@@ -8,30 +8,49 @@
     "skipToMainContent": "Aller au contenu principal"
   },
   "auth": {
+    "login": {
+      "title": "Heureux de vous revoir",
+      "description": "Connectez-vous pour suivre vos machines et trouver des laveries à proximité.",
+      "orLoginWith": "Ou continuez avec",
+      "googleButton": "Connexion avec Google",
+      "noAccountLink": "Pas de compte ?",
+      "registerLink": "Créez votre compte",
+      "error": "Échec de la connexion",
+      "success": "Connexion réussie",
+      "successDescription": "Vous pouvez maintenant accéder à votre espace."
+    },
     "register": {
       "title": "Créez votre compte",
       "description": "Rejoignez LaundryMap pour suivre vos machines et trouver des établissements.",
       "orRegisterWith": "Ou s'inscrire avec",
       "googleButton": "S'inscrire avec Google",
-      "firstNameLabel": "Prénom",
-      "firstNamePlaceholder": "John",
-      "lastNameLabel": "Nom",
-      "lastNamePlaceholder": "Doe",
+      "alreadyHaveAccount": "Déjà un compte ?",
+      "loginLink": "Se connecter",
+      "areYouProfessional": "Vous êtes un professionnel ?",
+      "professionalRegisterLink": "S'inscrire",
+      "success": "Inscription réussie",
+      "successDescription": "Vous pouvez maintenant vous connecter.",
+      "error": "Échec de l'inscription",
+      "errorDescription": "Une erreur est survenue. Veuillez réessayer."
+    },
+    "form": {
       "emailLabel": "Email",
       "emailPlaceholder": "nom@exemple.com",
       "passwordLabel": "Mot de passe",
       "passwordPlaceholder": "Créez votre mot de passe",
+      "passwordPlaceholderLogin": "Votre mot de passe",
+      "submitLogin": "Connexion",
+      "firstNameLabel": "Prénom",
+      "firstNamePlaceholder": "John",
+      "lastNameLabel": "Nom",
+      "lastNamePlaceholder": "Doe",
       "confirmPasswordLabel": "Confirmez le mot de passe",
       "confirmPasswordPlaceholder": "Confirmez votre mot de passe",
       "passwordStrength": "Force du mot de passe",
       "ruleMinLength": "Au moins 8 caractères",
       "ruleDigit": "Contient un chiffre",
       "ruleSpecialChar": "Contient un caractère spécial",
-      "submitButton": "Inscription",
-      "alreadyHaveAccount": "Déjà un compte ?",
-      "loginLink": "Se connecter",
-      "areYouProfessional": "Vous êtes un professionnel ?",
-      "professionalRegisterLink": "S'inscrire"
+      "submitRegister": "Inscription"
     },
     "errors": {
       "firstNameRequired": "Le prénom est requis",

@@ -6,7 +6,7 @@ export interface SeparatorWithTextProps extends React.HTMLAttributes<HTMLDivElem
 
 export function SeparatorWithText({ label, className = "", ...props }: SeparatorWithTextProps) {
   return (
-    <div className={`flex items-center w-full ${className}`} {...props}>
+    <div className={`flex items-center w-full my-4 ${className}`} {...props}>
       <div className="grow border-t border-muted"></div>
       <span className="px-4 text-sm text-muted whitespace-nowrap">
         {label}

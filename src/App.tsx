@@ -5,6 +5,8 @@ import ComponentsLibrary from './pages/ComponentsLibrary';
 import RegisterUser from './pages/auth/RegisterUser';
 import { ROUTES } from './routes';
 import { Toaster } from './components/ui/sonner';
+import RegisterPro from './pages/auth/RegisterPro';
+import Login from './pages/auth/Login';
 
 const router = createBrowserRouter([
   {
@@ -15,7 +17,12 @@ const router = createBrowserRouter([
     path: ROUTES.REGISTER.ROOT,
     children: [
       { path: "user", Component: RegisterUser },
+      { path: "professional", Component: RegisterPro },
     ]
+  },
+  {
+    path: ROUTES.LOGIN,
+    Component: Login,
   },
   {
     path: ROUTES.NOT_FOUND,

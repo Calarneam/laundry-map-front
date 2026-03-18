@@ -6,6 +6,7 @@ export const ROUTES = {
     PRO: '/register/professional',
   },
   LOGIN: '/login',
+  HOME: '/',
   COMPONENTS_LIBRARY: '/components-library',
   NOT_FOUND: '*',
 } as const;

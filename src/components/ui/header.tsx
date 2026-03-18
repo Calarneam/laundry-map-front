@@ -7,7 +7,7 @@ export interface HeaderProps {
 
 export function Header({ children, backLink }: HeaderProps) {
   return (
-    <header className="relative w-full h-16 flex items-center justify-center bg-white mb-4">
+    <header className="relative w-full flex items-center justify-center mb-4">
       {backLink && (
         <Link
           to={backLink}

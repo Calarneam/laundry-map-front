@@ -81,9 +81,9 @@ function RegisterUser() {
                     {/* Prénom / Nom */}
                     <div className="flex gap-4">
                         <Field className="flex-1">
-                            <FieldLabel>{t('auth.register.firstNameLabel')} <span className="text-red-500">*</span></FieldLabel>
+                            <FieldLabel>{t('auth.form.firstNameLabel')} <span className="text-red-500">*</span></FieldLabel>
                             <Input
-                                placeholder={t('auth.register.firstNamePlaceholder')}
+                                placeholder={t('auth.form.firstNamePlaceholder')}
                                 aria-invalid={!!errors.firstName}
                                 {...register("firstName", {
                                     required: t('auth.errors.firstNameRequired'),
@@ -93,9 +93,9 @@ function RegisterUser() {
                         </Field>
 
                         <Field className="flex-1">
-                            <FieldLabel>{t('auth.register.lastNameLabel')} <span className="text-red-500">*</span></FieldLabel>
+                            <FieldLabel>{t('auth.form.lastNameLabel')} <span className="text-red-500">*</span></FieldLabel>
                             <Input
-                                placeholder={t('auth.register.lastNamePlaceholder')}
+                                placeholder={t('auth.form.lastNamePlaceholder')}
                                 aria-invalid={!!errors.lastName}
                                 {...register("lastName", {
                                     required: t('auth.errors.lastNameRequired'),
@@ -107,10 +107,10 @@ function RegisterUser() {
 
                     {/* Email */}
                     <Field>
-                        <FieldLabel>{t('auth.register.emailLabel')} <span className="text-red-500">*</span></FieldLabel>
+                        <FieldLabel>{t('auth.form.emailLabel')} <span className="text-red-500">*</span></FieldLabel>
                         <Input
                             type="email"
-                            placeholder={t('auth.register.emailPlaceholder')}
+                            placeholder={t('auth.form.emailPlaceholder')}
                             aria-invalid={!!errors.email}
                             {...register("email", {
                                 required: t('auth.errors.emailRequired'),
@@ -125,9 +125,9 @@ function RegisterUser() {
 
                     {/* Mot de passe */}
                     <Field>
-                        <FieldLabel>{t('auth.register.passwordLabel')} <span className="text-red-500">*</span></FieldLabel>
+                        <FieldLabel>{t('auth.form.passwordLabel')} <span className="text-red-500">*</span></FieldLabel>
                         <PasswordInput
-                            placeholder={t('auth.register.passwordPlaceholder')}
+                            placeholder={t('auth.form.passwordPlaceholder')}
                             aria-invalid={!!errors.password}
                             {...register("password", {
                                 required: t('auth.errors.passwordRequired'),
@@ -149,9 +149,9 @@ function RegisterUser() {
 
                     {/* Confirmez le mot de passe */}
                     <Field>
-                        <FieldLabel>{t('auth.register.confirmPasswordLabel')} <span className="text-red-500">*</span></FieldLabel>
+                        <FieldLabel>{t('auth.form.confirmPasswordLabel')} <span className="text-red-500">*</span></FieldLabel>
                         <PasswordInput
-                            placeholder={t('auth.register.confirmPasswordPlaceholder')}
+                            placeholder={t('auth.form.confirmPasswordPlaceholder')}
                             aria-invalid={!!errors.confirmPassword}
                             {...register("confirmPassword", {
                                 required: t('auth.errors.confirmPasswordRequired'),
@@ -168,7 +168,7 @@ function RegisterUser() {
 
                     {/* Bouton Inscription */}
                     <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid}>
-                        {t('auth.register.submitButton')}
+                        {t('auth.form.submitRegister')}
                     </Button>
                 </form>
 

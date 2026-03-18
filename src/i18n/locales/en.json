@@ -8,30 +8,49 @@
     "skipToMainContent": "Skip to main content"
   },
   "auth": {
+    "login": {
+      "title": "Welcome back",
+      "description": "Login to track your machines and find laundry facilities nearby.",
+      "orLoginWith": "Or continue with",
+      "googleButton": "Login with Google",
+      "noAccountLink": "No account?",
+      "registerLink": "Create your account",
+      "error": "Login failed",
+      "success": "Login successful",
+      "successDescription": "You can now access your space."
+    },
     "register": {
       "title": "Create your account",
       "description": "Join LaundryMap to track your machines and find laundry facilities.",
       "orRegisterWith": "Or sign up with",
       "googleButton": "Sign up with Google",
-      "firstNameLabel": "First name",
-      "firstNamePlaceholder": "John",
-      "lastNameLabel": "Last name",
-      "lastNamePlaceholder": "Doe",
+      "alreadyHaveAccount": "Already have an account?",
+      "loginLink": "Log in",
+      "areYouProfessional": "Are you a professional?",
+      "professionalRegisterLink": "Sign up",
+      "success": "Registration successful",
+      "successDescription": "You can now sign in.",
+      "error": "Registration failed",
+      "errorDescription": "Something went wrong. Please try again."
+    },
+    "form": {
       "emailLabel": "Email",
       "emailPlaceholder": "name@example.com",
       "passwordLabel": "Password",
       "passwordPlaceholder": "Create your password",
+      "passwordPlaceholderLogin": "Your password",
+      "submitLogin": "Log in",
+      "firstNameLabel": "First name",
+      "firstNamePlaceholder": "John",
+      "lastNameLabel": "Last name",
+      "lastNamePlaceholder": "Doe",
       "confirmPasswordLabel": "Confirm password",
       "confirmPasswordPlaceholder": "Confirm your password",
       "passwordStrength": "Password strength",
       "ruleMinLength": "At least 8 characters",
       "ruleDigit": "Contains a number",
       "ruleSpecialChar": "Contains a special character",
-      "submitButton": "Sign up",
-      "alreadyHaveAccount": "Already have an account?",
-      "loginLink": "Log in",
-      "areYouProfessional": "Are you a professional?",
-      "professionalRegisterLink": "Sign up"
+      "submitRegister": "Sign up"
     },
     "errors": {
       "firstNameRequired": "First name is required",

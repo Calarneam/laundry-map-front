@@ -24,7 +24,7 @@ const variantStyles: Record<
   error: {
     wrapper: "bg-destructive/10 border-destructive/20",
     icon:    "text-destructive",
-    title:   "text-destructive",
+    title:   "text-destructive-title",
     Icon:    TriangleAlert,
   },
   success: {
