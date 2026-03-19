@@ -15,4 +15,9 @@ export const authService = {
       body: JSON.stringify(userData),
     });
   },
+  me: async () => {
+    return apiFetch('/me', {
+      method: 'GET',
+    });
+  },
 }
