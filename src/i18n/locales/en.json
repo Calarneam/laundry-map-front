@@ -33,7 +33,24 @@
       "success": "Registration successful",
       "successDescription": "You can now sign in.",
       "error": "Registration failed",
-      "errorDescription": "Something went wrong. Please try again."
+      "errorDescription": "Something went wrong. Please try again.",
+      "companyNameLabel": "Company name",
+      "companyNamePlaceholder": "Company name",
+      "address": {
+        "sectionTitle": "Business address",
+        "streetLabel": "Street",
+        "streetPlaceholder": "12 Main Street",
+        "countryLabel": "Country",
+        "countryPlaceholder": "France"
+      },
+      "postalCodeLabel": "Postal code",
+      "postalCodePlaceholder": "75001",
+      "cityLabel": "City",
+      "cityPlaceholder": "Paris",
+      "sirenLabel": "SIREN",
+      "sirenPlaceholder": "123 456 789",
+      "apeCodeLabel": "APE code",
+      "apeCodePlaceholder": "9609A"
     },
     "form": {
       "emailLabel": "Email",
@@ -64,7 +81,14 @@
       "passwordDigit": "Must contain a number",
       "passwordSpecialChar": "Must contain a special character",
       "confirmPasswordRequired": "Confirmation is required",
-      "passwordsDontMatch": "Passwords do not match"
+      "passwordsDontMatch": "Passwords do not match",
+      "companyNameRequired": "Company name is required",
+      "streetRequired": "Street is required",
+      "countryRequired": "Country is required",
+      "postalCodeRequired": "Postal code is required",
+      "cityRequired": "City is required",
+      "sirenRequired": "SIREN is required",
+      "apeCodeRequired": "APE code is required"
     }
   }
 }
