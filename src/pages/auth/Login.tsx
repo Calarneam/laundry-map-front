@@ -1,6 +1,7 @@
 import { WashingMachine } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Header } from "@/components/ui/header";
 import { MachineBadge } from "@/components/ui/machine-badge";
@@ -13,6 +14,7 @@ import { ButtonGoogle } from "@/components/ui/button-google";
 import { ROUTES } from "@/routes";
 import { authService } from "@/services/auth.service";
 import { toast } from "@/components/ui/sonner";
+import { Spinner } from "@/components/ui/spinner";
 
 export interface ILoginFormData {
   email: string;
@@ -21,14 +23,16 @@ export interface ILoginFormData {
 
 function Login() {
   const { t } = useTranslation();
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
-  const {
+  const { 
     register,
     handleSubmit,
     formState: { errors, isValid },
   } = useForm<ILoginFormData>({ mode: "onChange" });
 
   const onSubmit = async (data: ILoginFormData) => {
+    setIsLoading(true);
     try {
       await authService.login(data);
       toast.banner.success(t('auth.login.success'), {
@@ -39,11 +43,18 @@ function Login() {
       toast.banner.error(t('auth.login.error'), {
         description: error instanceof Error ? error.message : t('auth.login.errorDescription'),
       });
+    } finally {
+      setIsLoading(false);
     }
   }
 
   return (
     <div className="relative w-full h-screen flex flex-col items-center justify-start">
+      {isLoading && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+          <Spinner className="size-10 text-primary" />
+        </div>
+      )}
       <Header>LaundryMap</Header>
       <MachineBadge Icon={WashingMachine} status="available" showStatusLabel={false} />
       <main className="container flex flex-col items-center justify-start gap-4">
