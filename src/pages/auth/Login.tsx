@@ -59,9 +59,9 @@ function Login() {
       <MachineBadge Icon={WashingMachine} status="available" showStatusLabel={false} />
       <main className="container flex flex-col items-center justify-start gap-4">
                 <div className="flex flex-col items-center justify-center gap-2">
-                    <h1 className="text-3xl font-bold">Heureux de vous revoir</h1>
+                    <h1 className="text-3xl font-bold">{t('auth.login.title')}</h1>
                     <p className="text-muted-foreground text-center">
-                        Connectez-vous pour suivre vos machines et trouver des laveries à proximité.
+                        {t('auth.login.description')}
                     </p>
                 </div>
 
