@@ -23,11 +23,11 @@ export interface IRegisterProfessionalFormData {
     password: string;
     confirmPassword: string;
     street: string;
-    postalCode: string;
+    zipCode: string;
     city: string;
     country: string;
     siren: string;
-    apeCode: string;
+    codeApe: string;
 }
 
 function RegisterProfessional() {
@@ -47,9 +47,8 @@ function RegisterProfessional() {
         setIsLoading(true);
         try {
           const result = await authService.registerProfessional(data);
-          console.log(result);
           toast.banner.success(t('auth.register.success'), {
-            description: t('auth.register.successDescription'),
+            description: t(result.message),
             duration: 10000,
           });
           navigate(ROUTES.LOGIN);
@@ -165,18 +164,18 @@ function RegisterProfessional() {
                             <div className="flex gap-4">
                                 <Field className="flex-1">
                                     <FieldLabel htmlFor="register-pro-postal">
-                                        {t("auth.register.postalCodeLabel")} <span className="text-red-500">*</span>
+                                        {t("auth.register.zipCodeLabel")} <span className="text-red-500">*</span>
                                     </FieldLabel>
                                     <Input
                                         id="register-pro-postal"
                                         autoComplete="postal-code"
-                                        placeholder={t("auth.register.postalCodePlaceholder")}
-                                        aria-invalid={!!errors.postalCode}
-                                        {...register("postalCode", {
-                                            required: t("auth.errors.postalCodeRequired"),
+                                        placeholder={t("auth.register.zipCodePlaceholder")}
+                                        aria-invalid={!!errors.zipCode}
+                                        {...register("zipCode", {
+                                            required: t("auth.errors.zipCodeRequired"),
                                         })}
                                     />
-                                    <FieldError>{errors.postalCode?.message}</FieldError>
+                                    <FieldError>{errors.zipCode?.message}</FieldError>
                                 </Field>
                                 <Field className="flex-1">
                                     <FieldLabel htmlFor="register-pro-city">
@@ -265,15 +264,15 @@ function RegisterProfessional() {
                         </Field>
 
                         <Field>
-                            <FieldLabel>{t("auth.register.apeCodeLabel")} <span className="text-red-500">*</span></FieldLabel>
+                            <FieldLabel>{t("auth.register.codeApeLabel")} <span className="text-red-500">*</span></FieldLabel>
                             <Input
-                                placeholder={t("auth.register.apeCodePlaceholder")}
-                                aria-invalid={!!errors.apeCode}
-                                {...register("apeCode", {
-                                    required: t("auth.errors.apeCodeRequired"),
+                                placeholder={t("auth.register.codeApePlaceholder")}
+                                aria-invalid={!!errors.codeApe}
+                                {...register("codeApe", {
+                                    required: t("auth.errors.codeApeRequired"),
                                 })}
                             />
-                            <FieldError>{errors.apeCode?.message}</FieldError>
+                            <FieldError>{errors.codeApe?.message}</FieldError>
                         </Field>
 
                         <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid}>
