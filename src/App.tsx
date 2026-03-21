@@ -1,17 +1,45 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
 import ComponentsLibrary from './pages/ComponentsLibrary';
+import RegisterUser from './pages/auth/RegisterUser';
+import { ROUTES } from './routes';
+import { Toaster } from './components/ui/sonner';
+import RegisterPro from './pages/auth/RegisterPro';
+import Login from './pages/auth/Login';
+
+const router = createBrowserRouter([
+  {
+    index: true,
+    Component: Home,
+  },
+  {
+    path: ROUTES.REGISTER.ROOT,
+    children: [
+      { path: "user", Component: RegisterUser },
+      { path: "professional", Component: RegisterPro },
+    ]
+  },
+  {
+    path: ROUTES.LOGIN,
+    Component: Login,
+  },
+  {
+    path: ROUTES.NOT_FOUND,
+    Component: NotFound,
+  },
+  {
+    path: ROUTES.COMPONENTS_LIBRARY,
+    Component: ComponentsLibrary,
+  },
+]);
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="*" element={<NotFound />} />
-        <Route path='/components-library' element={<ComponentsLibrary />} />
-      </Routes>
-    </BrowserRouter>
+    <>
+      <Toaster />
+      <RouterProvider router={router} />
+    </>
   )
 }
 

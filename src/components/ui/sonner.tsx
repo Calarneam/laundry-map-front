@@ -1,8 +1,7 @@
-"use client"
-
 import { useTheme } from "next-themes"
-import { Toaster as Sonner, type ToasterProps } from "sonner"
+import { Toaster as Sonner, toast as sonnerToast, type ToasterProps } from "sonner"
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
+import { BannerWarning, type BannerVariant } from "./banner-warning"
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme()
@@ -11,6 +10,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       theme={theme as ToasterProps["theme"]}
       className="toaster group"
+      position="top-right"
       icons={{
         success: (
           <CircleCheckIcon className="size-4" />
@@ -46,4 +46,38 @@ const Toaster = ({ ...props }: ToasterProps) => {
   )
 }
 
-export { Toaster }
+interface BannerToastOptions {
+  description?: string;
+  duration?: number;
+}
+
+const showBannerToast = (variant: BannerVariant, title: string, options?: BannerToastOptions) => {
+  sonnerToast.custom(
+    (t) => (
+      <div className="w-full rounded-2xl bg-background shadow-lg">
+        <BannerWarning
+          variant={variant}
+          title={title}
+          description={options?.description}
+          onClose={() => sonnerToast.dismiss(t)}
+          className="w-full"
+        />
+      </div>
+    ),
+    { duration: options?.duration || 4000 }
+  )
+}
+
+
+const toast = {
+  ...sonnerToast,
+  banner: {
+    success: (title: string, options?: BannerToastOptions) => showBannerToast("success", title, options),
+    error:   (title: string, options?: BannerToastOptions) => showBannerToast("error", title, options),
+    warning: (title: string, options?: BannerToastOptions) => showBannerToast("warning", title, options),
+    info:    (title: string, options?: BannerToastOptions) => showBannerToast("info", title, options),
+  }
+}
+
+export { Toaster, toast }
+

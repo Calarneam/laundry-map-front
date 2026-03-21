@@ -1,14 +1,15 @@
 import { cn } from "@/lib/utils"
+import { useTranslation } from "react-i18next"
 
 type Rule = {
-  label: string
+  labelKey: string
   test: (value: string) => boolean
 }
 
 const DEFAULT_RULES: Rule[] = [
-  { label: "Au moins 8 caractères", test: (v) => v.length >= 8 },
-  { label: "Contient un chiffre", test: (v) => /\d/.test(v) },
-  { label: "Contient un caractère spécial", test: (v) => /[^A-Za-z0-9]/.test(v) },
+  { labelKey: "auth.form.ruleMinLength", test: (v) => v.length >= 8 },
+  { labelKey: "auth.form.ruleDigit", test: (v) => /\d/.test(v) },
+  { labelKey: "auth.form.ruleSpecialChar", test: (v) => /[^A-Za-z0-9]/.test(v) },
 ]
 
 type PasswordStrengthIndicatorProps = {
@@ -22,15 +23,17 @@ function PasswordStrengthIndicator({
   rules = DEFAULT_RULES,
   className,
 }: PasswordStrengthIndicatorProps) {
+  const { t } = useTranslation()
+
   return (
-    <div className={cn("flex flex-col gap-2 pt-2", className)}>
+    <div className={cn("flex flex-col gap-2 p-4 bg-white rounded-lg", className)}>
       <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-1">
-        Force du mot de passe
+        {t("auth.form.passwordStrength")}
       </p>
       {rules.map((rule) => {
         const passed = value.length > 0 && rule.test(value)
         return (
-          <div key={rule.label} className="flex items-center gap-2">
+          <div key={rule.labelKey} className="flex items-center gap-2">
             <span
               className={cn(
                 "flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
@@ -57,7 +60,7 @@ function PasswordStrengthIndicator({
                 passed ? "text-foreground" : "text-muted-foreground"
               )}
             >
-              {rule.label}
+              {t(rule.labelKey)}
             </span>
           </div>
         )
