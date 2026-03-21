@@ -43,14 +43,14 @@
         "countryLabel": "Country",
         "countryPlaceholder": "France"
       },
-      "postalCodeLabel": "Postal code",
-      "postalCodePlaceholder": "75001",
+      "zipCodeLabel": "Postal code",
+      "zipCodePlaceholder": "75001",
       "cityLabel": "City",
       "cityPlaceholder": "Paris",
       "sirenLabel": "SIREN",
       "sirenPlaceholder": "123 456 789",
-      "apeCodeLabel": "APE code",
-      "apeCodePlaceholder": "9609A"
+      "codeApeLabel": "APE code",
+      "codeApePlaceholder": "9609A"
     },
     "form": {
       "emailLabel": "Email",
@@ -85,10 +85,20 @@
       "companyNameRequired": "Company name is required",
       "streetRequired": "Street is required",
       "countryRequired": "Country is required",
-      "postalCodeRequired": "Postal code is required",
+      "zipCodeRequired": "Postal code is required",
       "cityRequired": "City is required",
       "sirenRequired": "SIREN is required",
-      "apeCodeRequired": "APE code is required"
+      "codeApeRequired": "Code APE is required"
+    }
+  },
+  "api": {
+    "messages": {
+      "missing_fields": "Missing fields",
+      "email_already_used": "This email is already used",
+      "siren_not_found_or_already_used": "The SIREN was not found or is already used",
+      "professional_pending_validation": "The professional is pending validation",
+      "user_created_successfully": "The user has been created successfully",
+      "logout_successfully": "Logout successful"
     }
   }
 }
