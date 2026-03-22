@@ -28,7 +28,7 @@ interface IFormInput {
 function RegisterPro() {
     const { t } = useTranslation();
     
-    const { register, handleSubmit, watch, formState: { errors, isValid } } = useForm<IFormInput>({ mode: "onChange" });
+    const { register, handleSubmit, watch, formState: { errors } } = useForm<IFormInput>({ mode: "onChange" });
     const passwordValue = watch("password");
     
     const onSubmit: SubmitHandler<IFormInput> = (data) => {
