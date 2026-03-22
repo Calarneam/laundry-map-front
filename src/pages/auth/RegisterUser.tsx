@@ -14,6 +14,8 @@ import { ROUTES } from "@/routes";
 import { authService } from "@/services/auth.service";
 import { toast } from "@/components/ui/sonner";
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
 export interface IRegisterFormData {
     firstName: string;
     lastName: string;
@@ -34,6 +36,10 @@ function RegisterUser() {
     } = useForm<IRegisterFormData>({ mode: "onChange" });
 
     const passwordValue = useWatch({ control, name: "password", defaultValue: "" });
+
+    const handleGoogleRegister = () => {
+        window.location.href = `${API_BASE_URL}/api/auth/google`;
+    };
 
     const onSubmit = async (data: IRegisterFormData) => {
         setIsLoading(true);
@@ -69,7 +75,7 @@ function RegisterUser() {
                 </div>
 
                 <div className="flex flex-col items-center justify-center gap-4 w-full mt-4">
-                    <ButtonGoogle label={t('auth.register.googleButton')} />
+                    <ButtonGoogle label={t('auth.register.googleButton')} onClick={handleGoogleRegister} />
                     <SeparatorWithText label={t('auth.register.orRegisterWith')} />
                 </div>
 

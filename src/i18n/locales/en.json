@@ -16,6 +16,8 @@
       "noAccountLink": "No account?",
       "registerLink": "Create your account",
       "error": "Login failed",
+      "errorDescription": "Something went wrong. Please try again.",
+      "googleError": "Google login failed. Please try again.",
       "success": "Login successful",
       "successDescription": "You can now access your space."
     },
