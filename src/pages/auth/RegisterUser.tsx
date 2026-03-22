@@ -51,9 +51,11 @@ function RegisterUser() {
           });
           navigate(ROUTES.LOGIN);
         } catch (error) {
-          toast.banner.error(t('auth.register.error'), {
-            description: error instanceof Error ? error.message : t('auth.register.errorDescription'),
-          });
+            if (error instanceof Error) {
+                toast.banner.error(t('auth.register.error'), {
+                    description: error.message,
+                });
+            }
         } finally {
           setIsLoading(false);
         }
