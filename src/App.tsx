@@ -8,11 +8,17 @@ import { Toaster } from './components/ui/sonner';
 import RegisterPro from './pages/auth/RegisterPro';
 import Login from './pages/auth/Login';
 import AuthCallback from './pages/auth/AuthCallback';
+import ProtectedRoute from './components/ProtectedRoute';
 
 const router = createBrowserRouter([
   {
-    index: true,
-    Component: Home,
+    Component: ProtectedRoute,
+    children: [
+      {
+        index: true,
+        Component: Home,
+      },
+    ],
   },
   {
     path: ROUTES.REGISTER.ROOT,
