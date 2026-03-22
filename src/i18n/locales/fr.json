@@ -13,14 +13,16 @@
       "description": "Connectez-vous pour suivre vos machines et trouver des laveries à proximité.",
       "orLoginWith": "Ou continuez avec",
       "googleButton": "Connexion avec Google",
-      "noAccountLink": "Pas de compte ?",
-      "registerLink": "Créez votre compte",
+      "noAccountLink": "Pas encore de compte ?",
+      "registerLink": "S'inscrire",
       "error": "Échec de la connexion",
+      "errorDescription": "Une erreur est survenue. Veuillez réessayer.",
+      "googleError": "La connexion avec Google a échoué. Veuillez réessayer.",
       "success": "Connexion réussie",
       "successDescription": "Vous pouvez maintenant accéder à votre espace."
     },
     "register": {
-      "title": "Créez votre compte",
+      "title": "S'inscrire",
       "description": "Rejoignez LaundryMap pour suivre vos machines et trouver des établissements.",
       "orRegisterWith": "Ou s'inscrire avec",
       "googleButton": "S'inscrire avec Google",
@@ -31,7 +33,24 @@
       "success": "Inscription réussie",
       "successDescription": "Vous pouvez maintenant vous connecter.",
       "error": "Échec de l'inscription",
-      "errorDescription": "Une erreur est survenue. Veuillez réessayer."
+      "errorDescription": "Une erreur est survenue. Veuillez réessayer.",
+      "companyNameLabel": "Raison sociale",
+      "companyNamePlaceholder": "Nom de l'entreprise",
+      "address": {
+        "sectionTitle": "Adresse de l'établissement",
+        "streetLabel": "Rue",
+        "streetPlaceholder": "12 rue de la Paix",
+        "countryLabel": "Pays",
+        "countryPlaceholder": "France"
+      },
+      "zipCodeLabel": "Code postal",
+      "zipCodePlaceholder": "75001",
+      "cityLabel": "Ville",
+      "cityPlaceholder": "Paris",
+      "sirenLabel": "SIREN",
+      "sirenPlaceholder": "123 456 789",
+      "codeApeLabel": "Code APE",
+      "codeApePlaceholder": "9609A"
     },
     "form": {
       "emailLabel": "Email",
@@ -62,7 +81,91 @@
       "passwordDigit": "Doit contenir un chiffre",
       "passwordSpecialChar": "Doit contenir un caractère spécial",
       "confirmPasswordRequired": "La confirmation est requise",
-      "passwordsDontMatch": "Les mots de passe ne correspondent pas"
+      "passwordsDontMatch": "Les mots de passe ne correspondent pas",
+      "companyNameRequired": "La raison sociale est requise",
+      "streetRequired": "La rue est requise",
+      "countryRequired": "Le pays est requis",
+      "zipCodeRequired": "Le code postal est requis",
+      "zipCodeInvalid": "Code postal invalide (5 chiffres)",
+      "cityRequired": "La ville est requise",
+      "cityInvalid": "Ville invalide",
+      "sirenRequired": "Le SIREN est requis",
+      "sirenInvalid": "SIREN invalide (9 chiffres)",
+      "codeApeRequired": "Le code APE est requis",
+      "codeApeInvalid": "Code APE invalide (4 chiffres + 1 lettre, ex. 6201Z)",
+      "firstNameInvalid": "Prénom invalide",
+      "lastNameInvalid": "Nom invalide",
+      "companyNameInvalid": "Raison sociale invalide",
+      "streetInvalid": "Adresse invalide",
+      "countryInvalid": "Pays invalide"
+    }
+  },
+  "admin": {
+    "layout": {
+      "title": "Admin Panel",
+      "tabs": {
+        "professionals": "Comptes Pro",
+        "laundries": "Laveries",
+        "reports": "Signalements"
+      },
+      "nav": {
+        "dashboard": "Dashboard",
+        "lists": "Listes",
+        "requests": "Demandes",
+        "profile": "Profil"
+      }
+    },
+    "professionals": {
+      "title": "Comptes professionnels",
+      "empty": "Aucun compte en attente de validation",
+      "validate": "Valider",
+      "refuse": "Refuser",
+      "siret": "SIRET",
+      "registeredOn": "Inscrit le",
+      "badgeNew": "Nouveau",
+      "badgeUpdated": "Mise à jour",
+      "timeAgo": {
+        "lessThanHour": "Il y a moins d'1h",
+        "hours": "Il y a {{count}}h",
+        "oneDay": "Il y a 1j",
+        "days": "Il y a {{count}}j"
+      },
+      "fetchError": "Impossible de charger la liste des comptes professionnels",
+      "success": {
+        "validated": "Le compte professionnel a été validé.",
+        "refused": "Le compte professionnel a été refusé."
+      },
+      "updateError": "Impossible de mettre à jour le statut du compte professionnel"
+    },
+    "rejectModal": {
+      "title": "Motif du refus",
+      "description": "Veuillez préciser la raison du refus. Ce message sera envoyé par email au professionnel.",
+      "placeholder": "Ex: Numéro SIREN invalide, photos non conformes...",
+      "reasonRequired": "Le motif du refus est obligatoire.",
+      "confirm": "Confirmer le refus",
+      "confirming": "Confirmation en cours...",
+      "cancel": "Annuler",
+      "error": "Une erreur est survenue"
+    },
+    "confirmModal": {
+      "title": "Motif d'acceptation",
+      "description": "Veuillez préciser la raison d'acceptation. Ce message sera envoyé par email au professionnel.",
+      "placeholder": "Ex: Documents conformes, SIREN vérifié...",
+      "reasonRequired": "Un motif d'acceptation est obligatoire.",
+      "confirm": "Confirmer l'acceptation",
+      "confirming": "Confirmation en cours...",
+      "cancel": "Annuler",
+      "error": "Une erreur est survenue"
+    }
+  },
+  "api": {
+    "messages": {
+      "missing_fields": "Des champs sont manquants",
+      "email_already_used": "Cette adresse email est déjà utilisée",
+      "siren_not_found_or_already_used": "Le SIREN n'a pas été trouvé ou est déjà utilisé",
+      "professional_pending_validation": "Le professionnel est en attente de validation",
+      "user_created_successfully": "L'utilisateur a été créé avec succès",
+      "logout_successfully": "Déconnexion réussie"
     }
   },
   "profile": {

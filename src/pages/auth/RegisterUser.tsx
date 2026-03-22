@@ -14,6 +14,7 @@ import { ROUTES } from "@/routes";
 import { authService } from "@/services/auth.service";
 import { toast } from "@/components/ui/sonner";
 import { Header } from "@/components/ui/header";
+import { API_BASE_URL } from "@/services/api";
 
 export interface IRegisterFormData {
     firstName: string;
@@ -36,6 +37,10 @@ function RegisterUser() {
 
     const passwordValue = useWatch({ control, name: "password", defaultValue: "" });
 
+    const handleGoogleRegister = () => {
+        window.location.href = `${API_BASE_URL}/api/auth/google`;
+    };
+
     const onSubmit = async (data: IRegisterFormData) => {
         setIsLoading(true);
         try {
@@ -46,9 +51,11 @@ function RegisterUser() {
           });
           navigate(ROUTES.LOGIN);
         } catch (error) {
-          toast.banner.error(t('auth.register.error'), {
-            description: error instanceof Error ? error.message : t('auth.register.errorDescription'),
-          });
+            if (error instanceof Error) {
+                toast.banner.error(t('auth.register.error'), {
+                    description: error.message,
+                });
+            }
         } finally {
           setIsLoading(false);
         }
@@ -71,10 +78,10 @@ function RegisterUser() {
                         </p>
                     </div>
 
-                    <div className="flex flex-col items-center justify-center gap-4 w-full mt-4">
-                        <ButtonGoogle label={t('auth.register.googleButton')} />
-                        <SeparatorWithText label={t('auth.register.orRegisterWith')} />
-                    </div>
+                <div className="flex flex-col items-center justify-center gap-4 w-full mt-4">
+                    <ButtonGoogle label={t('auth.register.googleButton')} onClick={handleGoogleRegister} />
+                    <SeparatorWithText label={t('auth.register.orRegisterWith')} />
+                </div>
 
                     <form
                         onSubmit={handleSubmit(onSubmit)}

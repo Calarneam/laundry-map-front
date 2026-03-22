@@ -7,8 +7,10 @@ import MainLayout from './layouts/MainLayout';
 import AuthLayout from './layouts/AuthLayout';
 import { ROUTES } from './routes';
 import { Toaster } from './components/ui/sonner';
-import RegisterPro from './pages/auth/RegisterPro';
+import RegisterProfessional from './pages/auth/RegisterProfessional';
 import Login from './pages/auth/Login';
+import AuthCallback from './pages/auth/AuthCallback';
+import { AdminProfessionalValidationPage } from './pages/admin/AdminProfessionalValidationPage';
 import Profile from './pages/Profile';
 import { requireAuth, requireRole, guestOnly } from './middleware/auth';
 
@@ -33,9 +35,10 @@ const router = createBrowserRouter([
       {
         middleware: [requireRole("ROLE_ADMIN")],
         children: [
-          { path: ROUTES.ADMIN.DASHBOARD },
-          { path: ROUTES.ADMIN.LISTS },
-          { path: ROUTES.ADMIN.REQUESTS },
+          {
+            path: ROUTES.ADMIN.PROFESSIONALS,
+            Component: AdminProfessionalValidationPage,
+          },
         ],
       },
       { path: ROUTES.COMPONENTS_LIBRARY, Component: ComponentsLibrary },
@@ -51,9 +54,10 @@ const router = createBrowserRouter([
         path: ROUTES.REGISTER.ROOT,
         children: [
           { path: "user", Component: RegisterUser },
-          { path: "professional", Component: RegisterPro },
+          { path: "professional", Component: RegisterProfessional },
         ],
       },
+      { path: ROUTES.AUTH_CALLBACK, Component: AuthCallback },
     ],
   },
 ]);
