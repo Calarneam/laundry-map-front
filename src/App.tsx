@@ -7,6 +7,7 @@ import { ROUTES } from './routes';
 import { Toaster } from './components/ui/sonner';
 import RegisterPro from './pages/auth/RegisterPro';
 import Login from './pages/auth/Login';
+import AuthCallback from './pages/auth/AuthCallback';
 
 const router = createBrowserRouter([
   {
@@ -23,6 +24,10 @@ const router = createBrowserRouter([
   {
     path: ROUTES.LOGIN,
     Component: Login,
+  },
+  {
+    path: ROUTES.AUTH_CALLBACK,
+    Component: AuthCallback,
   },
   {
     path: ROUTES.NOT_FOUND,

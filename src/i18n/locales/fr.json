@@ -13,14 +13,14 @@
       "description": "Connectez-vous pour suivre vos machines et trouver des laveries à proximité.",
       "orLoginWith": "Ou continuez avec",
       "googleButton": "Connexion avec Google",
-      "noAccountLink": "Pas de compte ?",
-      "registerLink": "Créez votre compte",
+      "noAccountLink": "Pas encore de compte ?",
+      "registerLink": "S'inscrire",
       "error": "Échec de la connexion",
       "success": "Connexion réussie",
       "successDescription": "Vous pouvez maintenant accéder à votre espace."
     },
     "register": {
-      "title": "Créez votre compte",
+      "title": "S'inscrire",
       "description": "Rejoignez LaundryMap pour suivre vos machines et trouver des établissements.",
       "orRegisterWith": "Ou s'inscrire avec",
       "googleButton": "S'inscrire avec Google",

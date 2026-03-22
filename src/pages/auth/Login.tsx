@@ -1,8 +1,8 @@
 import { WashingMachine } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Header } from "@/components/ui/header";
 import { MachineBadge } from "@/components/ui/machine-badge";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
@@ -16,6 +16,8 @@ import { authService } from "@/services/auth.service";
 import { toast } from "@/components/ui/sonner";
 import { Spinner } from "@/components/ui/spinner";
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
 export interface ILoginFormData {
   email: string;
   password: string;
@@ -24,12 +26,21 @@ export interface ILoginFormData {
 function Login() {
   const { t } = useTranslation();
   const [isLoading, setIsLoading] = useState(false);
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { 
+  const {
     register,
     handleSubmit,
     formState: { errors, isValid },
   } = useForm<ILoginFormData>({ mode: "onChange" });
+
+  // Afficher l'erreur Google si redirigé avec ?error=
+  useEffect(() => {
+    const googleError = searchParams.get("error");
+    if (googleError) {
+      toast.banner.error(t('auth.login.googleError'));
+    }
+  }, [searchParams, t]);
 
   const onSubmit = async (data: ILoginFormData) => {
     setIsLoading(true);
@@ -47,6 +58,10 @@ function Login() {
       setIsLoading(false);
     }
   }
+
+  const handleGoogleLogin = () => {
+    window.location.href = `${API_BASE_URL}/api/auth/google`;
+  };
 
   return (
     <div className="relative w-full h-screen flex flex-col items-center justify-start">
@@ -87,7 +102,10 @@ function Login() {
 
                 <div className="flex flex-col items-center justify-center w-full">
                     <SeparatorWithText label={t('auth.login.orLoginWith')} />
-                    <ButtonGoogle label={t('auth.login.googleButton')} />
+                    <ButtonGoogle
+                      label={t('auth.login.googleButton')}
+                      onClick={handleGoogleLogin}
+                    />
                 </div>
 
                 <div className="flex items-center justify-center">
