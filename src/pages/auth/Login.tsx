@@ -15,8 +15,7 @@ import { ROUTES } from "@/routes";
 import { authService } from "@/services/auth.service";
 import { toast } from "@/components/ui/sonner";
 import { Spinner } from "@/components/ui/spinner";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { API_BASE_URL } from "@/services/api";
 
 export interface ILoginFormData {
   email: string;
