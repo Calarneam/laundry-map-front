@@ -5,7 +5,7 @@ import ComponentsLibrary from './pages/ComponentsLibrary';
 import RegisterUser from './pages/auth/RegisterUser';
 import { ROUTES } from './routes';
 import { Toaster } from './components/ui/sonner';
-import RegisterPro from './pages/auth/RegisterPro';
+import RegisterProfessional from './pages/auth/RegisterProfessional';
 import Login from './pages/auth/Login';
 import AuthCallback from './pages/auth/AuthCallback';
 import ProtectedRoute from './components/ProtectedRoute';
