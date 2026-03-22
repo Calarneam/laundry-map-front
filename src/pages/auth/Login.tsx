@@ -12,7 +12,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { SeparatorWithText } from "@/components/ui/separator-with-text";
 import { ButtonGoogle } from "@/components/ui/button-google";
 import { ROUTES } from "@/routes";
-import { useAuth } from "@/hooks/useAuth";
+import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/components/ui/sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { API_BASE_URL } from "@/services/api";
@@ -40,7 +40,7 @@ function Login() {
     if (googleError) {
       toast.banner.error(t('auth.login.googleError'));
     }
-  }, [searchParams]);
+  }, [searchParams, t]);
 
   const onSubmit = async (data: ILoginFormData) => {
     setIsLoading(true);
