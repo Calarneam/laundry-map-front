@@ -35,6 +35,13 @@ function RegisterProfessional() {
     const [isLoading, setIsLoading] = useState(false);
     const navigate = useNavigate();
 
+    const SIREN_DIGITS_REGEX = /^\d{9}$/;
+    const FR_POSTAL_CODE_REGEX = /^\d{5}$/;
+    const CODE_APE_REGEX = /^\d{4}[A-Za-z]$/;
+    const PERSON_OR_PLACE_NAME_REGEX = /^[\p{L}\s'.-]{2,}$/u;
+    const COMPANY_NAME_REGEX = /^[\p{L}0-9\s'.&,()+\-/]{2,}$/u;
+    const STREET_REGEX = /^[\p{L}0-9\s,.'#°\-/]{3,}$/u;
+
     const {
         register,
         handleSubmit,
@@ -46,7 +53,11 @@ function RegisterProfessional() {
     const onSubmit: SubmitHandler<IRegisterProfessionalFormData> = async (data) => {
         setIsLoading(true);
         try {
-          const result = await authService.registerProfessional(data);
+          const result = await authService.registerProfessional({
+              ...data,
+              siren: data.siren.replace(/\s/g, ""),
+              codeApe: data.codeApe.trim().toUpperCase(),
+          });
           toast.banner.success(t('auth.register.success'), {
             description: t(result.message),
             duration: 10000,
@@ -94,6 +105,10 @@ function RegisterProfessional() {
                                     aria-invalid={!!errors.firstName}
                                     {...register("firstName", {
                                         required: t("auth.errors.firstNameRequired"),
+                                        pattern: {
+                                            value: PERSON_OR_PLACE_NAME_REGEX,
+                                            message: t("auth.errors.firstNameInvalid"),
+                                        },
                                     })}
                                 />
                                 <FieldError>{errors.firstName?.message}</FieldError>
@@ -105,6 +120,10 @@ function RegisterProfessional() {
                                     aria-invalid={!!errors.lastName}
                                     {...register("lastName", {
                                         required: t("auth.errors.lastNameRequired"),
+                                        pattern: {
+                                            value: PERSON_OR_PLACE_NAME_REGEX,
+                                            message: t("auth.errors.lastNameInvalid"),
+                                        },
                                     })}
                                 />
                                 <FieldError>{errors.lastName?.message}</FieldError>
@@ -118,6 +137,10 @@ function RegisterProfessional() {
                                 aria-invalid={!!errors.companyName}
                                 {...register("companyName", {
                                     required: t("auth.errors.companyNameRequired"),
+                                    pattern: {
+                                        value: COMPANY_NAME_REGEX,
+                                        message: t("auth.errors.companyNameInvalid"),
+                                    },
                                 })}
                             />
                             <FieldError>{errors.companyName?.message}</FieldError>
@@ -156,6 +179,10 @@ function RegisterProfessional() {
                                     aria-invalid={!!errors.street}
                                     {...register("street", {
                                         required: t("auth.errors.streetRequired"),
+                                        pattern: {
+                                            value: STREET_REGEX,
+                                            message: t("auth.errors.streetInvalid"),
+                                        },
                                     })}
                                 />
                                 <FieldError>{errors.street?.message}</FieldError>
@@ -173,6 +200,10 @@ function RegisterProfessional() {
                                         aria-invalid={!!errors.zipCode}
                                         {...register("zipCode", {
                                             required: t("auth.errors.zipCodeRequired"),
+                                            pattern: {
+                                                value: FR_POSTAL_CODE_REGEX,
+                                                message: t("auth.errors.zipCodeInvalid"),
+                                            },
                                         })}
                                     />
                                     <FieldError>{errors.zipCode?.message}</FieldError>
@@ -188,6 +219,10 @@ function RegisterProfessional() {
                                         aria-invalid={!!errors.city}
                                         {...register("city", {
                                             required: t("auth.errors.cityRequired"),
+                                            pattern: {
+                                                value: PERSON_OR_PLACE_NAME_REGEX,
+                                                message: t("auth.errors.cityInvalid"),
+                                            },
                                         })}
                                     />
                                     <FieldError>{errors.city?.message}</FieldError>
@@ -205,6 +240,10 @@ function RegisterProfessional() {
                                     aria-invalid={!!errors.country}
                                     {...register("country", {
                                         required: t("auth.errors.countryRequired"),
+                                        pattern: {
+                                            value: PERSON_OR_PLACE_NAME_REGEX,
+                                            message: t("auth.errors.countryInvalid"),
+                                        },
                                     })}
                                 />
                                 <FieldError>{errors.country?.message}</FieldError>
@@ -258,6 +297,9 @@ function RegisterProfessional() {
                                 aria-invalid={!!errors.siren}
                                 {...register("siren", {
                                     required: t("auth.errors.sirenRequired"),
+                                    validate: (v) =>
+                                        SIREN_DIGITS_REGEX.test(v.replace(/\s/g, "")) ||
+                                        t("auth.errors.sirenInvalid"),
                                 })}
                             />
                             <FieldError>{errors.siren?.message}</FieldError>
@@ -270,6 +312,9 @@ function RegisterProfessional() {
                                 aria-invalid={!!errors.codeApe}
                                 {...register("codeApe", {
                                     required: t("auth.errors.codeApeRequired"),
+                                    validate: (v) =>
+                                        CODE_APE_REGEX.test(v.trim()) ||
+                                        t("auth.errors.codeApeInvalid"),
                                 })}
                             />
                             <FieldError>{errors.codeApe?.message}</FieldError>

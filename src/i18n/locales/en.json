@@ -86,9 +86,18 @@
       "streetRequired": "Street is required",
       "countryRequired": "Country is required",
       "zipCodeRequired": "Postal code is required",
+      "zipCodeInvalid": "Invalid postal code (5 digits)",
       "cityRequired": "City is required",
+      "cityInvalid": "Invalid city",
       "sirenRequired": "SIREN is required",
-      "codeApeRequired": "Code APE is required"
+      "sirenInvalid": "Invalid SIREN (9 digits)",
+      "codeApeRequired": "Code APE is required",
+      "codeApeInvalid": "Invalid APE code (4 digits + 1 letter, e.g. 6201Z)",
+      "firstNameInvalid": "Invalid first name",
+      "lastNameInvalid": "Invalid last name",
+      "companyNameInvalid": "Invalid company name",
+      "streetInvalid": "Invalid address",
+      "countryInvalid": "Invalid country"
     }
   },
   "api": {
