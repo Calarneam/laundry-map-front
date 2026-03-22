@@ -9,39 +9,45 @@ import RegisterPro from './pages/auth/RegisterPro';
 import Login from './pages/auth/Login';
 import AuthCallback from './pages/auth/AuthCallback';
 import ProtectedRoute from './components/ProtectedRoute';
+import AuthLayout from './components/AuthLayout';
 
 const router = createBrowserRouter([
   {
-    Component: ProtectedRoute,
+    Component: AuthLayout,
     children: [
       {
-        index: true,
-        Component: Home,
+        Component: ProtectedRoute,
+        children: [
+          {
+            index: true,
+            Component: Home,
+          },
+        ],
+      },
+      {
+        path: ROUTES.REGISTER.ROOT,
+        children: [
+          { path: "user", Component: RegisterUser },
+          { path: "professional", Component: RegisterPro },
+        ]
+      },
+      {
+        path: ROUTES.LOGIN,
+        Component: Login,
+      },
+      {
+        path: ROUTES.AUTH_CALLBACK,
+        Component: AuthCallback,
+      },
+      {
+        path: ROUTES.NOT_FOUND,
+        Component: NotFound,
+      },
+      {
+        path: ROUTES.COMPONENTS_LIBRARY,
+        Component: ComponentsLibrary,
       },
     ],
-  },
-  {
-    path: ROUTES.REGISTER.ROOT,
-    children: [
-      { path: "user", Component: RegisterUser },
-      { path: "professional", Component: RegisterPro },
-    ]
-  },
-  {
-    path: ROUTES.LOGIN,
-    Component: Login,
-  },
-  {
-    path: ROUTES.AUTH_CALLBACK,
-    Component: AuthCallback,
-  },
-  {
-    path: ROUTES.NOT_FOUND,
-    Component: NotFound,
-  },
-  {
-    path: ROUTES.COMPONENTS_LIBRARY,
-    Component: ComponentsLibrary,
   },
 ]);
 

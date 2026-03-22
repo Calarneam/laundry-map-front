@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { useAuth } from "@/hooks/useAuth";
 import { toast } from "@/components/ui/sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { ROUTES } from "@/routes";
@@ -9,6 +10,7 @@ function AuthCallback() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const { refreshUser } = useAuth();
 
   useEffect(() => {
     const error = searchParams.get("error");
@@ -19,7 +21,9 @@ function AuthCallback() {
       });
       navigate(ROUTES.LOGIN, { replace: true });
     } else {
-      navigate(ROUTES.HOME, { replace: true });
+      refreshUser().then(() => {
+        navigate(ROUTES.HOME, { replace: true });
+      });
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, navigate]);
