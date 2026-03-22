@@ -3,6 +3,8 @@ import Home from './pages/Home';
 import NotFound from './pages/NotFound';
 import ComponentsLibrary from './pages/ComponentsLibrary';
 import RegisterUser from './pages/auth/RegisterUser';
+import MainLayout from './layouts/MainLayout';
+import AuthLayout from './layouts/AuthLayout';
 import { ROUTES } from './routes';
 import { Toaster } from './components/ui/sonner';
 import RegisterPro from './pages/auth/RegisterPro';
@@ -10,27 +12,27 @@ import Login from './pages/auth/Login';
 
 const router = createBrowserRouter([
   {
-    index: true,
-    Component: Home,
-  },
-  {
-    path: ROUTES.REGISTER.ROOT,
+    Component: MainLayout,
     children: [
-      { path: "user", Component: RegisterUser },
-      { path: "professional", Component: RegisterPro },
-    ]
+      { index: true, Component: Home },
+      { path: ROUTES.LOGIN, Component: Login },
+      { path: ROUTES.FAVORITES },
+      { path: ROUTES.PROFILE },
+      { path: ROUTES.COMPONENTS_LIBRARY, Component: ComponentsLibrary },
+      { path: ROUTES.NOT_FOUND, Component: NotFound },
+    ],
   },
   {
-    path: ROUTES.LOGIN,
-    Component: Login,
-  },
-  {
-    path: ROUTES.NOT_FOUND,
-    Component: NotFound,
-  },
-  {
-    path: ROUTES.COMPONENTS_LIBRARY,
-    Component: ComponentsLibrary,
+    Component: AuthLayout,
+    children: [
+      {
+        path: ROUTES.REGISTER.ROOT,
+        children: [
+          { path: "user", Component: RegisterUser },
+          { path: "professional", Component: RegisterPro },
+        ],
+      },
+    ],
   },
 ]);
 

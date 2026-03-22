@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ButtonGoogle } from "@/components/ui/button-google";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { authService } from "@/services/auth.service";
+import { Footer } from "@/components/ui/footer";
 
 function Home() {
   const handleGoogleClick = () => {
@@ -23,6 +24,7 @@ function Home() {
         <ButtonGoogle onClick={handleGoogleClick} />
         <LanguageSwitcher />
       </main>
+      <Footer />
     </div>
     </>
   );
