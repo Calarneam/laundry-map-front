@@ -18,7 +18,12 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
   if (!response.ok) {
     const data = await response.json();
     console.log(data);
-    throw new Error(data.error || data.message || `HTTP error! status: ${response.status}`);
+    if (data.message) {
+      data.error = data.message;
+      data.message = undefined;
+    }
+    
+    throw new Error(data.error || `HTTP error! status: ${response.status}`);
   }
 
   if (response.status === 204 || response.headers.get('content-length') === '0') {
