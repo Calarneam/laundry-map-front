@@ -100,6 +100,64 @@
       "countryInvalid": "Invalid country"
     }
   },
+  "admin": {
+    "layout": {
+      "title": "Admin Panel",
+      "tabs": {
+        "professionals": "Pro Accounts",
+        "laundries": "Laundries",
+        "reports": "Reports"
+      },
+      "nav": {
+        "dashboard": "Dashboard",
+        "lists": "Lists",
+        "requests": "Requests",
+        "profile": "Profile"
+      }
+    },
+    "professionals": {
+      "title": "Professional accounts",
+      "empty": "No accounts pending validation",
+      "validate": "Validate",
+      "refuse": "Refuse",
+      "siret": "SIRET",
+      "registeredOn": "Registered on",
+      "badgeNew": "New",
+      "badgeUpdated": "Updated",
+      "timeAgo": {
+        "lessThanHour": "Less than 1h ago",
+        "hours": "{{count}}h ago",
+        "oneDay": "1d ago",
+        "days": "{{count}}d ago"
+      },
+      "fetchError": "Failed to load professional accounts",
+      "success": {
+        "validated": "Professional account has been validated.",
+        "refused": "Professional account has been refused."
+      },
+      "updateError": "Failed to update professional account status"
+    },
+    "rejectModal": {
+      "title": "Reason for refusal",
+      "description": "Please provide the reason for refusal. This message will be sent by email to the professional.",
+      "placeholder": "E.g.: Invalid SIREN number, non-compliant photos...",
+      "reasonRequired": "The reason for refusal is required.",
+      "confirm": "Confirm refusal",
+      "confirming": "Confirming...",
+      "cancel": "Cancel",
+      "error": "Something went wrong"
+    },
+    "confirmModal": {
+      "title": "Reason for approval",
+      "description": "Please provide the reason for approval. This message will be sent by email to the professional.",
+      "placeholder": "E.g.: Documents compliant, SIREN verified...",
+      "reasonRequired": "A reason for approval is required.",
+      "confirm": "Confirm approval",
+      "confirming": "Confirming...",
+      "cancel": "Cancel",
+      "error": "Something went wrong"
+    }
+  },
   "api": {
     "messages": {
       "missing_fields": "Missing fields",

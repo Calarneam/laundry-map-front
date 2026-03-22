@@ -8,6 +8,10 @@ export const ROUTES = {
   LOGIN: '/login',
   AUTH_CALLBACK: '/auth/callback',
   HOME: '/',
+  ADMIN: {
+    ROOT: '/admin',
+    PROFESSIONALS: '/admin/professionals',
+  },
   COMPONENTS_LIBRARY: '/components-library',
   NOT_FOUND: '*',
 } as const;
