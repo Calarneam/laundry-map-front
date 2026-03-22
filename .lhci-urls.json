@@ -1,3 +1,9 @@
 [
-  "http://localhost:9123/"
+  "http://localhost:9123/",
+  "http://localhost:9123/auth/callback",
+  "http://localhost:9123/components-library",
+  "http://localhost:9123/login",
+  "http://localhost:9123/register",
+  "http://localhost:9123/register/professional",
+  "http://localhost:9123/register/user"
 ]
