@@ -40,7 +40,7 @@ function Login() {
     if (googleError) {
       toast.banner.error(t('auth.login.googleError'));
     }
-  }, [searchParams, t]);
+  }, [searchParams]);
 
   const onSubmit = async (data: ILoginFormData) => {
     setIsLoading(true);

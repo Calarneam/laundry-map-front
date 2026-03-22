@@ -21,7 +21,8 @@ function AuthCallback() {
     } else {
       navigate(ROUTES.HOME, { replace: true });
     }
-  }, [searchParams, navigate, t]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, navigate]);
 
   return (
     <div className="flex items-center justify-center h-screen">
