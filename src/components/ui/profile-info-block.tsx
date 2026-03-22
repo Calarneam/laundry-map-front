@@ -46,7 +46,7 @@ export function ProfileInfoBlock({ title, items, className }: ProfileInfoBlockPr
             <div className="flex-1 min-w-0">
               <div className="text-xs text-muted-foreground leading-none mb-0.5">{item.label}</div>
               <div className="text-sm font-medium text-foreground truncate">
-                {item.secret ? "••••••••••" : item.value}
+                {item.secret ? "•••••••••••••" : item.value}
               </div>
             </div>
 

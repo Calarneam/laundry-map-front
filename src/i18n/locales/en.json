@@ -78,7 +78,18 @@
     "language": "Language",
     "notifications": "Notifications",
     "logout": "Log out",
+    "logoutSuccess": "Logout successful",
     "deleteAccount": "Delete account",
     "deleteAccountDescription": "This action is irreversible"
+  },
+  "api": {
+    "messages": {
+      "missing_fields": "Some fields are missing",
+      "email_already_used": "This email is already used",
+      "siren_not_found_or_already_used": "The SIREN was not found or is already used",
+      "professional_pending_validation": "The professional is pending validation",
+      "user_created_successfully": "The user has been created successfully",
+      "logout_successfully": "You have been logged out successfully"
+    }
   }
 }

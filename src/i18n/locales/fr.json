@@ -68,7 +68,7 @@
   "profile": {
     "title": "Mon Profil",
     "personalInfo": "Infos Personnelles",
-    "fullName": "Nom et Prénom",
+    "fullName": "Prénom et Nom",
     "email": "Email",
     "siret": "Numéro SIRET / SIREN",
     "password": "Mot de passe",
@@ -78,7 +78,18 @@
     "language": "Langue",
     "notifications": "Notifications",
     "logout": "Se déconnecter",
+    "logoutSuccess": "Déconnexion réussie",
     "deleteAccount": "Supprimer le compte",
     "deleteAccountDescription": "Cette action est irréversible"
+  },
+  "api": {
+    "messages": {
+      "missing_fields": "Des champs sont manquants",
+      "email_already_used": "Cette adresse email est déjà utilisée",
+      "siren_not_found_or_already_used": "Le SIREN n'a pas été trouvé ou est déjà utilisé",
+      "professional_pending_validation": "Le professionnel est en attente de validation",
+      "user_created_successfully": "L'utilisateur a été créé avec succès",
+      "logout_successfully": "Vous avez été déconnecté avec succès"
+    }
   }
 }
