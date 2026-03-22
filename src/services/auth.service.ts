@@ -27,4 +27,9 @@ export const authService = {
       method: 'GET',
     });
   },
+  logout: async () => {
+    return apiFetch('/auth/logout', {
+      method: 'POST',
+    });
+  },
 }
