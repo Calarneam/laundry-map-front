@@ -16,6 +16,8 @@
       "noAccountLink": "Pas encore de compte ?",
       "registerLink": "S'inscrire",
       "error": "Échec de la connexion",
+      "errorDescription": "Une erreur est survenue. Veuillez réessayer.",
+      "googleError": "La connexion avec Google a échoué. Veuillez réessayer.",
       "success": "Connexion réussie",
       "successDescription": "Vous pouvez maintenant accéder à votre espace."
     },
