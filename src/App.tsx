@@ -9,22 +9,43 @@ import { ROUTES } from './routes';
 import { Toaster } from './components/ui/sonner';
 import RegisterPro from './pages/auth/RegisterPro';
 import Login from './pages/auth/Login';
+import { requireAuth, requireRole, guestOnly } from './middleware/auth';
 
 const router = createBrowserRouter([
   {
     Component: MainLayout,
     children: [
       { index: true, Component: Home },
-      { path: ROUTES.LOGIN, Component: Login },
-      { path: ROUTES.FAVORITES },
-      { path: ROUTES.PROFILE },
+      {
+        middleware: [requireAuth],
+        children: [
+          { path: ROUTES.FAVORITES },
+          { path: ROUTES.PROFILE },
+        ],
+      },
+      {
+        middleware: [requireRole("ROLE_PROFESSIONAL")],
+        children: [
+          { path: ROUTES.PROFESSIONAL.DASHBOARD },
+        ],
+      },
+      {
+        middleware: [requireRole("ROLE_ADMIN")],
+        children: [
+          { path: ROUTES.ADMIN.DASHBOARD },
+          { path: ROUTES.ADMIN.LISTS },
+          { path: ROUTES.ADMIN.REQUESTS },
+        ],
+      },
       { path: ROUTES.COMPONENTS_LIBRARY, Component: ComponentsLibrary },
       { path: ROUTES.NOT_FOUND, Component: NotFound },
     ],
   },
   {
     Component: AuthLayout,
+    middleware: [guestOnly],
     children: [
+      { path: ROUTES.LOGIN, Component: Login },
       {
         path: ROUTES.REGISTER.ROOT,
         children: [
