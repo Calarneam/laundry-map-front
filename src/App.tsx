@@ -9,6 +9,7 @@ import { ROUTES } from './routes';
 import { Toaster } from './components/ui/sonner';
 import RegisterPro from './pages/auth/RegisterPro';
 import Login from './pages/auth/Login';
+import Profile from './pages/Profile';
 import { requireAuth, requireRole, guestOnly } from './middleware/auth';
 
 const router = createBrowserRouter([
@@ -20,7 +21,7 @@ const router = createBrowserRouter([
         middleware: [requireAuth],
         children: [
           { path: ROUTES.FAVORITES },
-          { path: ROUTES.PROFILE },
+          { path: ROUTES.PROFILE, Component: Profile },
         ],
       },
       {

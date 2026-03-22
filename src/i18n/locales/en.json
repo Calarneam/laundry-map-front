@@ -64,5 +64,21 @@
       "confirmPasswordRequired": "Confirmation is required",
       "passwordsDontMatch": "Passwords do not match"
     }
+  },
+  "profile": {
+    "title": "My Profile",
+    "personalInfo": "Personal Info",
+    "fullName": "Full Name",
+    "email": "Email",
+    "siret": "SIRET / SIREN Number",
+    "password": "Password",
+    "activity": "My Activity",
+    "preferences": "Preferences",
+    "appearance": "Appearance",
+    "language": "Language",
+    "notifications": "Notifications",
+    "logout": "Log out",
+    "deleteAccount": "Delete account",
+    "deleteAccountDescription": "This action is irreversible"
   }
 }

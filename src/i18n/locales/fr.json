@@ -64,5 +64,21 @@
       "confirmPasswordRequired": "La confirmation est requise",
       "passwordsDontMatch": "Les mots de passe ne correspondent pas"
     }
+  },
+  "profile": {
+    "title": "Mon Profil",
+    "personalInfo": "Infos Personnelles",
+    "fullName": "Nom et Prénom",
+    "email": "Email",
+    "siret": "Numéro SIRET / SIREN",
+    "password": "Mot de passe",
+    "activity": "Mon Activité",
+    "preferences": "Préférences",
+    "appearance": "Apparence",
+    "language": "Langue",
+    "notifications": "Notifications",
+    "logout": "Se déconnecter",
+    "deleteAccount": "Supprimer le compte",
+    "deleteAccountDescription": "Cette action est irréversible"
   }
 }
