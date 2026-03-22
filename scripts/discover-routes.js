@@ -131,6 +131,15 @@ function scanDirectory(dir, routes) {
           routes.add(route);
         }
       }
+
+      // Route constant patterns: KEY: '/something' or KEY: "/something"
+      const constRegex = /:\s*["'`](\/[^"'`]*?)["'`]/g;
+      while ((match = constRegex.exec(content)) !== null) {
+        const route = match[1];
+        if (!route.includes(':') && !route.includes('*')) {
+          routes.add(route);
+        }
+      }
     }
   }
 }
