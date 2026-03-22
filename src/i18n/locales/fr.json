@@ -100,6 +100,64 @@
       "countryInvalid": "Pays invalide"
     }
   },
+  "admin": {
+    "layout": {
+      "title": "Admin Panel",
+      "tabs": {
+        "professionals": "Comptes Pro",
+        "laundries": "Laveries",
+        "reports": "Signalements"
+      },
+      "nav": {
+        "dashboard": "Dashboard",
+        "lists": "Listes",
+        "requests": "Demandes",
+        "profile": "Profil"
+      }
+    },
+    "professionals": {
+      "title": "Comptes professionnels",
+      "empty": "Aucun compte en attente de validation",
+      "validate": "Valider",
+      "refuse": "Refuser",
+      "siret": "SIRET",
+      "registeredOn": "Inscrit le",
+      "badgeNew": "Nouveau",
+      "badgeUpdated": "Mise à jour",
+      "timeAgo": {
+        "lessThanHour": "Il y a moins d'1h",
+        "hours": "Il y a {{count}}h",
+        "oneDay": "Il y a 1j",
+        "days": "Il y a {{count}}j"
+      },
+      "fetchError": "Impossible de charger la liste des comptes professionnels",
+      "success": {
+        "validated": "Le compte professionnel a été validé.",
+        "refused": "Le compte professionnel a été refusé."
+      },
+      "updateError": "Impossible de mettre à jour le statut du compte professionnel"
+    },
+    "rejectModal": {
+      "title": "Motif du refus",
+      "description": "Veuillez préciser la raison du refus. Ce message sera envoyé par email au professionnel.",
+      "placeholder": "Ex: Numéro SIREN invalide, photos non conformes...",
+      "reasonRequired": "Le motif du refus est obligatoire.",
+      "confirm": "Confirmer le refus",
+      "confirming": "Confirmation en cours...",
+      "cancel": "Annuler",
+      "error": "Une erreur est survenue"
+    },
+    "confirmModal": {
+      "title": "Motif d'acceptation",
+      "description": "Veuillez préciser la raison d'acceptation. Ce message sera envoyé par email au professionnel.",
+      "placeholder": "Ex: Documents conformes, SIREN vérifié...",
+      "reasonRequired": "Un motif d'acceptation est obligatoire.",
+      "confirm": "Confirmer l'acceptation",
+      "confirming": "Confirmation en cours...",
+      "cancel": "Annuler",
+      "error": "Une erreur est survenue"
+    }
+  },
   "api": {
     "messages": {
       "missing_fields": "Des champs sont manquants",
