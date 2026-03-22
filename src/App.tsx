@@ -8,34 +8,46 @@ import { Toaster } from './components/ui/sonner';
 import RegisterProfessional from './pages/auth/RegisterProfessional';
 import Login from './pages/auth/Login';
 import AuthCallback from './pages/auth/AuthCallback';
+import ProtectedRoute from './components/ProtectedRoute';
+import AuthLayout from './components/AuthLayout';
 
 const router = createBrowserRouter([
   {
-    index: true,
-    Component: Home,
-  },
-  {
-    path: ROUTES.REGISTER.ROOT,
+    Component: AuthLayout,
     children: [
-      { path: "user", Component: RegisterUser },
-      { path: "professional", Component: RegisterProfessional },
-    ]
-  },
-  {
-    path: ROUTES.LOGIN,
-    Component: Login,
-  },
-  {
-    path: ROUTES.AUTH_CALLBACK,
-    Component: AuthCallback,
-  },
-  {
-    path: ROUTES.NOT_FOUND,
-    Component: NotFound,
-  },
-  {
-    path: ROUTES.COMPONENTS_LIBRARY,
-    Component: ComponentsLibrary,
+      {
+        Component: ProtectedRoute,
+        children: [
+          {
+            index: true,
+            Component: Home,
+          },
+        ],
+      },
+      {
+        path: ROUTES.REGISTER.ROOT,
+        children: [
+          { path: "user", Component: RegisterUser },
+          { path: "professional", Component: RegisterPro },
+        ]
+      },
+      {
+        path: ROUTES.LOGIN,
+        Component: Login,
+      },
+      {
+        path: ROUTES.AUTH_CALLBACK,
+        Component: AuthCallback,
+      },
+      {
+        path: ROUTES.NOT_FOUND,
+        Component: NotFound,
+      },
+      {
+        path: ROUTES.COMPONENTS_LIBRARY,
+        Component: ComponentsLibrary,
+      },
+    ],
   },
 ]);
 
