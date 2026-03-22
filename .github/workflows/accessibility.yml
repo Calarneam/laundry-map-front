@@ -93,49 +93,43 @@ jobs:
           SCORE_BP="N/A"
           SCORE_SEO="N/A"
           PAGES_TESTED=0
+          PROBLEM_PAGES=""
 
           if ls .lighthouseci/lhr-*.json 1>/dev/null 2>&1; then
-            PAGES_TESTED=$(ls .lighthouseci/lhr-*.json | wc -l)
-
-            SCORE_PERF=$(node -e "
+            # Get worst scores + list of problematic pages (any category < 90)
+            read -r SCORE_PERF SCORE_A11Y SCORE_BP SCORE_SEO PAGES_TESTED PROBLEM_PAGES < <(node -e "
               const fs = require('fs');
               const files = fs.readdirSync('.lighthouseci').filter(f => f.startsWith('lhr-') && f.endsWith('.json'));
-              const scores = files.map(f => {
+              let minPerf=Infinity, minA11y=Infinity, minBp=Infinity, minSeo=Infinity;
+              const problems = [];
+              for (const f of files) {
                 const r = JSON.parse(fs.readFileSync('.lighthouseci/' + f, 'utf8'));
-                return Math.round(r.categories.performance.score * 100);
-              });
-              console.log(Math.min(...scores));
-            " 2>/dev/null || echo "N/A")
-
-            SCORE_A11Y=$(node -e "
-              const fs = require('fs');
-              const files = fs.readdirSync('.lighthouseci').filter(f => f.startsWith('lhr-') && f.endsWith('.json'));
-              const scores = files.map(f => {
-                const r = JSON.parse(fs.readFileSync('.lighthouseci/' + f, 'utf8'));
-                return Math.round(r.categories.accessibility.score * 100);
-              });
-              console.log(Math.min(...scores));
-            " 2>/dev/null || echo "N/A")
-
-            SCORE_BP=$(node -e "
-              const fs = require('fs');
-              const files = fs.readdirSync('.lighthouseci').filter(f => f.startsWith('lhr-') && f.endsWith('.json'));
-              const scores = files.map(f => {
-                const r = JSON.parse(fs.readFileSync('.lighthouseci/' + f, 'utf8'));
-                return Math.round(r.categories['best-practices'].score * 100);
-              });
-              console.log(Math.min(...scores));
-            " 2>/dev/null || echo "N/A")
-
-            SCORE_SEO=$(node -e "
-              const fs = require('fs');
-              const files = fs.readdirSync('.lighthouseci').filter(f => f.startsWith('lhr-') && f.endsWith('.json'));
-              const scores = files.map(f => {
-                const r = JSON.parse(fs.readFileSync('.lighthouseci/' + f, 'utf8'));
-                return Math.round(r.categories.seo.score * 100);
-              });
-              console.log(Math.min(...scores));
-            " 2>/dev/null || echo "N/A")
+                const url = new URL(r.finalUrl || r.requestedUrl);
+                const page = url.pathname || '/';
+                const perf = Math.round(r.categories.performance.score * 100);
+                const a11y = Math.round(r.categories.accessibility.score * 100);
+                const bp = Math.round(r.categories['best-practices'].score * 100);
+                const seo = Math.round(r.categories.seo.score * 100);
+                minPerf = Math.min(minPerf, perf);
+                minA11y = Math.min(minA11y, a11y);
+                minBp = Math.min(minBp, bp);
+                minSeo = Math.min(minSeo, seo);
+                const bad = [];
+                if (perf < 90) bad.push('Perf: ' + perf);
+                if (a11y < 90) bad.push('A11y: ' + a11y);
+                if (bp < 90) bad.push('BP: ' + bp);
+                if (seo < 90) bad.push('SEO: ' + seo);
+                if (bad.length > 0) problems.push('\`' + page + '\` — ' + bad.join(', '));
+              }
+              console.log(
+                (minPerf === Infinity ? 'N/A' : minPerf),
+                (minA11y === Infinity ? 'N/A' : minA11y),
+                (minBp === Infinity ? 'N/A' : minBp),
+                (minSeo === Infinity ? 'N/A' : minSeo),
+                files.length,
+                problems.join('|||')
+              );
+            " 2>/dev/null || echo "N/A N/A N/A N/A 0")
           fi
 
           # Emoji helper: green >= 90, orange >= 50, red < 50
@@ -162,6 +156,14 @@ jobs:
             PAGES_INFO=" (pire score sur ${PAGES_TESTED} pages)"
           fi
 
+          # Build problematic pages field (only on failure)
+          PROBLEM_FIELD=""
+          if [ -n "$PROBLEM_PAGES" ] && [ "$STATUS_TEXT" != "Passed" ]; then
+            # Replace ||| separator with \n for Discord
+            PROBLEM_LIST=$(echo "$PROBLEM_PAGES" | sed 's/|||/\\n/g')
+            PROBLEM_FIELD=",{ \"name\": \"Pages problématiques\", \"value\": \"${PROBLEM_LIST}\", \"inline\": false }"
+          fi
+
           cat > /tmp/discord-payload.json <<EOJSON
           {
             "content": "${CONTENT}",
@@ -175,7 +177,7 @@ jobs:
                 { "name": "${EMOJI_PERF} Performance", "value": "**${SCORE_PERF}**/100${PAGES_INFO}", "inline": true },
                 { "name": "${EMOJI_A11Y} Accessibility", "value": "**${SCORE_A11Y}**/100", "inline": true },
                 { "name": "${EMOJI_BP} Best Practices", "value": "**${SCORE_BP}**/100", "inline": true },
-                { "name": "${EMOJI_SEO} SEO", "value": "**${SCORE_SEO}**/100", "inline": true },
+                { "name": "${EMOJI_SEO} SEO", "value": "**${SCORE_SEO}**/100", "inline": true }${PROBLEM_FIELD},
                 { "name": "Details", "value": "[Voir le workflow](${RUN_URL})${REPORT_LINK:+\n[Voir le rapport Lighthouse](${REPORT_LINK})}", "inline": false }
               ],
               "timestamp": "${TIMESTAMP}"
