@@ -33,8 +33,8 @@ jobs:
         run: |
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no -p ${{ secrets.PORT || 22 }} ${{ secrets.USERNAME }}@${{ secrets.HOST }} << 'EOF'
             cd /var/www/laundrymap-front
-            git reset --hard
-            git pull origin main
+            git fetch origin main
+            git reset --hard origin/main
             npm install
             npm run build
           EOF
