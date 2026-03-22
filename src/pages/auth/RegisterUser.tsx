@@ -38,7 +38,7 @@ function RegisterUser() {
     const passwordValue = useWatch({ control, name: "password", defaultValue: "" });
 
     const handleGoogleRegister = () => {
-        window.location.href = `${API_BASE_URL}/api/auth/google`;
+        window.location.href = `${API_BASE_URL}/auth/google`;
     };
 
     const onSubmit = async (data: IRegisterFormData) => {

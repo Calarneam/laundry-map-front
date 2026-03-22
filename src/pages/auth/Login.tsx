@@ -60,7 +60,7 @@ function Login() {
   }
 
   const handleGoogleLogin = () => {
-    window.location.href = `${API_BASE_URL}/api/auth/google`;
+    window.location.href = `${API_BASE_URL}/auth/google`;
   };
 
   return (
