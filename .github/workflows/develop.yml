@@ -1,4 +1,4 @@
-name: Deploy to Server
+name: Build and Notify on Develop
 
 on:
   push:
