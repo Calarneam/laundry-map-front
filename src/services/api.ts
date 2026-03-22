@@ -1,0 +1,34 @@
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
+  const url = `${API_BASE_URL}${endpoint}`;
+  
+  const config: RequestInit = {
+    ...options,
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      ...options.headers,
+    },
+  };
+
+  const response = await fetch(url, config);
+
+  if (!response.ok) {
+    const data = await response.json();
+    console.log(data);
+    if (data.message) {
+      data.error = data.message;
+      data.message = undefined;
+    }
+    
+    throw new Error(data.error || `HTTP error! status: ${response.status}`);
+  }
+
+  if (response.status === 204 || response.headers.get('content-length') === '0') {
+    return null;
+  }
+
+  return response.json();
+}

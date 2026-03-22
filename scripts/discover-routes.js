@@ -20,6 +20,12 @@ const PORT = 9123;
 const BASE = `http://localhost:${PORT}`;
 const OUTPUT_FILE = path.resolve(__dirname, '..', '.lhci-urls.json');
 
+// Routes to exclude from Lighthouse testing (redirects, parent shells, etc.)
+const EXCLUDED_ROUTES = [
+  '/auth/callback',  // OAuth redirect handler — just a spinner, no content to audit
+  '/register',       // Parent route with no component (only children have content)
+];
+
 // Simple static file server for the dist folder
 function createStaticServer() {
   return http.createServer((req, res) => {
@@ -131,6 +137,15 @@ function scanDirectory(dir, routes) {
           routes.add(route);
         }
       }
+
+      // Route constant patterns: KEY: '/something' or KEY: "/something"
+      const constRegex = /:\s*["'`](\/[^"'`]*?)["'`]/g;
+      while ((match = constRegex.exec(content)) !== null) {
+        const route = match[1];
+        if (!route.includes(':') && !route.includes('*')) {
+          routes.add(route);
+        }
+      }
     }
   }
 }
@@ -139,6 +154,15 @@ async function main() {
   console.log('🔍 Discovering routes from build output...');
 
   const routes = extractRoutesFromBuild();
+
+  // Filter out excluded routes
+  for (const excluded of EXCLUDED_ROUTES) {
+    if (routes.has(excluded)) {
+      console.log(`⏭️  Excluding ${excluded} (no auditable content)`);
+      routes.delete(excluded);
+    }
+  }
+
   const urls = [...routes].sort().map(r => `${BASE}${r}`);
 
   console.log(`📋 Found ${urls.length} route(s):`);
