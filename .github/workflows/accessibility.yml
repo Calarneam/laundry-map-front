@@ -28,6 +28,7 @@ jobs:
           npm install
 
       - name: Build project
+        id: build
         run: npm run build
 
       - name: Discover routes from build
@@ -37,15 +38,15 @@ jobs:
         id: lhci
         run: |
           npm install -g @lhci/cli@0.14.x
-          lhci autorun 2>&1 | tee lhci-output.txt || true
+          lhci autorun 2>&1 | tee lhci-output.txt
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
-        continue-on-error: true
 
       - name: Notify Discord
-        if: steps.lhci.outcome == 'failure'
+        if: always()
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          BUILD_STATUS: ${{ steps.build.outcome }}
           LHCI_STATUS: ${{ steps.lhci.outcome }}
           PUSHER: ${{ github.actor }}
           BRANCH: ${{ github.ref_name }}
@@ -54,14 +55,23 @@ jobs:
           COMMIT_MSG: ${{ github.event.head_commit.message }}
           RUN_ID: ${{ github.run_id }}
         run: |
-          if [ "$LHCI_STATUS" = "success" ]; then
+          # Determine overall status
+          if [ "$BUILD_STATUS" = "failure" ]; then
+            COLOR=15158332
+            STATUS_EMOJI="❌"
+            STATUS_TEXT="Build Failed"
+          elif [ "$LHCI_STATUS" = "failure" ]; then
+            COLOR=15158332
+            STATUS_EMOJI="❌"
+            STATUS_TEXT="Lighthouse Failed"
+          elif [ "$LHCI_STATUS" = "skipped" ]; then
+            COLOR=15105570
+            STATUS_EMOJI="⚠️"
+            STATUS_TEXT="Lighthouse Skipped"
+          else
             COLOR=3066993
             STATUS_EMOJI="✅"
             STATUS_TEXT="Passed"
-          else
-            COLOR=15158332
-            STATUS_EMOJI="❌"
-            STATUS_TEXT="Failed"
           fi
 
           SHORT_SHA="${COMMIT_SHA:0:7}"
@@ -77,17 +87,49 @@ jobs:
             REPORT_LINK=$(grep -oP 'https://storage\.googleapis\.com[^\s]*\.html' lhci-output.txt | head -1 || true)
           fi
 
-          # Extract scores from Lighthouse JSON report
+          # Aggregate scores across all pages (worst score per category)
           SCORE_PERF="N/A"
           SCORE_A11Y="N/A"
           SCORE_BP="N/A"
           SCORE_SEO="N/A"
-          LHR_FILE=$(find .lighthouseci -name 'lhr-*.json' 2>/dev/null | head -1)
-          if [ -n "$LHR_FILE" ]; then
-            SCORE_PERF=$(node -e "const r=JSON.parse(require('fs').readFileSync('$LHR_FILE','utf8')); console.log(Math.round(r.categories.performance.score*100))" 2>/dev/null || echo "N/A")
-            SCORE_A11Y=$(node -e "const r=JSON.parse(require('fs').readFileSync('$LHR_FILE','utf8')); console.log(Math.round(r.categories.accessibility.score*100))" 2>/dev/null || echo "N/A")
-            SCORE_BP=$(node -e "const r=JSON.parse(require('fs').readFileSync('$LHR_FILE','utf8')); console.log(Math.round(r.categories['best-practices'].score*100))" 2>/dev/null || echo "N/A")
-            SCORE_SEO=$(node -e "const r=JSON.parse(require('fs').readFileSync('$LHR_FILE','utf8')); console.log(Math.round(r.categories.seo.score*100))" 2>/dev/null || echo "N/A")
+          PAGES_TESTED=0
+          PROBLEM_PAGES=""
+
+          if ls .lighthouseci/lhr-*.json 1>/dev/null 2>&1; then
+            # Get worst scores + list of problematic pages (any category < 90)
+            read -r SCORE_PERF SCORE_A11Y SCORE_BP SCORE_SEO PAGES_TESTED PROBLEM_PAGES < <(node -e "
+              const fs = require('fs');
+              const files = fs.readdirSync('.lighthouseci').filter(f => f.startsWith('lhr-') && f.endsWith('.json'));
+              let minPerf=Infinity, minA11y=Infinity, minBp=Infinity, minSeo=Infinity;
+              const problems = [];
+              for (const f of files) {
+                const r = JSON.parse(fs.readFileSync('.lighthouseci/' + f, 'utf8'));
+                const url = new URL(r.finalUrl || r.requestedUrl);
+                const page = url.pathname || '/';
+                const perf = Math.round(r.categories.performance.score * 100);
+                const a11y = Math.round(r.categories.accessibility.score * 100);
+                const bp = Math.round(r.categories['best-practices'].score * 100);
+                const seo = Math.round(r.categories.seo.score * 100);
+                minPerf = Math.min(minPerf, perf);
+                minA11y = Math.min(minA11y, a11y);
+                minBp = Math.min(minBp, bp);
+                minSeo = Math.min(minSeo, seo);
+                const bad = [];
+                if (perf < 90) bad.push('Perf: ' + perf);
+                if (a11y < 90) bad.push('A11y: ' + a11y);
+                if (bp < 90) bad.push('BP: ' + bp);
+                if (seo < 90) bad.push('SEO: ' + seo);
+                if (bad.length > 0) problems.push('\`' + page + '\` — ' + bad.join(', '));
+              }
+              console.log(
+                (minPerf === Infinity ? 'N/A' : minPerf),
+                (minA11y === Infinity ? 'N/A' : minA11y),
+                (minBp === Infinity ? 'N/A' : minBp),
+                (minSeo === Infinity ? 'N/A' : minSeo),
+                files.length,
+                problems.join('|||')
+              );
+            " 2>/dev/null || echo "N/A N/A N/A N/A 0")
           fi
 
           # Emoji helper: green >= 90, orange >= 50, red < 50
@@ -102,12 +144,29 @@ jobs:
 
           TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
-          # Ping all team members
-          MENTIONS="<@292347888187473920> <@654214579102023710> <@356873947771568132> <@353429345508786178>"
+          # Only ping team on failure
+          CONTENT=""
+          if [ "$STATUS_TEXT" != "Passed" ]; then
+            CONTENT="<@292347888187473920> <@654214579102023710> <@356873947771568132> <@353429345508786178>"
+          fi
+
+          # Pages tested info
+          PAGES_INFO=""
+          if [ "$PAGES_TESTED" -gt 0 ]; then
+            PAGES_INFO=" (pire score sur ${PAGES_TESTED} pages)"
+          fi
+
+          # Build problematic pages field (only on failure)
+          PROBLEM_FIELD=""
+          if [ -n "$PROBLEM_PAGES" ] && [ "$STATUS_TEXT" != "Passed" ]; then
+            # Replace ||| separator with \n for Discord
+            PROBLEM_LIST=$(echo "$PROBLEM_PAGES" | sed 's/|||/\\n/g')
+            PROBLEM_FIELD=",{ \"name\": \"Pages problématiques\", \"value\": \"${PROBLEM_LIST}\", \"inline\": false }"
+          fi
 
           cat > /tmp/discord-payload.json <<EOJSON
           {
-            "content": "${MENTIONS}",
+            "content": "${CONTENT}",
             "embeds": [{
               "title": "${STATUS_EMOJI} Accessibility Check — ${STATUS_TEXT}",
               "color": ${COLOR},
@@ -115,10 +174,10 @@ jobs:
                 { "name": "Pushed by", "value": "**${PUSHER}**", "inline": true },
                 { "name": "Branch", "value": "${BRANCH}", "inline": true },
                 { "name": "Commit", "value": "[${SHORT_SHA}](${COMMIT_URL}) ${SAFE_MSG}", "inline": false },
-                { "name": "${EMOJI_PERF} Performance", "value": "**${SCORE_PERF}**/100", "inline": true },
+                { "name": "${EMOJI_PERF} Performance", "value": "**${SCORE_PERF}**/100${PAGES_INFO}", "inline": true },
                 { "name": "${EMOJI_A11Y} Accessibility", "value": "**${SCORE_A11Y}**/100", "inline": true },
                 { "name": "${EMOJI_BP} Best Practices", "value": "**${SCORE_BP}**/100", "inline": true },
-                { "name": "${EMOJI_SEO} SEO", "value": "**${SCORE_SEO}**/100", "inline": true },
+                { "name": "${EMOJI_SEO} SEO", "value": "**${SCORE_SEO}**/100", "inline": true }${PROBLEM_FIELD},
                 { "name": "Details", "value": "[Voir le workflow](${RUN_URL})${REPORT_LINK:+\n[Voir le rapport Lighthouse](${REPORT_LINK})}", "inline": false }
               ],
               "timestamp": "${TIMESTAMP}"
