@@ -36,6 +36,9 @@ export function requireRole(...allowed: UserRole[]) {
 export async function guestOnly() {
   const roles = getUserRolesFromCookie()
   if (roles.length > 0) {
+    if (roles.includes("ROLE_ADMIN")) {
+      throw redirect(ROUTES.ADMIN.PROFESSIONALS)
+    }
     throw redirect(ROUTES.HOME)
   }
 }

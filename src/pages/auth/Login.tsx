@@ -16,6 +16,7 @@ import { authService } from "@/services/auth.service";
 import { toast } from "@/components/ui/sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { API_BASE_URL } from "@/services/api";
+import { getUserRolesFromCookie } from "@/lib/utils";
 
 export interface ILoginFormData {
   email: string;
@@ -48,7 +49,12 @@ function Login() {
       toast.banner.success(t('auth.login.success'), {
         description: t('auth.login.successDescription'),
       });
-      navigate(ROUTES.HOME);
+      const roles = getUserRolesFromCookie();
+      if (roles.includes("ROLE_ADMIN")) {
+        navigate(ROUTES.ADMIN.PROFESSIONALS);
+      } else {
+        navigate(ROUTES.HOME);
+      }
     } catch (error) {
       toast.banner.error(t('auth.login.error'), {
         description: error instanceof Error ? error.message : t('auth.login.errorDescription'),
