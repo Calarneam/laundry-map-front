@@ -17,7 +17,7 @@ export function ButtonLogout({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full items-center justify-center gap-2 rounded-xl border border-primary bg-card px-4 h-14 text-sm font-medium text-primary shadow-sm transition-colors hover:bg-muted",
+        "flex w-full items-center justify-center gap-2 rounded-xl border border-primary bg-card px-4 h-14 text-sm font-medium text-primary shadow-sm transition-colors cursor-pointer hover:bg-primary/10",
         className
       )}
     >

@@ -165,7 +165,12 @@
       "siren_not_found_or_already_used": "Le SIREN n'a pas été trouvé ou est déjà utilisé",
       "professional_pending_validation": "Le professionnel est en attente de validation",
       "user_created_successfully": "L'utilisateur a été créé avec succès",
-      "logout_successfully": "Vous avez été déconnecté avec succès"
+      "logout_successfully": "Vous avez été déconnecté avec succès",
+      "profile_updated": "Profil mis à jour",
+      "password_changed": "Mot de passe modifié",
+      "password_mismatch": "Les mots de passe ne correspondent pas",
+      "invalid_old_password": "Mot de passe actuel incorrect",
+      "profile_forbidden": "Cette action n'est pas disponible pour ce compte"
     }
   },
   "profile": {
@@ -175,6 +180,19 @@
     "email": "Email",
     "siret": "Numéro SIRET / SIREN",
     "password": "Mot de passe",
+    "editName": "Modifier mon nom",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "updateSuccess": "Profil mis à jour avec succès",
+    "updateError": "Impossible de mettre à jour le profil",
+    "passwordChangeTitle": "Modifier le mot de passe",
+    "oldPassword": "Mot de passe actuel",
+    "newPassword": "Nouveau mot de passe",
+    "confirmNewPassword": "Confirmer le nouveau mot de passe",
+    "passwordChangeSuccess": "Mot de passe modifié avec succès",
+    "passwordChangeError": "Impossible de modifier le mot de passe",
     "activity": "Mon Activité",
     "preferences": "Préférences",
     "appearance": "Apparence",
