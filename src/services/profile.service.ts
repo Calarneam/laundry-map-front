@@ -21,25 +21,25 @@ export interface ChangePasswordData {
 
 export const profileService = {
   getProfile: async (): Promise<UserProfile> => {
-    return apiFetch('/api/user/profile', { method: 'GET' });
+    return apiFetch('/user/profile', { method: 'GET' });
   },
 
   updateProfile: async (data: UpdateProfileData): Promise<UserProfile> => {
-    return apiFetch('/api/user/profile', {
+    return apiFetch('/user/profile', {
       method: 'PUT',
       body: JSON.stringify(data),
     });
   },
 
   changePassword: async (data: ChangePasswordData) => {
-    return apiFetch('/api/user/password', {
+    return apiFetch('/user/password', {
       method: 'PUT',
       body: JSON.stringify(data),
     });
   },
 
   deleteAccount: async () => {
-    return apiFetch('/api/user/profile', {
+    return apiFetch('/user/profile', {
       method: 'DELETE',
     });
   },
