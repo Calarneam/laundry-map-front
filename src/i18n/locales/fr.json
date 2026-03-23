@@ -51,6 +51,24 @@
       "sirenPlaceholder": "123 456 789",
       "codeApeLabel": "Code APE",
       "codeApePlaceholder": "9609A"
+      "errorDescription": "Une erreur est survenue. Veuillez réessayer.",
+      "companyNameLabel": "Raison sociale",
+      "companyNamePlaceholder": "Nom de l'entreprise",
+      "address": {
+        "sectionTitle": "Adresse de l'établissement",
+        "streetLabel": "Rue",
+        "streetPlaceholder": "12 rue de la Paix",
+        "countryLabel": "Pays",
+        "countryPlaceholder": "France"
+      },
+      "zipCodeLabel": "Code postal",
+      "zipCodePlaceholder": "75001",
+      "cityLabel": "Ville",
+      "cityPlaceholder": "Paris",
+      "sirenLabel": "SIREN",
+      "sirenPlaceholder": "123 456 789",
+      "codeApeLabel": "Code APE",
+      "codeApePlaceholder": "9609A"
     },
     "form": {
       "emailLabel": "Email",

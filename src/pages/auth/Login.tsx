@@ -12,6 +12,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { SeparatorWithText } from "@/components/ui/separator-with-text";
 import { ButtonGoogle } from "@/components/ui/button-google";
 import { ROUTES } from "@/routes";
+import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/components/ui/sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { API_BASE_URL } from "@/services/api";
@@ -27,6 +28,7 @@ function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { login } = useAuth();
   const {
     register,
     handleSubmit,
@@ -39,12 +41,12 @@ function Login() {
     if (googleError) {
       toast.banner.error(t('auth.login.googleError'));
     }
-  }, [searchParams]);
+  }, [searchParams, t]);
 
   const onSubmit = async (data: ILoginFormData) => {
     setIsLoading(true);
     try {
-      await authService.login(data);
+      await login(data);
       toast.banner.success(t('auth.login.success'), {
         description: t('auth.login.successDescription'),
       });
@@ -59,7 +61,7 @@ function Login() {
   }
 
   const handleGoogleLogin = () => {
-    window.location.href = `${API_BASE_URL}/api/auth/google`;
+    window.location.href = `${API_BASE_URL}/auth/google`;
   };
 
   return (

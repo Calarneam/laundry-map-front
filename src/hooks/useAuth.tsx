@@ -1,28 +1,6 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  useCallback,
-  type ReactNode,
-} from "react";
+import { useState, useCallback, type ReactNode } from "react";
 import { authService } from "@/services/auth.service";
-
-interface AuthUser {
-  email: string;
-  roles: string[];
-}
-
-interface AuthContextType {
-  user: AuthUser | null;
-  isAuthenticated: boolean;
-  isLoading: boolean;
-  login: (credentials: Parameters<typeof authService.login>[0]) => Promise<void>;
-  logout: () => Promise<void>;
-  refreshUser: () => Promise<void>;
-}
-
-const AuthContext = createContext<AuthContextType | null>(null);
+import { AuthContext, type AuthUser } from "@/contexts/AuthContext";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -37,25 +15,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  useEffect(() => {
-    refreshUser().finally(() => setIsLoading(false));
-  }, [refreshUser]);
-
-  const login = useCallback(
-    async (credentials: Parameters<typeof authService.login>[0]) => {
-      await authService.login(credentials);
-      await refreshUser();
-    },
-    [refreshUser]
-  );
-
-  const logout = useCallback(async () => {
-    await authService.logout();
-    setUser(null);
+  const initialize = useCallback(async () => {
+    try {
+      const data = await authService.me();
+      setUser(data);
+    } catch {
+      setUser(null);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
+  if (isLoading) {
+    initialize();
+  }
+
+  const login = async (credentials: Parameters<typeof authService.login>[0]) => {
+    await authService.login(credentials);
+    await refreshUser();
+  };
+
+  const logout = async () => {
+    await authService.logout();
+    setUser(null);
+  };
+
   return (
-    <AuthContext.Provider
+    <AuthContext
       value={{
         user,
         isAuthenticated: user !== null,
@@ -66,14 +52,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }}
     >
       {children}
-    </AuthContext.Provider>
+    </AuthContext>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
 }

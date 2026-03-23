@@ -51,6 +51,24 @@
       "sirenPlaceholder": "123 456 789",
       "codeApeLabel": "APE code",
       "codeApePlaceholder": "9609A"
+      "errorDescription": "Something went wrong. Please try again.",
+      "companyNameLabel": "Company name",
+      "companyNamePlaceholder": "Company name",
+      "address": {
+        "sectionTitle": "Business address",
+        "streetLabel": "Street",
+        "streetPlaceholder": "12 Main Street",
+        "countryLabel": "Country",
+        "countryPlaceholder": "France"
+      },
+      "zipCodeLabel": "Postal code",
+      "zipCodePlaceholder": "75001",
+      "cityLabel": "City",
+      "cityPlaceholder": "Paris",
+      "sirenLabel": "SIREN",
+      "sirenPlaceholder": "123 456 789",
+      "codeApeLabel": "APE code",
+      "codeApePlaceholder": "9609A"
     },
     "form": {
       "emailLabel": "Email",
