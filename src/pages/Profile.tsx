@@ -7,7 +7,7 @@ import { ProfileInfoBlock, type ProfileInfoItem } from "@/components/ui/profile-
 import { ButtonLogout } from "@/components/ui/button-logout"
 import { ButtonDangerDelete } from "@/components/ui/button-danger-delete"
 import { hasRole } from "@/lib/utils"
-import type { IUser } from "@/types/User"
+import type { IUser } from "@/types/user"
 import { authService } from "@/services/auth.service"
 import { useNavigate } from "react-router-dom"
 import { toast } from "@/components/ui/sonner"
@@ -18,7 +18,8 @@ export default function Profile() {
   const isPro = hasRole("ROLE_PROFESSIONAL")
   const navigate = useNavigate()
   const [user, setUser] = useState<IUser | null>(null)
-
+  const isAdmin = hasRole("ROLE_ADMIN") && user?.type === "admin"
+  
   useEffect(() => {
     authService.me().then((setUser))
   }, [])
@@ -26,13 +27,16 @@ export default function Profile() {
   const fullName = `${user?.firstName} ${user?.lastName}`
 
   const personalInfoItems: ProfileInfoItem[] = [
-    {
-      icon: <User className="size-5" />,
-      label: t("profile.fullName"),
-      value: fullName,
-      editable: true,
-      onEdit: () => {},
-    },
+    ...(!isAdmin 
+      ? [
+        {
+          icon: <User className="size-5" />,
+          label: t("profile.fullName"),
+          value: fullName,
+          editable: true,
+          onEdit: () => {},
+        },
+      ]: []),
     {
       icon: <Mail className="size-5" />,
       label: t("profile.email"),
