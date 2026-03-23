@@ -8,20 +8,32 @@ import { Toaster } from './components/ui/sonner';
 import RegisterProfessional from './pages/auth/RegisterProfessional';
 import Login from './pages/auth/Login';
 import AuthCallback from './pages/auth/AuthCallback';
-import AdminRoute from './components/AdminRoute';
-import AuthLayout from './components/AuthLayout';
+import MainLayout from './layouts/MainLayout';
+import AuthLayout from './layouts/AuthLayout';
 import { AdminProfessionalValidationPage } from './pages/admin/AdminProfessionalValidationPage';
+import Profile from './pages/Profile';
+import { requireAuth, requireRole, guestOnly } from './middleware/auth';
 
 const router = createBrowserRouter([
   {
-    Component: AuthLayout,
+    Component: MainLayout,
     children: [
+      { index: true, Component: Home },
       {
-        index: true,
-        Component: Home,
+        middleware: [requireAuth],
+        children: [
+          { path: ROUTES.FAVORITES },
+          { path: ROUTES.PROFILE, Component: Profile },
+        ],
       },
       {
-        Component: AdminRoute,
+        middleware: [requireRole("ROLE_PROFESSIONAL")],
+        children: [
+          { path: ROUTES.PROFESSIONAL.DASHBOARD },
+        ],
+      },
+      {
+        middleware: [requireRole("ROLE_ADMIN")],
         children: [
           {
             path: ROUTES.ADMIN.PROFESSIONALS,
@@ -29,30 +41,27 @@ const router = createBrowserRouter([
           },
         ],
       },
+      { path: ROUTES.COMPONENTS_LIBRARY, Component: ComponentsLibrary },
+      { path: ROUTES.NOT_FOUND, Component: NotFound },
+    ],
+  },
+  {
+    Component: AuthLayout,
+    middleware: [guestOnly],
+    children: [
+      { path: ROUTES.LOGIN, Component: Login },
       {
         path: ROUTES.REGISTER.ROOT,
         children: [
           { path: "user", Component: RegisterUser },
           { path: "professional", Component: RegisterProfessional },
-        ]
-      },
-      {
-        path: ROUTES.LOGIN,
-        Component: Login,
-      },
-      {
-        path: ROUTES.AUTH_CALLBACK,
-        Component: AuthCallback,
-      },
-      {
-        path: ROUTES.NOT_FOUND,
-        Component: NotFound,
-      },
-      {
-        path: ROUTES.COMPONENTS_LIBRARY,
-        Component: ComponentsLibrary,
+        ],
       },
     ],
+  },
+  {
+    path: ROUTES.AUTH_CALLBACK,
+    Component: AuthCallback,
   },
 ]);
 

@@ -29,15 +29,14 @@ export function AdminLayout({ children, activeTab = 'professionals' }: AdminLayo
     const { t } = useTranslation();
 
     const navItems: NavItem[] = [
-        { id: 'dashboard', label: t('admin.layout.nav.dashboard'), icon: <LayoutDashboard strokeWidth={1.75} /> },
-        { id: 'listes', label: t('admin.layout.nav.lists'), icon: <ClipboardList strokeWidth={1.75} /> },
-        { id: 'demandes', label: t('admin.layout.nav.requests'), icon: <MessageCircleMore strokeWidth={1.75} /> },
-        { id: 'profil', label: t('admin.layout.nav.profile'), icon: <User strokeWidth={1.75} /> },
+        { id: 'dashboard', label: t('admin.layout.nav.dashboard'), icon: <LayoutDashboard strokeWidth={1.75} />, href: '/admin/dashboard' },
+        { id: 'listes', label: t('admin.layout.nav.lists'), icon: <ClipboardList strokeWidth={1.75} />, href: '/admin/lists' },
+        { id: 'demandes', label: t('admin.layout.nav.requests'), icon: <MessageCircleMore strokeWidth={1.75} />, href: '/admin/requests' },
+        { id: 'profil', label: t('admin.layout.nav.profile'), icon: <User strokeWidth={1.75} />, href: '/profile' },
     ];
 
-    const handleNavChange = (tab: string) => {
-        if (tab === 'profil') navigate('/profile');
-        if (tab === 'dashboard') navigate('/');
+    const handleNavChange = (_tab: string, href: string) => {
+        navigate(href);
     };
 
     return (

@@ -158,6 +158,25 @@
       "error": "Something went wrong"
     }
   },
+  "profile": {
+    "title": "My Profile",
+    "personalInfo": "Personal Info",
+    "fullName": "Full Name",
+    "email": "Email",
+    "siret": "SIRET / SIREN Number",
+    "password": "Password",
+    "activity": "My Activity",
+    "preferences": "Preferences",
+    "appearance": "Appearance",
+    "language": "Language",
+    "notifications": "Notifications",
+    "securitySection": "Security and privacy",
+    "logout": "Log out",
+    "logoutSuccess": "Logout successful",
+    "logoutError": "Logout failed",
+    "deleteAccount": "Delete account",
+    "deleteAccountDescription": "This action is irreversible"
+  },
   "api": {
     "messages": {
       "missing_fields": "Missing fields",

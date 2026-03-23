@@ -158,6 +158,25 @@
       "error": "Une erreur est survenue"
     }
   },
+  "profile": {
+    "title": "Mon Profil",
+    "personalInfo": "Infos Personnelles",
+    "fullName": "Prénom et Nom",
+    "email": "Email",
+    "siret": "Numéro SIRET / SIREN",
+    "password": "Mot de passe",
+    "activity": "Mon Activité",
+    "preferences": "Préférences",
+    "appearance": "Apparence",
+    "language": "Langue",
+    "notifications": "Notifications",
+    "securitySection": "Sécurité et confidentialité",
+    "logout": "Se déconnecter",
+    "logoutSuccess": "Déconnexion réussie",
+    "logoutError": "Erreur lors de la déconnexion",
+    "deleteAccount": "Supprimer le compte",
+    "deleteAccountDescription": "Cette action est irréversible"
+  },
   "api": {
     "messages": {
       "missing_fields": "Des champs sont manquants",
