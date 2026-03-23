@@ -7,6 +7,10 @@
     "videoBackground": "Vidéo d'arrière-plan montrant une laverie automatique",
     "skipToMainContent": "Aller au contenu principal"
   },
+  "common": {
+    "save": "Enregistrer",
+    "cancel": "Annuler"
+  },
   "auth": {
     "login": {
       "title": "Heureux de vous revoir",

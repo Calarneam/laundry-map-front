@@ -7,6 +7,10 @@
     "videoBackground": "Background video showing an automatic laundry facility",
     "skipToMainContent": "Skip to main content"
   },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel"
+  },
   "auth": {
     "login": {
       "title": "Welcome back",

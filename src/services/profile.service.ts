@@ -1,37 +1,25 @@
 import { apiFetch } from "./api";
+import type { IUser, UpdateUserProfileDTO } from "@/types/user";
 
-export interface UserProfile {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  createdAt: string;
-}
-
-export interface UpdateProfileData {
-  firstName: string;
-  lastName: string;
-}
-
-export interface ChangePasswordData {
+export interface ChangePasswordDTO {
   oldPassword: string;
   newPassword: string;
   confirmNewPassword: string;
 }
 
 export const profileService = {
-  getProfile: async (): Promise<UserProfile> => {
+  getProfile: async (): Promise<IUser> => {
     return apiFetch('/api/user/profile', { method: 'GET' });
   },
 
-  updateProfile: async (data: UpdateProfileData): Promise<UserProfile> => {
+  updateProfile: async (data: UpdateUserProfileDTO): Promise<IUser> => {
     return apiFetch('/api/user/profile', {
-      method: 'PUT',
+      method: 'PATCH',
       body: JSON.stringify(data),
     });
   },
 
-  changePassword: async (data: ChangePasswordData) => {
+  changePassword: async (data: ChangePasswordDTO) => {
     return apiFetch('/api/user/password', {
       method: 'PUT',
       body: JSON.stringify(data),

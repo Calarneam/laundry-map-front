@@ -6,27 +6,31 @@ import { AvatarUpload } from "@/components/ui/avatar-upload"
 import { ProfileInfoBlock, type ProfileInfoItem } from "@/components/ui/profile-info-block"
 import { ButtonLogout } from "@/components/ui/button-logout"
 import { ButtonDangerDelete } from "@/components/ui/button-danger-delete"
-import { hasRole } from "@/lib/utils"
-import type { IUserProfile } from "@/types/user"
+import type { IUser } from "@/types/user"
 import { authService } from "@/services/auth.service"
 import { useNavigate } from "react-router-dom"
 import { toast } from "@/components/ui/sonner"
+import { EditProfileModal } from "@/components/profile/EditProfileModal"
 
 
 export default function Profile() {
   const { t } = useTranslation()
-  const isPro = hasRole("ROLE_PROFESSIONAL")
   const navigate = useNavigate()
-  const [user, setUser] = useState<IUserProfile | null>(null)
-  const isAdmin = hasRole("ROLE_ADMIN") && user?.type === "admin"
+  const [user, setUser] = useState<IUser | null>(null)
+  const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false)
   
   useEffect(() => {
     authService.me().then((setUser))
   }, [])
 
-  const fullName = isAdmin
-    ? (user?.email ?? "")
-    : `${user?.firstName ?? ""} ${user?.lastName ?? ""}`.trim() || (user?.email ?? "")
+  const isPro = user?.type === "pro"
+  const isAdmin = user?.type === "admin"
+
+  const fullName = !user
+  ? ""
+  : isAdmin
+    ? user.email
+    : `${user.firstName } ${user.lastName }`.trim()
 
 
   const personalInfoItems: ProfileInfoItem[] = [
@@ -37,7 +41,7 @@ export default function Profile() {
           label: t("profile.fullName"),
           value: fullName,
           editable: true,
-          onEdit: () => {},
+          onEdit: () => setIsEditProfileModalOpen(true),
         },
       ]: []),
     {
@@ -97,6 +101,18 @@ export default function Profile() {
             </div>
         </div>
       </main>
+
+      <EditProfileModal
+        isOpen={isEditProfileModalOpen}
+        onClose={() => setIsEditProfileModalOpen(false)}
+        user={user}
+        onSuccess={(updatedUser) => {
+          if (user && user.type !== "admin") {
+            setUser({ ...user, ...updatedUser })
+          }
+          setIsEditProfileModalOpen(false)
+        }}
+      />
     </div>
   )
 }
