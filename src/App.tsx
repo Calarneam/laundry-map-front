@@ -8,7 +8,6 @@ import { Toaster } from './components/ui/sonner';
 import RegisterProfessional from './pages/auth/RegisterProfessional';
 import Login from './pages/auth/Login';
 import AuthCallback from './pages/auth/AuthCallback';
-import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 import AuthLayout from './components/AuthLayout';
 import { AdminProfessionalValidationPage } from './pages/admin/AdminProfessionalValidationPage';
@@ -18,13 +17,8 @@ const router = createBrowserRouter([
     Component: AuthLayout,
     children: [
       {
-        Component: ProtectedRoute,
-        children: [
-          {
-            index: true,
-            Component: Home,
-          },
-        ],
+        index: true,
+        Component: Home,
       },
       {
         Component: AdminRoute,
