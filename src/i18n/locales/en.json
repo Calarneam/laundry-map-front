@@ -51,24 +51,6 @@
       "sirenPlaceholder": "123 456 789",
       "codeApeLabel": "APE code",
       "codeApePlaceholder": "9609A"
-      "errorDescription": "Something went wrong. Please try again.",
-      "companyNameLabel": "Company name",
-      "companyNamePlaceholder": "Company name",
-      "address": {
-        "sectionTitle": "Business address",
-        "streetLabel": "Street",
-        "streetPlaceholder": "12 Main Street",
-        "countryLabel": "Country",
-        "countryPlaceholder": "France"
-      },
-      "zipCodeLabel": "Postal code",
-      "zipCodePlaceholder": "75001",
-      "cityLabel": "City",
-      "cityPlaceholder": "Paris",
-      "sirenLabel": "SIREN",
-      "sirenPlaceholder": "123 456 789",
-      "codeApeLabel": "APE code",
-      "codeApePlaceholder": "9609A"
     },
     "form": {
       "emailLabel": "Email",
@@ -183,7 +165,7 @@
       "siren_not_found_or_already_used": "The SIREN was not found or is already used",
       "professional_pending_validation": "The professional is pending validation",
       "user_created_successfully": "The user has been created successfully",
-      "logout_successfully": "Logout successful"
+      "logout_successfully": "You have been logged out successfully"
     }
   },
   "profile": {
@@ -202,15 +184,5 @@
     "logoutSuccess": "Logout successful",
     "deleteAccount": "Delete account",
     "deleteAccountDescription": "This action is irreversible"
-  },
-  "api": {
-    "messages": {
-      "missing_fields": "Some fields are missing",
-      "email_already_used": "This email is already used",
-      "siren_not_found_or_already_used": "The SIREN was not found or is already used",
-      "professional_pending_validation": "The professional is pending validation",
-      "user_created_successfully": "The user has been created successfully",
-      "logout_successfully": "You have been logged out successfully"
-    }
   }
 }
