@@ -11,6 +11,7 @@ import { authService } from "@/services/auth.service"
 import { useNavigate } from "react-router-dom"
 import { toast } from "@/components/ui/sonner"
 import { EditProfileModal } from "@/components/profile/EditProfileModal"
+import { EditPasswordModal } from "@/components/profile/EditPasswordModal"
 
 
 export default function Profile() {
@@ -18,6 +19,7 @@ export default function Profile() {
   const navigate = useNavigate()
   const [user, setUser] = useState<IUser | null>(null)
   const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false)
+  const [isEditPasswordModalOpen, setIsEditPasswordModalOpen] = useState(false)
   
   useEffect(() => {
     authService.me().then((setUser))
@@ -64,7 +66,7 @@ export default function Profile() {
       value: "password",
       secret: true,
       editable: true,
-      onEdit: () => {},
+      onEdit: () => setIsEditPasswordModalOpen(true),
     },
   ]
 
@@ -86,7 +88,7 @@ export default function Profile() {
         />
 
         <div className="flex flex-col gap-1 w-full mt-2">
-            <h2 className="mb-2 text-sm font-semibold text-foreground">Sécurité et confidentialité</h2>
+            <h2 className="mb-2 text-sm font-semibold text-foreground">{t("profile.securityAndPrivacy")}</h2>
             <div className="flex flex-col gap-3">
                 <ButtonLogout label={t("profile.logout")} onClick={() => authService.logout().then((data) => {
                     toast.banner.success(t("profile.logoutSuccess"), {
@@ -112,6 +114,10 @@ export default function Profile() {
           }
           setIsEditProfileModalOpen(false)
         }}
+      />
+      <EditPasswordModal
+        isOpen={isEditPasswordModalOpen}
+        onClose={() => setIsEditPasswordModalOpen(false)}
       />
     </div>
   )

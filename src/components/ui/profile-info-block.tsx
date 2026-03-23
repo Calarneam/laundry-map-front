@@ -56,7 +56,7 @@ export function ProfileInfoBlock({ title, items, className }: ProfileInfoBlockPr
                 type="button"
                 aria-label={`Modifier ${item.label}`}
                 onClick={item.onEdit}
-                className="shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                className="shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               >
                 <Pencil className="size-4" />
               </button>

@@ -3,12 +3,12 @@ import { useTranslation } from "react-i18next"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog" // Adaptez selon votre UI
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { profileService } from "@/services/profile.service"
 import { toast } from "@/components/ui/sonner"
 import { useForm } from "react-hook-form"
 import { Spinner } from "../ui/spinner"
 import type {IUser, UpdateUserProfileDTO } from "@/types/user"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 
 interface EditProfileModalProps {
   isOpen: boolean
@@ -58,25 +58,25 @@ export function EditProfileModal({ isOpen, onClose, user, onSuccess }: EditProfi
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("profile.editName", "Modifier mon nom")}</DialogTitle>
+          <DialogTitle>{t("profile.editName")}</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 mt-4">
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="firstName">{t("profile.firstName")}</Label>
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 mt-4" noValidate>
+          <Field>
+            <FieldLabel>{t("profile.firstName")}</FieldLabel>
             <Input 
-              id="firstName" 
               {...register("firstName", { required: t("profile.firstNameRequired") })}
               aria-invalid={!!errors.firstName}
             />
-          </div>
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="lastName">{t("profile.lastName")}</Label>
+            <FieldError>{errors.firstName?.message}</FieldError>
+          </Field>
+          <Field>
+            <FieldLabel>{t("profile.lastName")}</FieldLabel>
             <Input 
-              id="lastName" 
               {...register("lastName", { required: t("profile.lastNameRequired") })}
               aria-invalid={!!errors.lastName}
             />
-          </div>
+            <FieldError>{errors.lastName?.message}</FieldError>
+          </Field>
           <div className="mt-6 flex w-full flex-col gap-3">
             <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
               {isSubmitting ? <Spinner className="w-4 h-4 animate-spin" /> : t("common.save")}
