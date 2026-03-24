@@ -1,4 +1,5 @@
 import { apiFetch } from './api';
+import type { DateTime } from '@/types/DateTime';
 
 export interface ProfessionalPending {
     id: number;
@@ -9,7 +10,8 @@ export interface ProfessionalPending {
     siren: string;
     codeApe: string;
     status: 'pending' | 'validated' | 'refused';
-    createdAt: string;
+    createdAt: DateTime;
+    isNew: boolean;
 }
 
 export interface ProfessionalValidationRequest {
@@ -19,7 +21,7 @@ export interface ProfessionalValidationRequest {
 
 export const adminProService = {
     async getPendingProfessionals(): Promise<ProfessionalPending[]> {
-        const response = await apiFetch('/api/admin/pros/pending', {
+        const response = await apiFetch('/admin/pros/pending', {
             method: 'GET',
         });
         return Array.isArray(response) ? response : (response?.data || []);
@@ -29,7 +31,7 @@ export const adminProService = {
         professionalId: number,
         payload: ProfessionalValidationRequest
     ) {
-        return apiFetch(`/api/admin/pros/${professionalId}/status`, {
+        return apiFetch(`/admin/pros/${professionalId}/status`, {
             method: 'PATCH',
             body: JSON.stringify(payload),
         });

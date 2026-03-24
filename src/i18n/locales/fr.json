@@ -165,7 +165,8 @@
       "siren_not_found_or_already_used": "Le SIREN n'a pas été trouvé ou est déjà utilisé",
       "professional_pending_validation": "Le professionnel est en attente de validation",
       "user_created_successfully": "L'utilisateur a été créé avec succès",
-      "logout_successfully": "Déconnexion réussie"
+      "logout_successfully": "Déconnexion réussie",
+      "account_banned": "Votre compte a été banni"
     }
   }
 }
