@@ -22,7 +22,7 @@ export function TopAppBar({
   return (
     <header
       className={cn(
-        "flex items-center gap-2 border-b border-border bg-background px-2 py-3 min-h-14",
+        "flex items-center gap-2 border-b border-border bg-background px-2 min-h-14",
         className
       )}
     >

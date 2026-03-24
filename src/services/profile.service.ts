@@ -9,19 +9,19 @@ export interface ChangePasswordDTO {
 
 export const profileService = {
   getProfile: async (): Promise<IUser> => {
-    return apiFetch('/api/user/profile', { method: 'GET' });
+    return apiFetch('/user/profile', { method: 'GET' });
   },
 
-  updateProfile: async (data: UpdateUserProfileDTO): Promise<IUser> => {
-    return apiFetch('/api/user/profile', {
+  updateProfile: async (data: UpdateUserProfileDTO) => {
+    return apiFetch('/user/profile/fullname', {
       method: 'PATCH',
       body: JSON.stringify(data),
     });
   },
 
   changePassword: async (data: ChangePasswordDTO) => {
-    return apiFetch('/api/user/password', {
-      method: 'PUT',
+    return apiFetch('/user/profile/password', {
+      method: 'PATCH',
       body: JSON.stringify(data),
     });
   },

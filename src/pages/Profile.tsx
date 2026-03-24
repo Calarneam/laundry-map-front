@@ -71,7 +71,7 @@ export default function Profile() {
   ]
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <>
       <TopAppBar title={t("profile.title")} />
 
       <main className="flex flex-col items-center gap-6 pt-6">
@@ -87,7 +87,7 @@ export default function Profile() {
           className="w-full"
         />
 
-        <div className="flex flex-col gap-1 w-full mt-2">
+        <div className="flex flex-col gap-1 w-full my-2">
             <h2 className="mb-2 text-sm font-semibold text-foreground">{t("profile.securityAndPrivacy")}</h2>
             <div className="flex flex-col gap-3">
                 <ButtonLogout label={t("profile.logout")} onClick={() => authService.logout().then((data) => {
@@ -119,6 +119,6 @@ export default function Profile() {
         isOpen={isEditPasswordModalOpen}
         onClose={() => setIsEditPasswordModalOpen(false)}
       />
-    </div>
+    </>
   )
 }

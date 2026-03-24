@@ -46,11 +46,16 @@ export function EditPasswordModal({ isOpen, onClose }: EditPasswordModalProps) {
 
     const onSubmit = async (data: ChangePasswordDTO) => {
         try {
-            await profileService.changePassword(data)
-            toast.banner.success(t("profile.passwordChangeSuccess"))
+            const result = await profileService.changePassword(data)
+            toast.banner.success(t(result.message))
             onClose()
-        } catch {
-            toast.banner.error(t("profile.passwordChangeError"))
+        } catch (error) {
+            if (error instanceof Error) {
+              const message = error.message;
+              toast.banner.error(t("profile.passwordChangeError"), {
+                  description: t(message),
+              })
+            }
         }
     }
 

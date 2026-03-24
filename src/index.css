@@ -125,7 +125,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply font-sans bg-background text-foreground p-4;
+    @apply font-sans bg-background text-foreground px-4;
   }
   html {
     @apply font-sans;

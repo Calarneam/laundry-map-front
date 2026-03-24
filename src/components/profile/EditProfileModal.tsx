@@ -45,12 +45,17 @@ export function EditProfileModal({ isOpen, onClose, user, onSuccess }: EditProfi
 
   const onSubmit = async (data: UpdateUserProfileDTO) => {
     try {
-      await profileService.updateProfile(data)
-      toast.banner.success(t("profile.updateSuccess"))
+      const result = await profileService.updateProfile(data)
+      toast.banner.success(t(result.message))
       onSuccess(data)
       onClose()
-    } catch {
-      toast.banner.error(t("profile.updateError"))
+    } catch (error) {
+      if (error instanceof Error) {
+        const message = error.message;
+        toast.banner.error(t("profile.updateError"), {
+          description: t(message),
+        })
+      }
     }
   }
 

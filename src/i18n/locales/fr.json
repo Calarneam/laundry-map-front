@@ -174,7 +174,8 @@
       "password_changed": "Mot de passe modifié",
       "password_mismatch": "Les mots de passe ne correspondent pas",
       "invalid_old_password": "Mot de passe actuel incorrect",
-      "profile_forbidden": "Cette action n'est pas disponible pour ce compte"
+      "profile_forbidden": "Cette action n'est pas disponible pour ce compte",
+      "fullname_updated": "Nom mis à jour"
     }
   },
   "profile": {
