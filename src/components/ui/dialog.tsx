@@ -31,7 +31,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 z-50 bg-black/45 duration-100 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-backdrop-filter:backdrop-blur-sm data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}
       {...props}
@@ -43,21 +43,31 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  showDragHandle = true,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean
+  /** Même repère visuel que la feuille « directions » (sheet bas). */
+  showDragHandle?: boolean
 }) {
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        data-side="bottom"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-background p-4 text-sm ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          "fixed inset-x-0 bottom-0 z-50 flex h-auto max-h-[min(90vh,calc(100%-env(safe-area-inset-bottom)))] flex-col gap-5 overflow-y-auto rounded-t-[2rem] border-0 bg-background bg-clip-padding px-5 pb-8 pt-3 text-sm shadow-[0_-8px_32px_rgba(0,0,0,0.12)] outline-none transition duration-200 ease-in-out data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-10 data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-10",
           className
         )}
         {...props}
       >
+        {showDragHandle && (
+          <div
+            className="mx-auto h-1.5 w-11 shrink-0 rounded-full bg-muted-foreground/20"
+            aria-hidden
+          />
+        )}
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
@@ -65,8 +75,8 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="absolute top-2 right-2"
-                size="icon-sm"
+                className="absolute top-3 right-4 shrink-0 text-foreground"
+                size="icon-lg"
               />
             }
           >
@@ -84,7 +94,10 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("flex flex-col gap-2", className)}
+      className={cn(
+        "flex flex-col items-center gap-1.5 px-10 text-center",
+        className
+      )}
       {...props}
     />
   )
@@ -102,7 +115,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl bg-muted/50 p-4 sm:flex-row sm:justify-end",
+        "mt-auto flex flex-col-reverse gap-3 border-t border-border/50 pt-5 sm:flex-row sm:justify-end",
         className
       )}
       {...props}
@@ -121,7 +134,10 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-base leading-none font-medium", className)}
+      className={cn(
+        "text-lg leading-tight font-bold tracking-tight text-foreground",
+        className
+      )}
       {...props}
     />
   )

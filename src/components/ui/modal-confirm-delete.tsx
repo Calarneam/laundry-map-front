@@ -64,7 +64,7 @@ export function ModalConfirmDelete({
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className="max-w-sm w-[92vw] p-6 flex flex-col gap-5">
         {/* Header : icône gauche + titre droite */}
-        <div className="flex items-center gap-4">
+        <div className="flex flex-col items-center gap-4">
           <span className="shrink-0 flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10">
             <Trash2 className="size-7 text-destructive" />
           </span>

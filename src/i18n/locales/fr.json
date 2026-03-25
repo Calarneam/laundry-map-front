@@ -7,6 +7,21 @@
     "videoBackground": "Vidéo d'arrière-plan montrant une laverie automatique",
     "skipToMainContent": "Aller au contenu principal"
   },
+  "common": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer"
+  },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "explore": "Explorer",
+    "favorites": "Favoris",
+    "lists": "Listes",
+    "login": "Connexion",
+    "mainAriaLabel": "Navigation principale",
+    "profile": "Profil",
+    "requests": "Demandes"
+  },
   "auth": {
     "login": {
       "title": "Heureux de vous revoir",
@@ -160,13 +175,62 @@
   },
   "api": {
     "messages": {
+      "account_deleted": "Toutes vos données personnelles ont été supprimées.",
       "missing_fields": "Des champs sont manquants",
       "email_already_used": "Cette adresse email est déjà utilisée",
       "siren_not_found_or_already_used": "Le SIREN n'a pas été trouvé ou est déjà utilisé",
       "professional_pending_validation": "Le professionnel est en attente de validation",
       "user_created_successfully": "L'utilisateur a été créé avec succès",
-      "logout_successfully": "Déconnexion réussie",
-      "account_banned": "Votre compte a été banni"
+      "logout_successfully": "Vous avez été déconnecté avec succès",
+      "account_banned": "Votre compte a été banni",
+      "profile_updated": "Profil mis à jour",
+      "password_changed": "Mot de passe modifié",
+      "password_mismatch": "Les mots de passe ne correspondent pas",
+      "invalid_old_password": "Mot de passe actuel incorrect",
+      "profile_forbidden": "Cette action n'est pas disponible pour ce compte",
+      "fullname_updated": "Nom mis à jour"
     }
+  },
+  "profile": {
+    "title": "Mon Profil",
+    "personalInfo": "Infos Personnelles",
+    "securityAndPrivacy": "Sécurité et confidentialité",
+    "fullName": "Prénom et Nom",
+    "email": "Email",
+    "siret": "Numéro SIRET / SIREN",
+    "password": "Mot de passe",
+    "editName": "Modifier mon nom",
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "firstNameRequired": "Le prénom est requis",
+    "lastNameRequired": "Le nom est requis",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "updateSuccess": "Profil mis à jour avec succès",
+    "updateError": "Impossible de mettre à jour le profil",
+    "passwordChangeTitle": "Modifier le mot de passe",
+    "oldPassword": "Mot de passe actuel",
+    "newPassword": "Nouveau mot de passe",
+    "confirmNewPassword": "Confirmer le nouveau mot de passe",
+    "oldPasswordRequired": "Le mot de passe actuel est requis",
+    "newPasswordRequired": "Le nouveau mot de passe est requis",
+    "newPasswordMinLength": "Au moins 8 caractères",
+    "newPasswordDigit": "Doit contenir un chiffre",
+    "newPasswordSpecialChar": "Doit contenir un caractère spécial",
+    "confirmNewPasswordRequired": "La confirmation est requise",
+    "confirmNewPasswordMatch": "Les mots de passe ne correspondent pas",
+    "passwordChangeSuccess": "Mot de passe modifié avec succès",
+    "passwordChangeError": "Impossible de modifier le mot de passe",
+    "activity": "Mon Activité",
+    "preferences": "Préférences",
+    "appearance": "Apparence",
+    "language": "Langue",
+    "notifications": "Notifications",
+    "logout": "Se déconnecter",
+    "logoutSuccess": "Déconnexion réussie",
+    "deleteAccount": "Supprimer le compte",
+    "deleteAccountTitle": "Supprimer le compte ?",
+    "deleteAccountDescription": "Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible et toutes les données associées seront perdues.",
+    "accountDeleted": "Compte supprimé avec succès"
   }
 }

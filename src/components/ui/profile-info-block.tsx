@@ -46,7 +46,7 @@ export function ProfileInfoBlock({ title, items, className }: ProfileInfoBlockPr
             <div className="flex-1 min-w-0">
               <div className="text-xs text-muted-foreground leading-none mb-0.5">{item.label}</div>
               <div className="text-sm font-medium text-foreground truncate">
-                {item.secret ? "••••••••••" : item.value}
+                {item.secret ? "•••••••••••••" : item.value}
               </div>
             </div>
 
@@ -56,7 +56,7 @@ export function ProfileInfoBlock({ title, items, className }: ProfileInfoBlockPr
                 type="button"
                 aria-label={`Modifier ${item.label}`}
                 onClick={item.onEdit}
-                className="shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                className="shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               >
                 <Pencil className="size-4" />
               </button>

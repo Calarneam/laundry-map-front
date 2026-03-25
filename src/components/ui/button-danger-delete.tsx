@@ -20,7 +20,7 @@ export function ButtonDangerDelete({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full flex-col items-center justify-center gap-0.5 px-4 py-1 text-sm font-medium text-destructive underline underline-offset-4 transition-opacity hover:opacity-70",
+        "flex w-full flex-col items-center justify-center gap-0.5 px-4 py-1 text-sm font-medium text-destructive underline underline-offset-4 transition-opacity hover:opacity-70 cursor-pointer",
         className
       )}
     >

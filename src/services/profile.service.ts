@@ -1,45 +1,28 @@
 import { apiFetch } from "./api";
+import type { User, UpdateUserProfilePayload, ChangePasswordPayload } from "@/types/user";
 
-export interface UserProfile {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  createdAt: string;
-}
-
-export interface UpdateProfileData {
-  firstName: string;
-  lastName: string;
-}
-
-export interface ChangePasswordData {
-  oldPassword: string;
-  newPassword: string;
-  confirmNewPassword: string;
-}
 
 export const profileService = {
-  getProfile: async (): Promise<UserProfile> => {
-    return apiFetch('/api/user/profile', { method: 'GET' });
+  getProfile: async (): Promise<User> => {
+    return apiFetch('/user/profile', { method: 'GET' });
   },
 
-  updateProfile: async (data: UpdateProfileData): Promise<UserProfile> => {
-    return apiFetch('/api/user/profile', {
-      method: 'PUT',
+  updateProfile: async (data: UpdateUserProfilePayload) => {
+    return apiFetch('/user/profile/fullname', {
+      method: 'PATCH',
       body: JSON.stringify(data),
     });
   },
 
-  changePassword: async (data: ChangePasswordData) => {
-    return apiFetch('/api/user/password', {
-      method: 'PUT',
+  changePassword: async (data: ChangePasswordPayload) => {
+    return apiFetch('/user/profile/password', {
+      method: 'PATCH',
       body: JSON.stringify(data),
     });
   },
 
   deleteAccount: async () => {
-    return apiFetch('/api/user/profile', {
+    return apiFetch('/user/profile/', {
       method: 'DELETE',
     });
   },
