@@ -1,5 +1,5 @@
 import { apiFetch } from "./api";
-import type { User, UpdateUserProfileDTO, ChangePasswordDTO } from "@/types/user";
+import type { User, UpdateUserProfilePayload, ChangePasswordPayload } from "@/types/user";
 
 
 export const profileService = {
@@ -7,14 +7,14 @@ export const profileService = {
     return apiFetch('/user/profile', { method: 'GET' });
   },
 
-  updateProfile: async (data: UpdateUserProfileDTO) => {
+  updateProfile: async (data: UpdateUserProfilePayload) => {
     return apiFetch('/user/profile/fullname', {
       method: 'PATCH',
       body: JSON.stringify(data),
     });
   },
 
-  changePassword: async (data: ChangePasswordDTO) => {
+  changePassword: async (data: ChangePasswordPayload) => {
     return apiFetch('/user/profile/password', {
       method: 'PATCH',
       body: JSON.stringify(data),

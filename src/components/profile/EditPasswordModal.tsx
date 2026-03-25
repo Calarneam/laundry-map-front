@@ -9,7 +9,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { PasswordStrengthIndicator } from "@/components/ui/password-strength-indicator"
 import { PasswordInput } from "@/components/ui/password-input"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
-import type { ChangePasswordDTO } from "@/types/user"
+import type { ChangePasswordPayload } from "@/types/user"
 
 interface EditPasswordModalProps {
     isOpen: boolean
@@ -25,7 +25,7 @@ export function EditPasswordModal({ isOpen, onClose }: EditPasswordModalProps) {
         reset,
         control,
         formState: { errors, isSubmitting },
-    } = useForm<ChangePasswordDTO>({
+    } = useForm<ChangePasswordPayload>({
         defaultValues: {
             oldPassword: "",
             newPassword: "",
@@ -45,7 +45,7 @@ export function EditPasswordModal({ isOpen, onClose }: EditPasswordModalProps) {
         }
     }, [isOpen, reset])
 
-    const onSubmit = async (data: ChangePasswordDTO) => {
+    const onSubmit = async (data: ChangePasswordPayload) => {
         try {
             const result = await profileService.changePassword(data)
             toast.banner.success(t(result.message))

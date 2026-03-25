@@ -7,14 +7,14 @@ import { profileService } from "@/services/profile.service"
 import { toast } from "@/components/ui/sonner"
 import { useForm } from "react-hook-form"
 import { Spinner } from "../ui/spinner"
-import type {User, UpdateUserProfileDTO } from "@/types/user"
+import type {User, UpdateUserProfilePayload } from "@/types/user"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 
 interface EditProfileModalProps {
   isOpen: boolean
   onClose: () => void
   user: User | null
-  onSuccess: (updatedUser: UpdateUserProfileDTO) => void
+  onSuccess: (updatedUser: UpdateUserProfilePayload) => void
 }
 
 export function EditProfileModal({ isOpen, onClose, user, onSuccess }: EditProfileModalProps) {
@@ -27,7 +27,7 @@ export function EditProfileModal({ isOpen, onClose, user, onSuccess }: EditProfi
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<UpdateUserProfileDTO>({
+  } = useForm<UpdateUserProfilePayload>({
     defaultValues: {
       firstName: isEditableUser ? user.firstName : "",
       lastName: isEditableUser ? user.lastName : "",
@@ -43,7 +43,7 @@ export function EditProfileModal({ isOpen, onClose, user, onSuccess }: EditProfi
     }
   }, [isOpen, isEditableUser, user, reset])
 
-  const onSubmit = async (data: UpdateUserProfileDTO) => {
+  const onSubmit = async (data: UpdateUserProfilePayload) => {
     try {
       const result = await profileService.updateProfile(data)
       toast.banner.success(t(result.message))

@@ -22,7 +22,7 @@ export interface IAdminProfile extends IBaseUser {
   type: "admin";
 }
 
-export interface ChangePasswordDTO {
+export interface ChangePasswordPayload {
   oldPassword: string;
   newPassword: string;
   confirmNewPassword: string;
@@ -30,6 +30,6 @@ export interface ChangePasswordDTO {
 
 export type User = IUserProfile | IProfessionalProfile | IAdminProfile;
 
-export type UpdateUserProfileDTO = Pick<IUserProfile, "firstName" | "lastName">;
+export type UpdateUserProfilePayload = Pick<IUserProfile, "firstName" | "lastName">;
 
 export type UserRole = "ROLE_USER" | "ROLE_PROFESSIONAL" | "ROLE_ADMIN"
