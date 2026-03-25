@@ -13,6 +13,7 @@ import { useNavigate } from "react-router-dom"
 import { toast } from "@/components/ui/sonner"
 import { EditProfileModal } from "@/components/profile/EditProfileModal"
 import { EditPasswordModal } from "@/components/profile/EditPasswordModal"
+import { ModalConfirmDelete } from "@/components/ui/modal-confirm-delete"
 
 
 export default function Profile() {
@@ -21,10 +22,20 @@ export default function Profile() {
   const [profile, setProfile] = useState<IUser | null>(null)
   const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false)
   const [isEditPasswordModalOpen, setIsEditPasswordModalOpen] = useState(false)
+  const [isDeleteAccountModalOpen, setIsDeleteAccountModalOpen] = useState(false)
   
   useEffect(() => {
     profileService.getProfile().then((data) => setProfile(data))
   }, [])
+
+  const handleDeleteAccount = () => {
+    profileService.deleteAccount().then((data) => {
+      toast.banner.success(t("profile.accountDeleted"), {
+        description: t(data.message),
+      })
+      navigate("/login")
+    })
+  }
 
   const isPro = profile?.type === "pro"
   const isAdmin = profile?.type === "admin"
@@ -99,7 +110,7 @@ export default function Profile() {
                 })} />
                 <ButtonDangerDelete
                     label={t("profile.deleteAccount")}
-                    onClick={() => {}}
+                    onClick={() => setIsDeleteAccountModalOpen(true)}
                 />
             </div>
         </div>
@@ -119,6 +130,16 @@ export default function Profile() {
       <EditPasswordModal
         isOpen={isEditPasswordModalOpen}
         onClose={() => setIsEditPasswordModalOpen(false)}
+      />
+      <ModalConfirmDelete
+        open={isDeleteAccountModalOpen}
+        onOpenChange={setIsDeleteAccountModalOpen}
+        target="account"
+        title={t("profile.deleteAccountTitle")}
+        description={t("profile.deleteAccountDescription")}
+        confirmLabel={t("common.delete")}
+        cancelLabel={t("common.cancel")}
+        onConfirm={handleDeleteAccount}
       />
     </>
   )

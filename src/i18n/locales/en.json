@@ -9,7 +9,8 @@
   },
   "common": {
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "delete": "Delete"
   },
   "auth": {
     "login": {
@@ -164,6 +165,7 @@
   },
   "api": {
     "messages": {
+      "account_deleted": "All your personal data has been deleted.",
       "missing_fields": "Missing fields",
       "email_already_used": "This email is already used",
       "siren_not_found_or_already_used": "The SIREN was not found or is already used",
@@ -216,6 +218,8 @@
     "logout": "Log out",
     "logoutSuccess": "Logout successful",
     "deleteAccount": "Delete account",
-    "deleteAccountDescription": "This action is irreversible"
+    "deleteAccountTitle": "Delete account?",
+    "deleteAccountDescription": "Are you sure you want to delete your account? This action is irreversible and all associated data will be lost.",
+    "accountDeleted": "Account deleted successfully"
   }
 }

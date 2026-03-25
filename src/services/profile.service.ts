@@ -27,7 +27,7 @@ export const profileService = {
   },
 
   deleteAccount: async () => {
-    return apiFetch('/api/user/profile', {
+    return apiFetch('/user/profile/', {
       method: 'DELETE',
     });
   },

@@ -45,9 +45,8 @@ function RegisterUser() {
         setIsLoading(true);
         try {
           const result = await authService.registerUser(data);
-          console.log(result);
           toast.banner.success(t('auth.register.success'), {
-            description: t('auth.register.successDescription'),
+            description: t(result.message),
           });
           navigate(ROUTES.LOGIN);
         } catch (error) {
