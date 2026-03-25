@@ -8,6 +8,7 @@ import { ButtonLogout } from "@/components/ui/button-logout"
 import { ButtonDangerDelete } from "@/components/ui/button-danger-delete"
 import type { IUser } from "@/types/user"
 import { authService } from "@/services/auth.service"
+import { profileService } from "@/services/profile.service"
 import { useNavigate } from "react-router-dom"
 import { toast } from "@/components/ui/sonner"
 import { EditProfileModal } from "@/components/profile/EditProfileModal"
@@ -17,22 +18,22 @@ import { EditPasswordModal } from "@/components/profile/EditPasswordModal"
 export default function Profile() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [user, setUser] = useState<IUser | null>(null)
+  const [profile, setProfile] = useState<IUser | null>(null)
   const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false)
   const [isEditPasswordModalOpen, setIsEditPasswordModalOpen] = useState(false)
   
   useEffect(() => {
-    authService.me().then((setUser))
+    profileService.getProfile().then((data) => setProfile(data))
   }, [])
 
-  const isPro = user?.type === "pro"
-  const isAdmin = user?.type === "admin"
+  const isPro = profile?.type === "pro"
+  const isAdmin = profile?.type === "admin"
 
-  const fullName = !user
+  const fullName = !profile
   ? ""
   : isAdmin
-    ? user.email
-    : `${user.firstName } ${user.lastName }`.trim()
+    ? profile.email
+    : `${profile.firstName } ${profile.lastName }`.trim()
 
 
   const personalInfoItems: ProfileInfoItem[] = [
@@ -49,14 +50,14 @@ export default function Profile() {
     {
       icon: <Mail className="size-5" />,
       label: t("profile.email"),
-      value: user?.email || "",
+      value: profile?.email || "",
     },
     ...(isPro
       ? [
           {
             icon: <Building2 className="size-5" />,
             label: t("profile.siret"),
-            value: user?.siren || "",
+            value: profile?.siren || "",
           },
         ]
       : []),
@@ -76,7 +77,7 @@ export default function Profile() {
 
       <main className="flex flex-col items-center gap-6 pt-6">
         <AvatarUpload
-          src={user?.avatarUrl || undefined}
+          src={profile?.avatarUrl || undefined}
           name={fullName}
           size="lg"
         />
@@ -107,10 +108,10 @@ export default function Profile() {
       <EditProfileModal
         isOpen={isEditProfileModalOpen}
         onClose={() => setIsEditProfileModalOpen(false)}
-        user={user}
-        onSuccess={(updatedUser) => {
-          if (user && user.type !== "admin") {
-            setUser({ ...user, ...updatedUser })
+        user={profile}
+        onSuccess={(updatedProfile) => {
+          if (profile && profile.type !== "admin") {
+            setProfile({ ...profile, ...updatedProfile })
           }
           setIsEditProfileModalOpen(false)
         }}
