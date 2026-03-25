@@ -1,12 +1,12 @@
 import { useState, useEffect } from "react"
 import { useTranslation } from "react-i18next"
-import { User, Mail, Building2, LockKeyhole } from "lucide-react"
+import { User as UserIcon, Mail, Building2, LockKeyhole } from "lucide-react"
 import { TopAppBar } from "@/components/ui/top-app-bar"
 import { AvatarUpload } from "@/components/ui/avatar-upload"
 import { ProfileInfoBlock, type ProfileInfoItem } from "@/components/ui/profile-info-block"
 import { ButtonLogout } from "@/components/ui/button-logout"
 import { ButtonDangerDelete } from "@/components/ui/button-danger-delete"
-import type { IUser } from "@/types/user"
+import type { User } from "@/types/user"
 import { authService } from "@/services/auth.service"
 import { profileService } from "@/services/profile.service"
 import { useNavigate } from "react-router-dom"
@@ -19,7 +19,7 @@ import { ModalConfirmDelete } from "@/components/ui/modal-confirm-delete"
 export default function Profile() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [profile, setProfile] = useState<IUser | null>(null)
+  const [profile, setProfile] = useState<User | null>(null)
   const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false)
   const [isEditPasswordModalOpen, setIsEditPasswordModalOpen] = useState(false)
   const [isDeleteAccountModalOpen, setIsDeleteAccountModalOpen] = useState(false)
@@ -51,7 +51,7 @@ export default function Profile() {
     ...(!isAdmin 
       ? [
         {
-          icon: <User className="size-5" />,
+          icon: <UserIcon className="size-5" />,
           label: t("profile.fullName"),
           value: fullName,
           editable: true,

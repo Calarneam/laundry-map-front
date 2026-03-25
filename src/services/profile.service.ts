@@ -1,14 +1,9 @@
 import { apiFetch } from "./api";
-import type { IUser, UpdateUserProfileDTO } from "@/types/user";
+import type { User, UpdateUserProfileDTO, ChangePasswordDTO } from "@/types/user";
 
-export interface ChangePasswordDTO {
-  oldPassword: string;
-  newPassword: string;
-  confirmNewPassword: string;
-}
 
 export const profileService = {
-  getProfile: async (): Promise<IUser> => {
+  getProfile: async (): Promise<User> => {
     return apiFetch('/user/profile', { method: 'GET' });
   },
 

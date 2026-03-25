@@ -7,13 +7,13 @@ import { profileService } from "@/services/profile.service"
 import { toast } from "@/components/ui/sonner"
 import { useForm } from "react-hook-form"
 import { Spinner } from "../ui/spinner"
-import type {IUser, UpdateUserProfileDTO } from "@/types/user"
+import type {User, UpdateUserProfileDTO } from "@/types/user"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 
 interface EditProfileModalProps {
   isOpen: boolean
   onClose: () => void
-  user: IUser | null
+  user: User | null
   onSuccess: (updatedUser: UpdateUserProfileDTO) => void
 }
 

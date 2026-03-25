@@ -22,6 +22,14 @@ export interface IAdminProfile extends IBaseUser {
   type: "admin";
 }
 
-export type IUser = IUserProfile | IProfessionalProfile | IAdminProfile;
+export interface ChangePasswordDTO {
+  oldPassword: string;
+  newPassword: string;
+  confirmNewPassword: string;
+}
+
+export type User = IUserProfile | IProfessionalProfile | IAdminProfile;
 
 export type UpdateUserProfileDTO = Pick<IUserProfile, "firstName" | "lastName">;
+
+export type UserRole = "ROLE_USER" | "ROLE_PROFESSIONAL" | "ROLE_ADMIN"
