@@ -23,7 +23,7 @@ export const authService = {
     });
   },
   me: async () => {
-    return apiFetch('/me', {
+    return apiFetch('/auth/me', {
       method: 'GET',
     });
   },
