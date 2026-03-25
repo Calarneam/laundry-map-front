@@ -12,6 +12,16 @@
     "cancel": "Cancel",
     "delete": "Delete"
   },
+  "nav": {
+    "dashboard": "Dashboard",
+    "explore": "Explore",
+    "favorites": "Favorites",
+    "lists": "Lists",
+    "login": "Log in",
+    "mainAriaLabel": "Main navigation",
+    "profile": "Profile",
+    "requests": "Requests"
+  },
   "auth": {
     "login": {
       "title": "Welcome back",

@@ -12,6 +12,16 @@
     "cancel": "Annuler",
     "delete": "Supprimer"
   },
+  "nav": {
+    "dashboard": "Tableau de bord",
+    "explore": "Explorer",
+    "favorites": "Favoris",
+    "lists": "Listes",
+    "login": "Connexion",
+    "mainAriaLabel": "Navigation principale",
+    "profile": "Profil",
+    "requests": "Demandes"
+  },
   "auth": {
     "login": {
       "title": "Heureux de vous revoir",
