@@ -11,6 +11,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Spinner } from '@/components/ui/spinner';
 import { toast } from '@/components/ui/sonner';
 import { Building, Calendar, Mail, Filter, UserRound } from 'lucide-react';
+import type { DateTime } from '@/types/DateTime';
 
 export function AdminProfessionalValidationPage() {
     const { t } = useTranslation();
@@ -78,8 +79,8 @@ export function AdminProfessionalValidationPage() {
         setSelectedProId(null);
     };
 
-    const formatDate = (dateString: string) => {
-        const date = new Date(dateString);
+    const formatDate = (DateTime: DateTime) => {
+        const date = new Date(DateTime.date);
         return date.toLocaleDateString('fr-FR', {
             day: '2-digit',
             month: '2-digit',
@@ -87,8 +88,8 @@ export function AdminProfessionalValidationPage() {
         });
     };
 
-    const getTimeAgo = (dateString: string) => {
-        const date = new Date(dateString);
+    const getTimeAgo = (DateTime: DateTime) => {
+        const date = new Date(DateTime.date);
         const now = new Date();
         const diffMs = now.getTime() - date.getTime();
         const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
@@ -100,18 +101,14 @@ export function AdminProfessionalValidationPage() {
         return t('admin.professionals.timeAgo.days', { count: diffDays });
     };
 
-    const getStatusBadge = (dateString: string) => {
-        const date = new Date(dateString);
-        const now = new Date();
-        const diffMs = now.getTime() - date.getTime();
-        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-        if (diffDays < 1) {
+    const getStatusBadge = (Professional: ProfessionalPending) => {
+        if (Professional.isNew) {
             return {
                 label: t('admin.professionals.badgeNew'),
                 className: 'bg-sky-100 text-sky-600 border-transparent',
             };
         }
+        
         return {
             label: t('admin.professionals.badgeUpdated'),
             className: 'bg-emerald-100 text-emerald-600 border-transparent',
@@ -148,7 +145,7 @@ export function AdminProfessionalValidationPage() {
                     </div>
                 ) : (
                     professionals.map((professional) => {
-                        const statusBadge = getStatusBadge(professional.createdAt);
+                        const statusBadge = getStatusBadge(professional);
                         return (
                             <div
                                 key={professional.id}
