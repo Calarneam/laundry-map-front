@@ -1,5 +1,6 @@
 import { redirect } from "react-router-dom"
-import { getUserRolesFromCookie, type UserRole } from "@/lib/utils"
+import { getUserRolesFromCookie } from "@/lib/utils"
+import type { UserRole } from "@/types/user"
 import { ROUTES } from "@/routes"
 
 /**

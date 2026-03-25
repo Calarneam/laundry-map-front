@@ -1,4 +1,4 @@
-import { profileService, type ChangePasswordDTO } from "@/services/profile.service"
+import { profileService } from "@/services/profile.service"
 import { useForm, useWatch } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { useEffect } from "react"
@@ -9,6 +9,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { PasswordStrengthIndicator } from "@/components/ui/password-strength-indicator"
 import { PasswordInput } from "@/components/ui/password-input"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import type { ChangePasswordDTO } from "@/types/user"
 
 interface EditPasswordModalProps {
     isOpen: boolean
