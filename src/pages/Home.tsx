@@ -1,28 +1,17 @@
-import { Button } from "@/components/ui/button";
-import { ButtonGoogle } from "@/components/ui/button-google";
+import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
-import { authService } from "@/services/auth.service";
 
 function Home() {
-  const handleGoogleClick = () => {
-    console.log("Google button clicked");
-  };
-
-  const handleMeClick = async () => {
-    const response = await authService.me();
-    console.log(response);
-  };
+  const { t } = useTranslation();
 
   return (
-    <>
-      <main className="container flex flex-col items-center justify-start gap-4">
-        <h1>Laundry Map</h1>
-        <p>Home Page</p>
-        <Button variant="outline" onClick={handleMeClick}>Click me</Button>
-        <ButtonGoogle onClick={handleGoogleClick} />
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 pb-20">
+      <main className="text-center space-y-4">
+        <h1 className="text-3xl font-bold text-foreground">{t("app.title")}</h1>
+        <p className="text-muted-foreground">{t("app.comingSoon")}</p>
         <LanguageSwitcher />
       </main>
-    </>
+    </div>
   );
 }
 

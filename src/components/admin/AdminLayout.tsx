@@ -42,7 +42,7 @@ export function AdminLayout({ children, activeTab = 'professionals' }: AdminLayo
                                 {t(item.labelKey)}
                             </span>
                             {item.hasPill ? (
-                                <Badge className="text-[11px] font-bold rounded-full px-2 min-w-[20px]">
+                                <Badge className="text-[11px] font-bold rounded-full px-2 min-w-5">
                                     {item.count}
                                 </Badge>
                             ) : (
