@@ -14,6 +14,7 @@ import { toast } from "@/components/ui/sonner"
 import { EditProfileModal } from "@/components/profile/EditProfileModal"
 import { EditPasswordModal } from "@/components/profile/EditPasswordModal"
 import { ModalConfirmDelete } from "@/components/ui/modal-confirm-delete"
+import { ROUTES } from "@/routes"
 
 
 export default function Profile() {
@@ -32,7 +33,7 @@ export default function Profile() {
       toast.banner.success(t("profile.accountDeleted"), {
         description: t(data.message),
       })
-      navigate("/login")
+      navigate(ROUTES.LOGIN)
     })
   }
 
@@ -105,7 +106,7 @@ export default function Profile() {
                     toast.banner.success(t("profile.logoutSuccess"), {
                       description: t(data.message),
                     })
-                    navigate("/login")
+                    navigate(ROUTES.LOGIN)
                 })} />
                 <ButtonDangerDelete
                     label={t("profile.deleteAccount")}
