@@ -1,5 +1,6 @@
 import { redirect } from "react-router-dom"
-import { getUserRolesFromCookie, type UserRole } from "@/lib/utils"
+import { getUserRolesFromCookie } from "@/lib/utils"
+import type { UserRole } from "@/types/user"
 import { ROUTES } from "@/routes"
 
 /**
@@ -36,9 +37,6 @@ export function requireRole(...allowed: UserRole[]) {
 export async function guestOnly() {
   const roles = getUserRolesFromCookie()
   if (roles.length > 0) {
-    if (roles.includes("ROLE_ADMIN")) {
-      throw redirect(ROUTES.ADMIN.PROFESSIONALS)
-    }
     throw redirect(ROUTES.HOME)
   }
 }

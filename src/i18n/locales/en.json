@@ -7,6 +7,21 @@
     "videoBackground": "Background video showing an automatic laundry facility",
     "skipToMainContent": "Skip to main content"
   },
+  "common": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "explore": "Explore",
+    "favorites": "Favorites",
+    "lists": "Lists",
+    "login": "Log in",
+    "mainAriaLabel": "Main navigation",
+    "profile": "Profile",
+    "requests": "Requests"
+  },
   "auth": {
     "login": {
       "title": "Welcome back",
@@ -179,12 +194,62 @@
   },
   "api": {
     "messages": {
+      "account_deleted": "All your personal data has been deleted.",
       "missing_fields": "Missing fields",
       "email_already_used": "This email is already used",
       "siren_not_found_or_already_used": "The SIREN was not found or is already used",
       "professional_pending_validation": "The professional is pending validation",
       "user_created_successfully": "The user has been created successfully",
-      "logout_successfully": "Logout successful"
+      "logout_successfully": "Logout successful",
+      "account_banned": "Your account has been banned",
+      "profile_updated": "Profile updated",
+      "password_changed": "Password changed",
+      "password_mismatch": "Passwords do not match",
+      "invalid_old_password": "Current password is incorrect",
+      "profile_forbidden": "This action is not available for this account",
+      "fullname_updated": "Full name updated"
     }
+  },
+  "profile": {
+    "title": "My Profile",
+    "personalInfo": "Personal Info",
+    "securityAndPrivacy": "Security and Privacy",
+    "fullName": "Full Name",
+    "email": "Email",
+    "siret": "SIRET / SIREN Number",
+    "password": "Password",
+    "editName": "Edit my name",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "firstNameRequired": "First name is required",
+    "lastNameRequired": "Last name is required",
+    "cancel": "Cancel",
+    "save": "Save",
+    "updateSuccess": "Profile updated successfully",
+    "updateError": "Could not update profile",
+    "passwordChangeTitle": "Change password",
+    "oldPassword": "Current password",
+    "newPassword": "New password",
+    "confirmNewPassword": "Confirm new password",
+    "oldPasswordRequired": "Current password is required",
+    "newPasswordRequired": "New password is required",
+    "newPasswordMinLength": "At least 8 characters",
+    "newPasswordDigit": "Must contain a number",
+    "newPasswordSpecialChar": "Must contain a special character",
+    "confirmNewPasswordRequired": "Confirmation is required",
+    "confirmNewPasswordMatch": "Passwords do not match",
+    "passwordChangeSuccess": "Password changed successfully",
+    "passwordChangeError": "Could not change password",
+    "activity": "My Activity",
+    "preferences": "Preferences",
+    "appearance": "Appearance",
+    "language": "Language",
+    "notifications": "Notifications",
+    "logout": "Log out",
+    "logoutSuccess": "Logout successful",
+    "deleteAccount": "Delete account",
+    "deleteAccountTitle": "Delete account?",
+    "deleteAccountDescription": "Are you sure you want to delete your account? This action is irreversible and all associated data will be lost.",
+    "accountDeleted": "Account deleted successfully"
   }
 }

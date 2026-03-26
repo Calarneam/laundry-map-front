@@ -1,4 +1,5 @@
 import { apiFetch } from './api';
+import type { DateTime } from '@/types/DateTime';
 
 export interface ProfessionalPending {
     id: number;
@@ -9,7 +10,8 @@ export interface ProfessionalPending {
     siren: string;
     codeApe: string;
     status: 'pending' | 'validated' | 'refused';
-    createdAt: string;
+    createdAt: DateTime;
+    isNew: boolean;
 }
 
 export interface ProfessionalValidationRequest {

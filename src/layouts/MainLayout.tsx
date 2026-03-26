@@ -1,12 +1,13 @@
 import { Outlet } from "react-router-dom"
-import { AuthProvider } from "@/hooks/useAuth"
 import { Footer } from "@/components/ui/footer"
 
 export default function MainLayout() {
   return (
-    <AuthProvider>
+    <>
+    <div className="w-full pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))]">
       <Outlet />
-      <Footer />
-    </AuthProvider>
+    </div>
+    <Footer />
+    </>
   )
 }

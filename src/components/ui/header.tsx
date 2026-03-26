@@ -27,7 +27,7 @@ export function Header({ children, backLink }: HeaderProps) {
           </svg>
         </Link>
       )}
-      <h1 className="text-2xl font-bold truncate text-center">{children}</h1>
+      <h1 className="text-lg font-bold truncate text-center">{children}</h1>
     </header>
   );
 }

@@ -3,16 +3,17 @@ import Home from './pages/Home';
 import NotFound from './pages/NotFound';
 import ComponentsLibrary from './pages/ComponentsLibrary';
 import RegisterUser from './pages/auth/RegisterUser';
+import MainLayout from './layouts/MainLayout';
+import AuthLayout from './layouts/AuthLayout';
 import { ROUTES } from './routes';
 import { Toaster } from './components/ui/sonner';
 import RegisterProfessional from './pages/auth/RegisterProfessional';
 import Login from './pages/auth/Login';
 import AuthCallback from './pages/auth/AuthCallback';
-import MainLayout from './layouts/MainLayout';
-import AuthLayout from './layouts/AuthLayout';
 import { AdminProfessionalValidationPage } from './pages/admin/AdminProfessionalValidationPage';
 import Profile from './pages/Profile';
 import { requireAuth, requireRole, guestOnly } from './middleware/auth';
+import { profileLoader } from './loaders/profile.loader';
 
 const router = createBrowserRouter([
   {
@@ -23,7 +24,10 @@ const router = createBrowserRouter([
         middleware: [requireAuth],
         children: [
           { path: ROUTES.FAVORITES },
-          { path: ROUTES.PROFILE, Component: Profile },
+          { path: ROUTES.PROFILE,
+            Component: Profile,
+            loader: profileLoader,
+          },
         ],
       },
       {
@@ -57,11 +61,8 @@ const router = createBrowserRouter([
           { path: "professional", Component: RegisterProfessional },
         ],
       },
+      { path: ROUTES.AUTH_CALLBACK, Component: AuthCallback },
     ],
-  },
-  {
-    path: ROUTES.AUTH_CALLBACK,
-    Component: AuthCallback,
   },
 ]);
 

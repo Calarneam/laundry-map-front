@@ -57,7 +57,7 @@ function Login() {
       }
     } catch (error) {
       toast.banner.error(t('auth.login.error'), {
-        description: error instanceof Error ? error.message : t('auth.login.errorDescription'),
+        description: error instanceof Error ? t(error.message) : t('auth.login.errorDescription'),
       });
     } finally {
       setIsLoading(false);

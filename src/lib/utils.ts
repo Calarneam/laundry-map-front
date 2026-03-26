@@ -1,11 +1,10 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
+import type { UserRole } from "@/types/user"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
-
-export type UserRole = "ROLE_USER" | "ROLE_PROFESSIONAL" | "ROLE_ADMIN"
 
 export function getUserRolesFromCookie(): UserRole[] {
   const match = document.cookie

@@ -1,0 +1,104 @@
+import { useEffect } from "react"
+import { useTranslation } from "react-i18next"
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog" // Adaptez selon votre UI
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { profileService } from "@/services/profile.service"
+import { toast } from "@/components/ui/sonner"
+import { useForm } from "react-hook-form"
+import { Spinner } from "../ui/spinner"
+import type {User, UpdateUserProfilePayload } from "@/types/user"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+
+interface EditProfileModalProps {
+  isOpen: boolean
+  onClose: () => void
+  user: User | null
+  onSuccess: () => void
+}
+
+export function EditProfileModal({ isOpen, onClose, user, onSuccess }: EditProfileModalProps) {
+  const { t } = useTranslation()
+
+  const isEditableUser = user?.type === "user" || user?.type === "pro"
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<UpdateUserProfilePayload>({
+    defaultValues: {
+      firstName: isEditableUser ? user.firstName : "",
+      lastName: isEditableUser ? user.lastName : "",
+    },
+  })
+
+  useEffect(() => {
+    if (isOpen && isEditableUser) {
+      reset({
+        firstName: user.firstName,
+        lastName: user.lastName,
+      })
+    }
+  }, [isOpen, isEditableUser, user, reset])
+
+  const onSubmit = async (data: UpdateUserProfilePayload) => {
+    try {
+      const result = await profileService.updateProfile(data)
+      toast.banner.success(t(result.message))
+      onSuccess()
+      onClose()
+    } catch (error) {
+      if (error instanceof Error) {
+        const message = error.message;
+        toast.banner.error(t("profile.updateError"), {
+          description: t(message),
+        })
+      }
+    }
+  }
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t("profile.editName")}</DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 mt-4" noValidate>
+          <Field>
+            <FieldLabel>{t("profile.firstName")}</FieldLabel>
+            <Input 
+              {...register("firstName", { required: t("profile.firstNameRequired") })}
+              aria-invalid={!!errors.firstName}
+            />
+            <FieldError>{errors.firstName?.message}</FieldError>
+          </Field>
+          <Field>
+            <FieldLabel>{t("profile.lastName")}</FieldLabel>
+            <Input 
+              {...register("lastName", { required: t("profile.lastNameRequired") })}
+              aria-invalid={!!errors.lastName}
+            />
+            <FieldError>{errors.lastName?.message}</FieldError>
+          </Field>
+          <div className="mt-6 flex w-full flex-col gap-3">
+            <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
+              {isSubmitting ? <Spinner className="w-4 h-4 animate-spin" /> : t("common.save")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              size="lg"
+              onClick={onClose}
+              disabled={isSubmitting}
+            >
+              {t("common.cancel")}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}

@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import {
   Map,
   Heart,
@@ -9,6 +10,7 @@ import {
   LogIn,
 } from "lucide-react"
 import { cn, getUserRolesFromCookie } from "@/lib/utils"
+import { ROUTES } from "@/routes"
 
 /* ------------------------------------------------------------------ */
 /* Types                                                               */
@@ -18,7 +20,7 @@ export type NavTab = "explore" | "favorites" | "profile" | "dashboard" | "login"
 
 export interface NavItem {
   id: NavTab
-  label: string
+  labelKey: string
   icon: React.ReactNode
   href: string
 }
@@ -28,26 +30,25 @@ export interface NavItem {
 /* ------------------------------------------------------------------ */
 
 const NAV_ITEMS_USER: NavItem[] = [
-  { id: "explore",   label: "Explorer",  icon: <Map strokeWidth={1.75} />,   href: "/" },
-  { id: "favorites", label: "Favoris",   icon: <Heart strokeWidth={1.75} />, href: "/favorites" },
-  { id: "profile",   label: "Profil",    icon: <User strokeWidth={1.75} />,  href: "/profile" },
+  { id: "explore",   labelKey: "nav.explore",                 icon: <Map strokeWidth={1.75} />,   href: ROUTES.HOME },
+  { id: "favorites", labelKey: "nav.favorites",              icon: <Heart strokeWidth={1.75} />, href: ROUTES.FAVORITES },
+  { id: "profile",   labelKey: "nav.profile",   icon: <User strokeWidth={1.75} />,  href: ROUTES.PROFILE },
 ]
 
 const NAV_ITEMS_PROFESSIONAL: NavItem[] = [
-  { id: "dashboard", label: "Dashboard",  icon: <LayoutDashboard strokeWidth={1.75} />, href: "/professional/dashboard" },
+  { id: "dashboard", labelKey: "nav.dashboard", icon: <LayoutDashboard strokeWidth={1.75} />, href: ROUTES.PROFESSIONAL.DASHBOARD },
   ...NAV_ITEMS_USER,
 ]
 
 const NAV_ITEMS_ADMIN: NavItem[] = [
-  { id: "dashboard", label: "Dashboard",  icon: <LayoutDashboard strokeWidth={1.75} />, href: "/admin/dashboard" },
-  { id: "lists", label: "Listes", icon: <List strokeWidth={1.75} />, href: "/admin/lists" },
-  { id: "requests", label: "Demandes", icon: <MessageSquareMore strokeWidth={1.75} />, href: "/admin/requests" },
-  { id: "profile",   label: "Profil",    icon: <User strokeWidth={1.75} />,  href: "/profile" },
+  { id: "dashboard", labelKey: "nav.dashboard", icon: <LayoutDashboard strokeWidth={1.75} />, href: ROUTES.ADMIN.DASHBOARD },
+  { id: "lists", labelKey: "nav.lists", icon: <List strokeWidth={1.75} />, href: ROUTES.ADMIN.LISTS },
+  { id: "requests", labelKey: "nav.requests", icon: <MessageSquareMore strokeWidth={1.75} />, href: ROUTES.ADMIN.REQUESTS },
+  { id: "profile",   labelKey: "nav.profile",   icon: <User strokeWidth={1.75} />,  href: ROUTES.PROFILE },
 ]
-
 const NAV_ITEMS_GUEST: NavItem[] = [
-  { id: "explore", label: "Explorer",  icon: <Map strokeWidth={1.75} />,   href: "/" },
-  { id: "login",   label: "Connexion", icon: <LogIn strokeWidth={1.75} />, href: "/login" },
+  { id: "explore", labelKey: "nav.explore", icon: <Map strokeWidth={1.75} />,   href: ROUTES.HOME },
+  { id: "login",   labelKey: "nav.login",   icon: <LogIn strokeWidth={1.75} />, href: ROUTES.LOGIN },
 ]
 
 function resolveNavItems(): NavItem[] {
@@ -80,11 +81,12 @@ export function BottomNavBar({
   items,
   className,
 }: BottomNavBarProps) {
+  const { t } = useTranslation()
   const navItems = items ?? resolveNavItems()
 
   return (
     <nav
-      aria-label="Navigation principale"
+      aria-label={t("nav.mainAriaLabel")}
       className={cn(
         "flex items-center justify-around border-t border-border bg-background px-2 py-3",
         className
@@ -111,7 +113,7 @@ export function BottomNavBar({
             >
               {item.icon}
             </span>
-            <span>{item.label}</span>
+            <span>{t(item.labelKey)}</span>
           </button>
         )
       })}
