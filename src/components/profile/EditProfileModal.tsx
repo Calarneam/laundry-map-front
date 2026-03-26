@@ -14,7 +14,7 @@ interface EditProfileModalProps {
   isOpen: boolean
   onClose: () => void
   user: User | null
-  onSuccess: (updatedUser: UpdateUserProfilePayload) => void
+  onSuccess: () => void
 }
 
 export function EditProfileModal({ isOpen, onClose, user, onSuccess }: EditProfileModalProps) {
@@ -47,7 +47,7 @@ export function EditProfileModal({ isOpen, onClose, user, onSuccess }: EditProfi
     try {
       const result = await profileService.updateProfile(data)
       toast.banner.success(t(result.message))
-      onSuccess(data)
+      onSuccess()
       onClose()
     } catch (error) {
       if (error instanceof Error) {

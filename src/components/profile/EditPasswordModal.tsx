@@ -14,9 +14,10 @@ import type { ChangePasswordPayload } from "@/types/user"
 interface EditPasswordModalProps {
     isOpen: boolean
     onClose: () => void
+    onSuccess: () => void
 }
 
-export function EditPasswordModal({ isOpen, onClose }: EditPasswordModalProps) {
+export function EditPasswordModal({ isOpen, onClose, onSuccess }: EditPasswordModalProps) {
     const { t } = useTranslation()
 
     const {
@@ -49,6 +50,7 @@ export function EditPasswordModal({ isOpen, onClose }: EditPasswordModalProps) {
         try {
             const result = await profileService.changePassword(data)
             toast.banner.success(t(result.message))
+            onSuccess()
             onClose()
         } catch (error) {
             if (error instanceof Error) {

@@ -13,6 +13,7 @@ import AuthCallback from './pages/auth/AuthCallback';
 import { AdminProfessionalValidationPage } from './pages/admin/AdminProfessionalValidationPage';
 import Profile from './pages/Profile';
 import { requireAuth, requireRole, guestOnly } from './middleware/auth';
+import { profileLoader } from './loaders/profile.loader';
 
 const router = createBrowserRouter([
   {
@@ -23,7 +24,10 @@ const router = createBrowserRouter([
         middleware: [requireAuth],
         children: [
           { path: ROUTES.FAVORITES },
-          { path: ROUTES.PROFILE, Component: Profile },
+          { path: ROUTES.PROFILE,
+            Component: Profile,
+            loader: profileLoader,
+          },
         ],
       },
       {
