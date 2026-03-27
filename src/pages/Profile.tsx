@@ -86,7 +86,7 @@ export default function Profile() {
     <>
       <TopAppBar title={t("profile.title")} />
 
-      <main className="flex flex-col items-center gap-6 pt-6">
+      <main className="flex flex-col items-center gap-6">
         <AvatarUpload
           src={profile?.avatarUrl || undefined}
           name={fullName}

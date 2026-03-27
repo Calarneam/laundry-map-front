@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Header } from "@/components/ui/header";
+import { TopAppBar } from "@/components/ui/top-app-bar";
 import { MachineBadge } from "@/components/ui/machine-badge";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -69,13 +69,13 @@ function Login() {
   };
 
   return (
-    <div className="relative w-full h-screen flex flex-col items-center justify-start">
+    <>
       {isLoading && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
           <Spinner className="size-10 text-primary" />
         </div>
       )}
-      <Header>LaundryMap</Header>
+      <TopAppBar title="LaundryMap" />
       <MachineBadge Icon={WashingMachine} status="available" showStatusLabel={false} />
       <main className="container flex flex-col items-center justify-start gap-4">
                 <div className="flex flex-col items-center justify-center gap-2">
@@ -125,7 +125,7 @@ function Login() {
                   </Link>
                 </div>
       </main>
-    </div>
+    </>
   );
 }
 

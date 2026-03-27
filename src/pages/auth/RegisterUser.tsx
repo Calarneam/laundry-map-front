@@ -13,8 +13,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { ROUTES } from "@/routes";
 import { authService } from "@/services/auth.service";
 import { toast } from "@/components/ui/sonner";
-import { Header } from "@/components/ui/header";
 import { API_BASE_URL } from "@/services/api";
+import { TopAppBar } from "@/components/ui/top-app-bar";
 
 export interface IRegisterFormData {
     firstName: string;
@@ -62,7 +62,7 @@ function RegisterUser() {
 
     return (
         <>
-            <Header backLink={ROUTES.LOGIN}>LaundryMap</Header>
+            <TopAppBar showBack onBack={() => navigate(ROUTES.LOGIN)} title={t('app.title')} />
             <div className="relative w-full h-screen flex flex-col items-center justify-start">
             {isLoading && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
