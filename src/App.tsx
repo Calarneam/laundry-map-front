@@ -20,6 +20,9 @@ const router = createBrowserRouter([
     Component: MainLayout,
     children: [
       { index: true, Component: Home },
+      { middleware: [guestOnly],
+        path: ROUTES.LOGIN,
+        Component: Login },
       {
         middleware: [requireAuth],
         children: [
@@ -53,7 +56,6 @@ const router = createBrowserRouter([
     Component: AuthLayout,
     middleware: [guestOnly],
     children: [
-      { path: ROUTES.LOGIN, Component: Login },
       {
         path: ROUTES.REGISTER.ROOT,
         children: [

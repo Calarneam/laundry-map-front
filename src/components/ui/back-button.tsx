@@ -19,7 +19,7 @@ export function BackButton({
       aria-label={label}
       onClick={onClick}
       className={cn(
-        "flex items-center justify-center rounded-full p-2 text-foreground transition-colors hover:bg-muted outline-none focus-visible:ring-2 focus-visible:ring-primary",
+        "flex items-center justify-center rounded-full p-2 text-foreground transition-colors hover:bg-muted/20 outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer",
         className
       )}
       {...props}

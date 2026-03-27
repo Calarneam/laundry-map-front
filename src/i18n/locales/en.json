@@ -38,6 +38,7 @@
     },
     "register": {
       "title": "Create your account",
+      "tilteProfessional": "Manage your activity",
       "description": "Join LaundryMap to track your machines and find laundry facilities.",
       "orRegisterWith": "Or sign up with",
       "googleButton": "Sign up with Google",
@@ -172,25 +173,6 @@
       "cancel": "Cancel",
       "error": "Something went wrong"
     }
-  },
-  "profile": {
-    "title": "My Profile",
-    "personalInfo": "Personal Info",
-    "fullName": "Full Name",
-    "email": "Email",
-    "siret": "SIRET / SIREN Number",
-    "password": "Password",
-    "activity": "My Activity",
-    "preferences": "Preferences",
-    "appearance": "Appearance",
-    "language": "Language",
-    "notifications": "Notifications",
-    "securitySection": "Security and privacy",
-    "logout": "Log out",
-    "logoutSuccess": "Logout successful",
-    "logoutError": "Logout failed",
-    "deleteAccount": "Delete account",
-    "deleteAccountDescription": "This action is irreversible"
   },
   "api": {
     "messages": {

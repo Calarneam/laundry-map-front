@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Header } from "@/components/ui/header";
 import { Input } from "@/components/ui/input";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field, FieldLabel, FieldError, FieldSet, FieldLegend } from "@/components/ui/field";
@@ -14,6 +13,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ROUTES } from "@/routes";
 import { authService } from "@/services/auth.service";
 import { toast } from "@/components/ui/sonner";
+import { TopAppBar } from "@/components/ui/top-app-bar";
 
 export interface IRegisterProfessionalFormData {
     firstName: string;
@@ -76,7 +76,7 @@ function RegisterProfessional() {
 
     return (
         <>
-            <Header backLink={ROUTES.HOME}>{t("app.title")}</Header>
+            <TopAppBar showBack onBack={() => navigate(ROUTES.LOGIN)} title={t('app.title')} />
             <MachineBadge Icon={Store} status="available" showStatusLabel={false} />
             <div className="relative w-full h-screen flex flex-col items-center justify-start">
                 {isLoading && (
@@ -86,7 +86,7 @@ function RegisterProfessional() {
                 )}
                 <main className="container flex flex-col items-center justify-start gap-4">
                     <div className="flex flex-col items-center justify-center gap-2">
-                        <h1 className="text-3xl font-bold">{t("auth.register.title")}</h1>
+                        <h1 className="text-3xl font-bold">{t("auth.register.tilteProfessional")}</h1>
                         <p className="text-muted-foreground text-center">
                             {t("auth.register.description")}
                         </p>
