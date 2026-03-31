@@ -1,16 +1,16 @@
-import { Star } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { Star } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface RatingSummaryProps {
   /** Note globale (ex : 4.8) */
-  rating: number
+  rating: number;
   /** Nombre total d'avis */
-  totalReviews: number
+  totalReviews: number;
   /** Distribution des avis par étoile (clé 1-5, valeur = nombre d'avis) */
-  distribution: Partial<Record<1 | 2 | 3 | 4 | 5, number>>
-  className?: string
+  distribution: Partial<Record<1 | 2 | 3 | 4 | 5, number>>;
+  className?: string;
 }
 
 // ─── Star renderer ────────────────────────────────────────────────────────────
@@ -24,7 +24,7 @@ function StarIcon({ fill }: { fill: "full" | "half" | "empty" }) {
         strokeWidth={0}
         aria-hidden="true"
       />
-    )
+    );
   }
 
   if (fill === "half") {
@@ -48,7 +48,7 @@ function StarIcon({ fill }: { fill: "full" | "half" | "empty" }) {
           />
         </span>
       </span>
-    )
+    );
   }
 
   return (
@@ -58,20 +58,24 @@ function StarIcon({ fill }: { fill: "full" | "half" | "empty" }) {
       strokeWidth={0}
       aria-hidden="true"
     />
-  )
+  );
 }
 
 function StarRating({ rating, max = 5 }: { rating: number; max?: number }) {
   return (
-    <span className="flex items-center gap-0.5" role="img" aria-label={`${rating} étoiles sur ${max}`}>
+    <span
+      className="flex items-center gap-0.5"
+      role="img"
+      aria-label={`${rating} étoiles sur ${max}`}
+    >
       {Array.from({ length: max }, (_, i) => {
-        const starIndex = i + 1
-        if (rating >= starIndex) return <StarIcon key={i} fill="full" />
-        if (rating >= starIndex - 0.5) return <StarIcon key={i} fill="half" />
-        return <StarIcon key={i} fill="empty" />
+        const starIndex = i + 1;
+        if (rating >= starIndex) return <StarIcon key={i} fill="full" />;
+        if (rating >= starIndex - 0.5) return <StarIcon key={i} fill="half" />;
+        return <StarIcon key={i} fill="empty" />;
       })}
     </span>
-  )
+  );
 }
 
 // ─── Rating bar ───────────────────────────────────────────────────────────────
@@ -81,11 +85,11 @@ function RatingBar({
   value,
   max,
 }: {
-  label: number
-  value: number
-  max: number
+  label: number;
+  value: number;
+  max: number;
 }) {
-  const percent = max > 0 ? Math.round((value / max) * 100) : 0
+  const percent = max > 0 ? Math.round((value / max) * 100) : 0;
 
   return (
     <div className="flex items-center gap-3">
@@ -106,7 +110,7 @@ function RatingBar({
         />
       </div>
     </div>
-  )
+  );
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────
@@ -117,7 +121,7 @@ export function RatingSummary({
   distribution,
   className,
 }: RatingSummaryProps) {
-  const maxCount = Math.max(...(Object.values(distribution) as number[]), 1)
+  const maxCount = Math.max(...(Object.values(distribution) as number[]), 1);
 
   return (
     <section
@@ -128,7 +132,7 @@ export function RatingSummary({
       <div className="flex flex-col items-start gap-1">
         <h2 className="text-xl font-bold text-foreground">Avis</h2>
         <span
-          className="text-6xl font-extrabold leading-none text-foreground"
+          className="text-6xl leading-none font-extrabold text-foreground"
           aria-label={`Note : ${rating}`}
         >
           {rating.toFixed(1)}
@@ -140,7 +144,7 @@ export function RatingSummary({
       </div>
 
       {/* Colonne droite : barres de distribution */}
-      <div className="flex flex-1 flex-col gap-2 min-w-40">
+      <div className="flex min-w-40 flex-1 flex-col gap-2">
         {([5, 4, 3, 2, 1] as const).map((star) => (
           <RatingBar
             key={star}
@@ -151,5 +155,5 @@ export function RatingSummary({
         ))}
       </div>
     </section>
-  )
+  );
 }

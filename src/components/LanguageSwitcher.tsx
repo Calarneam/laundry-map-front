@@ -1,5 +1,5 @@
-import { useTranslation } from 'react-i18next';
-import './LanguageSwitcher.css';
+import { useTranslation } from "react-i18next";
+import "./LanguageSwitcher.css";
 
 function LanguageSwitcher() {
   const { t, i18n } = useTranslation();
@@ -11,17 +11,15 @@ function LanguageSwitcher() {
 
   return (
     <div className="language-switcher">
-      <label htmlFor="language-select">
-        {t('language.label')}:
-      </label>
+      <label htmlFor="language-select">{t("language.label")}:</label>
       <select
         id="language-select"
         value={i18n.language}
         onChange={changeLanguage}
-        aria-label={t('language.label')}
+        aria-label={t("language.label")}
       >
-        <option value="en">{t('language.english')}</option>
-        <option value="fr">{t('language.french')}</option>
+        <option value="en">{t("language.english")}</option>
+        <option value="fr">{t("language.french")}</option>
       </select>
     </div>
   );

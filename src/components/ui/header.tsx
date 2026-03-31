@@ -7,15 +7,15 @@ export interface HeaderProps {
 
 export function Header({ children, backLink }: HeaderProps) {
   return (
-    <header className="relative w-full flex items-center justify-center mb-4">
+    <header className="relative mb-4 flex w-full items-center justify-center">
       {backLink && (
         <Link
           to={backLink}
-          className="absolute left-4 flex items-center justify-center text-gray-800 hover:text-gray-600 shrink-0"
+          className="absolute left-4 flex shrink-0 items-center justify-center text-gray-800 hover:text-gray-600"
           aria-label="Retour"
         >
           <svg
-            className="w-6 h-6"
+            className="h-6 w-6"
             fill="none"
             stroke="currentColor"
             strokeWidth={2}
@@ -27,7 +27,7 @@ export function Header({ children, backLink }: HeaderProps) {
           </svg>
         </Link>
       )}
-      <h1 className="text-lg font-bold truncate text-center">{children}</h1>
+      <h1 className="truncate text-center text-lg font-bold">{children}</h1>
     </header>
   );
 }

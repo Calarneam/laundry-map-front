@@ -30,6 +30,9 @@ export interface ChangePasswordPayload {
 
 export type User = IUserProfile | IProfessionalProfile | IAdminProfile;
 
-export type UpdateUserProfilePayload = Pick<IUserProfile, "firstName" | "lastName">;
+export type UpdateUserProfilePayload = Pick<
+  IUserProfile,
+  "firstName" | "lastName"
+>;
 
-export type UserRole = "ROLE_USER" | "ROLE_PROFESSIONAL" | "ROLE_ADMIN"
+export type UserRole = "ROLE_USER" | "ROLE_PROFESSIONAL" | "ROLE_ADMIN";

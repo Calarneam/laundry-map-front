@@ -38,7 +38,7 @@ function Login() {
   useEffect(() => {
     const googleError = searchParams.get("error");
     if (googleError) {
-      toast.banner.error(t('auth.login.googleError'));
+      toast.banner.error(t("auth.login.googleError"));
     }
   }, [searchParams, t]);
 
@@ -46,8 +46,8 @@ function Login() {
     setIsLoading(true);
     try {
       await authService.login(data);
-      toast.banner.success(t('auth.login.success'), {
-        description: t('auth.login.successDescription'),
+      toast.banner.success(t("auth.login.success"), {
+        description: t("auth.login.successDescription"),
       });
       const roles = getUserRolesFromCookie();
       if (roles.includes("ROLE_ADMIN")) {
@@ -56,13 +56,16 @@ function Login() {
         navigate(ROUTES.HOME);
       }
     } catch (error) {
-      toast.banner.error(t('auth.login.error'), {
-        description: error instanceof Error ? t(error.message) : t('auth.login.errorDescription'),
+      toast.banner.error(t("auth.login.error"), {
+        description:
+          error instanceof Error
+            ? t(error.message)
+            : t("auth.login.errorDescription"),
       });
     } finally {
       setIsLoading(false);
     }
-  }
+  };
 
   const handleGoogleLogin = () => {
     window.location.href = `${API_BASE_URL}/auth/google`;
@@ -76,54 +79,75 @@ function Login() {
         </div>
       )}
       <TopAppBar title="LaundryMap" />
-      <MachineBadge Icon={WashingMachine} status="available" showStatusLabel={false} />
+      <MachineBadge
+        Icon={WashingMachine}
+        status="available"
+        showStatusLabel={false}
+      />
       <main className="container flex flex-col items-center justify-start gap-4">
-                <div className="flex flex-col items-center justify-center gap-2">
-                    <h1 className="text-3xl font-bold">{t('auth.login.title')}</h1>
-                    <p className="text-muted-foreground text-center">
-                        {t('auth.login.description')}
-                    </p>
-                </div>
+        <div className="flex flex-col items-center justify-center gap-2">
+          <h1 className="text-3xl font-bold">{t("auth.login.title")}</h1>
+          <p className="text-center text-muted-foreground">
+            {t("auth.login.description")}
+          </p>
+        </div>
 
-                <form
-                    onSubmit={handleSubmit(onSubmit)}
-                    className="flex flex-col gap-5 w-full mt-4"
-                    noValidate
-                >
-                  <Field className="flex-1">
-                    <FieldLabel>{t('auth.form.emailLabel')}</FieldLabel>
-                    <Input placeholder={t('auth.form.emailPlaceholder')} aria-invalid={!!errors.email} {...register("email", { required: t('auth.errors.emailRequired') })} />
-                    <FieldError>{errors.email?.message}</FieldError>
-                  </Field>
-                  <Field className="flex-1">
-                    <FieldLabel>{t('auth.form.passwordLabel')}</FieldLabel>
-                    <PasswordInput placeholder={t('auth.form.passwordPlaceholderLogin')} aria-invalid={!!errors.password} {...register("password", { required: t('auth.errors.passwordRequired') })} />
-                    <FieldError>{errors.password?.message}</FieldError>
-                  </Field>
-                  <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid}>
-                    {t('auth.form.submitLogin')}
-                  </Button>
-                </form>
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="mt-4 flex w-full flex-col gap-5"
+          noValidate
+        >
+          <Field className="flex-1">
+            <FieldLabel>{t("auth.form.emailLabel")}</FieldLabel>
+            <Input
+              placeholder={t("auth.form.emailPlaceholder")}
+              aria-invalid={!!errors.email}
+              {...register("email", {
+                required: t("auth.errors.emailRequired"),
+              })}
+            />
+            <FieldError>{errors.email?.message}</FieldError>
+          </Field>
+          <Field className="flex-1">
+            <FieldLabel>{t("auth.form.passwordLabel")}</FieldLabel>
+            <PasswordInput
+              placeholder={t("auth.form.passwordPlaceholderLogin")}
+              aria-invalid={!!errors.password}
+              {...register("password", {
+                required: t("auth.errors.passwordRequired"),
+              })}
+            />
+            <FieldError>{errors.password?.message}</FieldError>
+          </Field>
+          <Button
+            type="submit"
+            size="lg"
+            className="mt-2 w-full"
+            disabled={!isValid}
+          >
+            {t("auth.form.submitLogin")}
+          </Button>
+        </form>
 
-                <div className="flex flex-col items-center justify-center w-full">
-                    <SeparatorWithText label={t('auth.login.orLoginWith')} />
-                    <ButtonGoogle
-                      label={t('auth.login.googleButton')}
-                      onClick={handleGoogleLogin}
-                    />
-                </div>
+        <div className="flex w-full flex-col items-center justify-center">
+          <SeparatorWithText label={t("auth.login.orLoginWith")} />
+          <ButtonGoogle
+            label={t("auth.login.googleButton")}
+            onClick={handleGoogleLogin}
+          />
+        </div>
 
-                <div className="flex items-center justify-center">
-                  <p className="text-muted text-center">
-                      {t('auth.login.noAccountLink')}
-                  </p>
-                  <Link 
-                    to={ROUTES.REGISTER.USER}
-                    className={buttonVariants({ variant: "link" })} 
-                  >
-                      {t('auth.login.registerLink')}
-                  </Link>
-                </div>
+        <div className="flex items-center justify-center">
+          <p className="text-center text-muted">
+            {t("auth.login.noAccountLink")}
+          </p>
+          <Link
+            to={ROUTES.REGISTER.USER}
+            className={buttonVariants({ variant: "link" })}
+          >
+            {t("auth.login.registerLink")}
+          </Link>
+        </div>
       </main>
     </>
   );

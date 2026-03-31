@@ -1,43 +1,36 @@
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import Home from './pages/Home';
-import NotFound from './pages/NotFound';
-import ComponentsLibrary from './pages/ComponentsLibrary';
-import RegisterUser from './pages/auth/RegisterUser';
-import MainLayout from './layouts/MainLayout';
-import AuthLayout from './layouts/AuthLayout';
-import { ROUTES } from './routes';
-import { Toaster } from './components/ui/sonner';
-import RegisterProfessional from './pages/auth/RegisterProfessional';
-import Login from './pages/auth/Login';
-import AuthCallback from './pages/auth/AuthCallback';
-import { AdminProfessionalValidationPage } from './pages/admin/AdminProfessionalValidationPage';
-import Profile from './pages/Profile';
-import { requireAuth, requireRole, guestOnly } from './middleware/auth';
-import { profileLoader } from './loaders/profile.loader';
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import Home from "./pages/Home";
+import NotFound from "./pages/NotFound";
+import ComponentsLibrary from "./pages/ComponentsLibrary";
+import RegisterUser from "./pages/auth/RegisterUser";
+import MainLayout from "./layouts/MainLayout";
+import AuthLayout from "./layouts/AuthLayout";
+import { ROUTES } from "./routes";
+import { Toaster } from "./components/ui/sonner";
+import RegisterProfessional from "./pages/auth/RegisterProfessional";
+import Login from "./pages/auth/Login";
+import AuthCallback from "./pages/auth/AuthCallback";
+import { AdminProfessionalValidationPage } from "./pages/admin/AdminProfessionalValidationPage";
+import Profile from "./pages/Profile";
+import { requireAuth, requireRole, guestOnly } from "./middleware/auth";
+import { profileLoader } from "./loaders/profile.loader";
 
 const router = createBrowserRouter([
   {
     Component: MainLayout,
     children: [
       { index: true, Component: Home },
-      { middleware: [guestOnly],
-        path: ROUTES.LOGIN,
-        Component: Login },
+      { middleware: [guestOnly], path: ROUTES.LOGIN, Component: Login },
       {
         middleware: [requireAuth],
         children: [
           { path: ROUTES.FAVORITES },
-          { path: ROUTES.PROFILE,
-            Component: Profile,
-            loader: profileLoader,
-          },
+          { path: ROUTES.PROFILE, Component: Profile, loader: profileLoader },
         ],
       },
       {
         middleware: [requireRole("ROLE_PROFESSIONAL")],
-        children: [
-          { path: ROUTES.PROFESSIONAL.DASHBOARD },
-        ],
+        children: [{ path: ROUTES.PROFESSIONAL.DASHBOARD }],
       },
       {
         middleware: [requireRole("ROLE_ADMIN")],
@@ -74,7 +67,7 @@ function App() {
       <Toaster />
       <RouterProvider router={router} />
     </>
-  )
+  );
 }
 
-export default App
+export default App;

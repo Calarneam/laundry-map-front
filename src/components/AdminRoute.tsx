@@ -8,13 +8,13 @@ function AdminRoute() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-screen">
+      <div className="flex h-screen items-center justify-center">
         <Spinner className="size-10 text-primary" />
       </div>
     );
   }
 
-  if (!isAuthenticated || !user?.roles.includes('ROLE_ADMIN')) {
+  if (!isAuthenticated || !user?.roles.includes("ROLE_ADMIN")) {
     return <Navigate to={ROUTES.LOGIN} replace />;
   }
 

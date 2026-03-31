@@ -1,15 +1,15 @@
-import * as React from "react"
-import { cn } from "@/lib/utils"
-import { Checkbox } from "@/components/ui/checkbox"
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { Checkbox } from "@/components/ui/checkbox";
 
 type FeatureCardProps = {
-  icon: React.ReactNode
-  label: string
-  checked?: boolean
-  defaultChecked?: boolean
-  onCheckedChange?: (checked: boolean) => void
-  className?: string
-}
+  icon: React.ReactNode;
+  label: string;
+  checked?: boolean;
+  defaultChecked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  className?: string;
+};
 
 function FeatureCard({
   icon,
@@ -19,14 +19,14 @@ function FeatureCard({
   onCheckedChange,
   className,
 }: FeatureCardProps) {
-  const id = React.useId()
+  const id = React.useId();
 
   return (
     <label
       htmlFor={id}
       className={cn(
         "flex cursor-pointer items-center gap-3 rounded-[12px] border border-input bg-background px-4 py-3 transition-colors hover:bg-muted/50",
-        className
+        className,
       )}
     >
       <span
@@ -36,7 +36,9 @@ function FeatureCard({
       >
         {icon}
       </span>
-      <span className="flex-1 text-sm font-medium text-foreground">{label}</span>
+      <span className="flex-1 text-sm font-medium text-foreground">
+        {label}
+      </span>
       <Checkbox
         id={id}
         checked={checked}
@@ -44,7 +46,7 @@ function FeatureCard({
         onCheckedChange={onCheckedChange}
       />
     </label>
-  )
+  );
 }
 
-export { FeatureCard }
+export { FeatureCard };

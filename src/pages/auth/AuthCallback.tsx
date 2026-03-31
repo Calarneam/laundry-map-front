@@ -14,8 +14,8 @@ function AuthCallback() {
     const error = searchParams.get("error");
 
     if (error) {
-      toast.banner.error(t('auth.login.error'), {
-        description: t('auth.login.errorDescription'),
+      toast.banner.error(t("auth.login.error"), {
+        description: t("auth.login.errorDescription"),
       });
       navigate(ROUTES.LOGIN, { replace: true });
     } else {
@@ -24,7 +24,7 @@ function AuthCallback() {
   }, [searchParams, navigate, t]);
 
   return (
-    <div className="flex items-center justify-center h-screen">
+    <div className="flex h-screen items-center justify-center">
       <Spinner className="size-10 text-primary" />
     </div>
   );

@@ -1,24 +1,24 @@
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
 
 export interface ReportTag {
-  value: string
-  label: string
+  value: string;
+  label: string;
 }
 
 export const DEFAULT_REPORT_TAGS: ReportTag[] = [
-  { value: "hateful",     label: "Propos injurieux"      },
-  { value: "spam",        label: "Spam / Publicité"       },
+  { value: "hateful", label: "Propos injurieux" },
+  { value: "spam", label: "Spam / Publicité" },
   { value: "inappropriate", label: "Contenu inapproprié" },
-  { value: "other",       label: "Autre"                  },
-]
+  { value: "other", label: "Autre" },
+];
 
 export interface ReportTagSelectorProps {
-  tags?: ReportTag[]
-  selected?: string[]
+  tags?: ReportTag[];
+  selected?: string[];
   /** single | multi */
-  mode?: "single" | "multi"
-  onChange?: (selected: string[]) => void
-  className?: string
+  mode?: "single" | "multi";
+  onChange?: (selected: string[]) => void;
+  className?: string;
 }
 
 export function ReportTagSelector({
@@ -30,15 +30,15 @@ export function ReportTagSelector({
 }: ReportTagSelectorProps) {
   const toggle = (value: string) => {
     if (mode === "single") {
-      onChange?.(selected.includes(value) ? [] : [value])
+      onChange?.(selected.includes(value) ? [] : [value]);
     } else {
       onChange?.(
         selected.includes(value)
           ? selected.filter((v) => v !== value)
-          : [...selected, value]
-      )
+          : [...selected, value],
+      );
     }
-  }
+  };
 
   return (
     <div
@@ -47,7 +47,7 @@ export function ReportTagSelector({
       className={cn("flex flex-wrap gap-2", className)}
     >
       {tags.map((tag) => {
-        const active = selected.includes(tag.value)
+        const active = selected.includes(tag.value);
         return (
           <button
             key={tag.value}
@@ -58,13 +58,13 @@ export function ReportTagSelector({
               "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors outline-none",
               active
                 ? "border-destructive bg-destructive/10 text-destructive"
-                : "border-border bg-background text-foreground hover:bg-muted"
+                : "border-border bg-background text-foreground hover:bg-muted",
             )}
           >
             {tag.label}
           </button>
-        )
+        );
       })}
     </div>
-  )
+  );
 }

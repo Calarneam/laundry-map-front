@@ -1,12 +1,12 @@
-import { Trash2 } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { Trash2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export interface ButtonDangerDeleteProps {
-  onClick?: () => void
-  label?: string
+  onClick?: () => void;
+  label?: string;
   /** Affiche le texte en plus petit au-dessous */
-  description?: string
-  className?: string
+  description?: string;
+  className?: string;
 }
 
 export function ButtonDangerDelete({
@@ -20,8 +20,8 @@ export function ButtonDangerDelete({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full flex-col items-center justify-center gap-0.5 px-4 py-1 text-sm font-medium text-destructive underline underline-offset-4 transition-opacity hover:opacity-70 cursor-pointer",
-        className
+        "flex w-full cursor-pointer flex-col items-center justify-center gap-0.5 px-4 py-1 text-sm font-medium text-destructive underline underline-offset-4 transition-opacity hover:opacity-70",
+        className,
       )}
     >
       <span className="inline-flex items-center gap-1.5">
@@ -29,10 +29,10 @@ export function ButtonDangerDelete({
         {label}
       </span>
       {description && (
-        <span className="text-xs text-muted-foreground no-underline font-normal">
+        <span className="text-xs font-normal text-muted-foreground no-underline">
           {description}
         </span>
       )}
     </button>
-  )
+  );
 }

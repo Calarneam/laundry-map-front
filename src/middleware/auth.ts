@@ -1,16 +1,16 @@
-import { redirect } from "react-router-dom"
-import { getUserRolesFromCookie } from "@/lib/utils"
-import type { UserRole } from "@/types/user"
-import { ROUTES } from "@/routes"
+import { redirect } from "react-router-dom";
+import { getUserRolesFromCookie } from "@/lib/utils";
+import type { UserRole } from "@/types/user";
+import { ROUTES } from "@/routes";
 
 /**
  * Middleware that requires the user to be authenticated (any role).
  * Redirects to /login if no USER_ROLE cookie is found.
  */
 export async function requireAuth() {
-  const roles = getUserRolesFromCookie()
+  const roles = getUserRolesFromCookie();
   if (roles.length === 0) {
-    throw redirect(ROUTES.LOGIN)
+    throw redirect(ROUTES.LOGIN);
   }
 }
 
@@ -20,14 +20,14 @@ export async function requireAuth() {
  */
 export function requireRole(...allowed: UserRole[]) {
   return async () => {
-    const roles = getUserRolesFromCookie()
+    const roles = getUserRolesFromCookie();
     if (roles.length === 0) {
-      throw redirect(ROUTES.LOGIN)
+      throw redirect(ROUTES.LOGIN);
     }
     if (!allowed.some((r) => roles.includes(r))) {
-      throw redirect(ROUTES.HOME)
+      throw redirect(ROUTES.HOME);
     }
-  }
+  };
 }
 
 /**
@@ -35,8 +35,8 @@ export function requireRole(...allowed: UserRole[]) {
  * (login, register). Redirects to / if already logged in.
  */
 export async function guestOnly() {
-  const roles = getUserRolesFromCookie()
+  const roles = getUserRolesFromCookie();
   if (roles.length > 0) {
-    throw redirect(ROUTES.HOME)
+    throw redirect(ROUTES.HOME);
   }
 }

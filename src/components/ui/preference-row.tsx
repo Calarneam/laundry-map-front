@@ -1,21 +1,21 @@
-import { ChevronRight } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export interface PreferenceRowProps {
   /** Icône à gauche */
-  icon: React.ReactNode
+  icon: React.ReactNode;
   /** Couleur de fond de l'icône (classe Tailwind bg-*) */
-  iconBg?: string
+  iconBg?: string;
   /** Couleur du texte de l'icône (classe Tailwind text-*) */
-  iconColor?: string
+  iconColor?: string;
   /** Label de la préférence */
-  label: string
+  label: string;
   /** Valeur courante affichée à droite */
-  value?: string
+  value?: string;
   /** Si true, remplace la valeur+chevron par le slot `action` */
-  children?: React.ReactNode
-  onClick?: () => void
-  className?: string
+  children?: React.ReactNode;
+  onClick?: () => void;
+  className?: string;
 }
 
 export function PreferenceRow({
@@ -28,7 +28,7 @@ export function PreferenceRow({
   onClick,
   className,
 }: PreferenceRowProps) {
-  const Tag = onClick ? "button" : "div"
+  const Tag = onClick ? "button" : "div";
 
   return (
     <Tag
@@ -36,16 +36,16 @@ export function PreferenceRow({
       onClick={onClick}
       className={cn(
         "flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors outline-none",
-        onClick && "hover:bg-muted/50 cursor-pointer",
-        className
+        onClick && "cursor-pointer hover:bg-muted/50",
+        className,
       )}
     >
       {/* Icône */}
       <span
         className={cn(
-          "shrink-0 flex h-9 w-9 items-center justify-center rounded-xl",
+          "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl",
           iconBg,
-          iconColor
+          iconColor,
         )}
         aria-hidden
       >
@@ -53,19 +53,23 @@ export function PreferenceRow({
       </span>
 
       {/* Label */}
-      <span className="flex-1 text-sm font-medium text-foreground">{label}</span>
+      <span className="flex-1 text-sm font-medium text-foreground">
+        {label}
+      </span>
 
       {/* Valeur ou slot action */}
       {children ? (
         <div className="shrink-0">{children}</div>
       ) : (
         value && (
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex shrink-0 items-center gap-1">
             <span className="text-sm text-muted-foreground">{value}</span>
-            {onClick && <ChevronRight className="size-4 text-muted-foreground/60" />}
+            {onClick && (
+              <ChevronRight className="size-4 text-muted-foreground/60" />
+            )}
           </div>
         )
       )}
     </Tag>
-  )
+  );
 }

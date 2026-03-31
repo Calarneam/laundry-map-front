@@ -10,7 +10,9 @@ export interface AuthContextType {
   user: AuthUser | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (credentials: Parameters<typeof authService.login>[0]) => Promise<void>;
+  login: (
+    credentials: Parameters<typeof authService.login>[0],
+  ) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }

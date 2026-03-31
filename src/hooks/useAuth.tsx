@@ -30,7 +30,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     initialize();
   }
 
-  const login = async (credentials: Parameters<typeof authService.login>[0]) => {
+  const login = async (
+    credentials: Parameters<typeof authService.login>[0],
+  ) => {
     await authService.login(credentials);
     await refreshUser();
   };

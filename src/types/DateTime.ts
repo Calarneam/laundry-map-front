@@ -1,5 +1,5 @@
 export type DateTime = {
-    date: string;
-    timezone_type: number;
-    timezone: string;
-}
+  date: string;
+  timezone_type: number;
+  timezone: string;
+};
