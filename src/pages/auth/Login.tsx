@@ -84,7 +84,7 @@ function Login() {
         status="available"
         showStatusLabel={false}
       />
-      <main className="container flex flex-col items-center justify-start gap-4">
+      <main className="flex flex-col items-center justify-start gap-4">
         <div className="flex flex-col items-center justify-center gap-2">
           <h1 className="text-3xl font-bold">{t("auth.login.title")}</h1>
           <p className="text-center text-muted-foreground">
