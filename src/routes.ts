@@ -17,7 +17,7 @@ export const ROUTES = {
     ROOT: '/admin',
     DASHBOARD: '/admin/dashboard',
     LISTS: '/admin/lists',
-    REQUESTS: '/admin/requests',
+    REQUESTS: '/admin/professionals',
     PROFESSIONALS: '/admin/professionals',
   },
   COMPONENTS_LIBRARY: '/components-library',
