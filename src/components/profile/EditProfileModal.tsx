@@ -69,7 +69,10 @@ export function EditProfileModal({ isOpen, onClose, user, onSuccess }: EditProfi
           <Field>
             <FieldLabel>{t("profile.firstName")}</FieldLabel>
             <Input 
-              {...register("firstName", { required: t("profile.firstNameRequired") })}
+              {...register("firstName", 
+                { required: t("profile.firstNameRequired"),
+                  maxLength: { value: 255, message: t("auth.errors.firstNameInvalid") }
+                })}
               aria-invalid={!!errors.firstName}
             />
             <FieldError>{errors.firstName?.message}</FieldError>
@@ -77,7 +80,10 @@ export function EditProfileModal({ isOpen, onClose, user, onSuccess }: EditProfi
           <Field>
             <FieldLabel>{t("profile.lastName")}</FieldLabel>
             <Input 
-              {...register("lastName", { required: t("profile.lastNameRequired") })}
+              {...register("lastName",
+                { required: t("profile.lastNameRequired"),
+                  maxLength: { value: 255, message: t("auth.errors.lastNameInvalid") }
+              })}
               aria-invalid={!!errors.lastName}
             />
             <FieldError>{errors.lastName?.message}</FieldError>
