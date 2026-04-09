@@ -14,6 +14,7 @@ import { AdminProfessionalValidationPage } from './pages/admin/AdminProfessional
 import Profile from './pages/Profile';
 import { requireAuth, requireRole, guestOnly } from './middleware/auth';
 import { profileLoader } from './loaders/profile.loader';
+import Dashboard from './pages/pros/Dashboard';
 
 const router = createBrowserRouter([
   {
@@ -36,7 +37,9 @@ const router = createBrowserRouter([
       {
         middleware: [requireRole("ROLE_PROFESSIONAL")],
         children: [
-          { path: ROUTES.PROFESSIONAL.DASHBOARD },
+          { path: ROUTES.PROFESSIONAL.DASHBOARD,
+            Component: Dashboard,
+          },
         ],
       },
       {
