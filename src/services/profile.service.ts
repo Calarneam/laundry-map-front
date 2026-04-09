@@ -22,7 +22,7 @@ export const profileService = {
   },
 
   deleteAccount: async () => {
-    return apiFetch('/user/profile/', {
+    return apiFetch('/user/profile', {
       method: 'DELETE',
     });
   },
