@@ -233,5 +233,28 @@
     "deleteAccountTitle": "Supprimer le compte ?",
     "deleteAccountDescription": "Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible et toutes les données associées seront perdues.",
     "accountDeleted": "Compte supprimé avec succès"
+  },
+  "professional": {
+    "dashboard": {
+      "title": "Tableau de bord",
+      "introMessage": "Bonjour {{name}},",
+      "description": "Voici l'activité de vos établissements aujourd'hui.",
+      "stats": "Statistiques de votre activité",
+      "addAction": "Ajouter une machine",
+      "laundries": "Mes laveries",
+      "viewMore": "Voir plus",
+      "averageRating": "Note moyenne",
+      "totalReviews": "Avis totaux",
+      "laundryCard": {
+        "validated": "Validé",
+        "pending": "Validation en attente",
+        "noRatings": "Aucun avis",
+        "createdAt": "Créée le {{date}}",
+        "updatedAt": "Modifiée le {{date}}",
+        "edit": "Modifier",
+        "exceptionalClosure": "Fermeture except.",
+        "manageClosure": "Gérer fermeture"
+      }
+    }
   }
 }

@@ -233,5 +233,28 @@
     "deleteAccountTitle": "Delete account?",
     "deleteAccountDescription": "Are you sure you want to delete your account? This action is irreversible and all associated data will be lost.",
     "accountDeleted": "Account deleted successfully"
+  },
+  "professional": {
+    "dashboard": {
+      "title": "Dashboard",
+      "introMessage": "Hello {{name}},",
+      "description": "Here is the activity of your establishments today.",
+      "stats": "Your activity statistics",
+      "addAction": "Add a machine",
+      "laundries": "My laundries",
+      "viewMore": "View more",
+      "averageRating": "Average rating",
+      "totalReviews": "Total reviews",
+      "laundryCard": {
+        "validated": "Validated",
+        "pending": "Pending validation",
+        "noRatings": "No ratings yet",
+        "createdAt": "Created on {{date}}",
+        "updatedAt": "Updated on {{date}}",
+        "edit": "Edit",
+        "exceptionalClosure": "Exceptional closure",
+        "manageClosure": "Manage closure"
+      }
+    }
   }
 }

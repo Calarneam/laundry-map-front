@@ -39,6 +39,7 @@ const router = createBrowserRouter([
         children: [
           { path: ROUTES.PROFESSIONAL.DASHBOARD,
             Component: Dashboard,
+            loader: profileLoader,
           },
         ],
       },

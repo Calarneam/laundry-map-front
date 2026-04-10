@@ -22,6 +22,7 @@
   --accent: oklch(0.967 0.001 286.375);
   --accent-foreground: oklch(0.21 0.006 285.885);
   --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(97.1% 0.013 17.38);
   --destructive-title: #7F1D1D;
   --border: oklch(0.92 0.004 286.32);
   --input: oklch(0.92 0.004 286.32);
@@ -40,6 +41,10 @@
   --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
   --sidebar-border: oklch(0.92 0.004 286.32);
   --sidebar-ring: oklch(0.705 0.015 286.067);
+  --status-validated: #dcfce7;
+  --status-validated-foreground: #15803d;
+  --status-pending: #fef3c7;
+  --status-pending-foreground: #b45309;
 }
 
 .dark {
@@ -58,6 +63,7 @@
   --accent: oklch(0.274 0.006 286.033);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(25.8% 0.092 26.042);
   --destructive-title: #7F1D1D;
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
@@ -75,6 +81,10 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.552 0.016 285.938);
+  --status-validated: #052e16;
+  --status-validated-foreground: #86efac;
+  --status-pending: #451a03;
+  --status-pending-foreground: #fcd34d;
 }
 
 @theme inline {
@@ -97,6 +107,11 @@
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-destructive-title: var(--destructive-title);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-status-validated: var(--status-validated);
+  --color-status-validated-foreground: var(--status-validated-foreground);
+  --color-status-pending: var(--status-pending);
+  --color-status-pending-foreground: var(--status-pending-foreground);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
