@@ -100,6 +100,14 @@ function Login() {
                     <PasswordInput placeholder={t('auth.form.passwordPlaceholderLogin')} aria-invalid={!!errors.password} {...register("password", { required: t('auth.errors.passwordRequired') })} />
                     <FieldError>{errors.password?.message}</FieldError>
                   </Field>
+                  <div className="flex justify-end">
+                    <Link
+                      to={ROUTES.FORGOT_PASSWORD}
+                      className={buttonVariants({ variant: "link", size: "sm" })}
+                    >
+                      {t('auth.login.forgotPassword')}
+                    </Link>
+                  </div>
                   <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid}>
                     {t('auth.form.submitLogin')}
                   </Button>

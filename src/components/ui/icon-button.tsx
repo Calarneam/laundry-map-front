@@ -15,7 +15,7 @@ function IconButton({ icon, className, size = "md", rotate = 0 , ...props }: Ico
       {...props}
       className={cn(
         "inline-flex items-center justify-center rounded-[var(--radius)] border border-transparent shadow-sm",
-        "transition-colors outline-none focus-visible:ring-3 focus-visible:ring-[var(--color-ring)]/50",
+        "transition-colors outline-none focus-visible:ring-3 focus-visible:ring-[var(--color-ring)]/50 hover:brightness-110 cursor-pointer",
         sizeClass,
         className
       )}

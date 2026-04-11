@@ -32,4 +32,22 @@ export const authService = {
       method: 'POST',
     });
   },
+  forgotPassword: async (email: string) => {
+    return apiFetch('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+  },
+  resetPassword: async (token: string, password: string) => {
+    return apiFetch('/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ token, password }),
+    });
+  },
+  completeProfessionalProfile: async (data: Record<string, string>) => {
+    return apiFetch('/auth/complete-professional-profile', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
 }

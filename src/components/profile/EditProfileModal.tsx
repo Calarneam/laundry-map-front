@@ -68,16 +68,18 @@ export function EditProfileModal({ isOpen, onClose, user, onSuccess }: EditProfi
         <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 mt-4" noValidate>
           <Field>
             <FieldLabel>{t("profile.firstName")}</FieldLabel>
-            <Input 
-              {...register("firstName", { required: t("profile.firstNameRequired") })}
+            <Input
+              maxLength={50}
+              {...register("firstName", { required: t("profile.firstNameRequired"), maxLength: { value: 50, message: t("auth.errors.nameTooLong") } })}
               aria-invalid={!!errors.firstName}
             />
             <FieldError>{errors.firstName?.message}</FieldError>
           </Field>
           <Field>
             <FieldLabel>{t("profile.lastName")}</FieldLabel>
-            <Input 
-              {...register("lastName", { required: t("profile.lastNameRequired") })}
+            <Input
+              maxLength={50}
+              {...register("lastName", { required: t("profile.lastNameRequired"), maxLength: { value: 50, message: t("auth.errors.nameTooLong") } })}
               aria-invalid={!!errors.lastName}
             />
             <FieldError>{errors.lastName?.message}</FieldError>
