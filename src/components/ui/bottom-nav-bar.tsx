@@ -51,7 +51,7 @@ const NAV_ITEMS_GUEST: NavItem[] = [
   { id: "login",   labelKey: "nav.login",   icon: <LogIn strokeWidth={1.75} />, href: ROUTES.LOGIN },
 ]
 
-function resolveNavItems(): NavItem[] {
+export function resolveNavItems(): NavItem[] {
   const roles = getUserRolesFromCookie()
   if (roles.includes("ROLE_ADMIN"))        return NAV_ITEMS_ADMIN
   if (roles.includes("ROLE_PROFESSIONAL")) return NAV_ITEMS_PROFESSIONAL
