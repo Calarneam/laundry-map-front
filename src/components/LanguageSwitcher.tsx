@@ -1,30 +1,39 @@
 import { useTranslation } from 'react-i18next';
-import { Globe } from 'lucide-react';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import { cn } from '@/lib/utils';
+
+const LANGUAGES = [
+  { code: 'fr', label: 'FR' },
+  { code: 'en', label: 'EN' },
+] as const;
 
 function LanguageSwitcher() {
-    const { i18n } = useTranslation();
+  const { i18n } = useTranslation();
+  const current = i18n.language.slice(0, 2);
 
-    return (
-        <div className="fixed top-4 right-4 z-50">
-            <Select value={i18n.language} onValueChange={(val) => i18n.changeLanguage(val as string)}>
-                <SelectTrigger size="sm" className="w-32 bg-white/90 backdrop-blur-sm shadow-sm border-border/50">
-                    <Globe className="size-4 shrink-0 text-muted-foreground" />
-                    <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="fr">Français</SelectItem>
-                    <SelectItem value="en">English</SelectItem>
-                </SelectContent>
-            </Select>
-        </div>
-    );
+  return (
+    <div
+      className="fixed top-4 right-4 z-50 flex items-center gap-0.5 rounded-full border border-border bg-card p-1 shadow-sm"
+      role="group"
+      aria-label="Language"
+    >
+      {LANGUAGES.map(({ code, label }) => (
+        <button
+          key={code}
+          type="button"
+          onClick={() => i18n.changeLanguage(code)}
+          aria-pressed={current === code}
+          className={cn(
+            'rounded-full px-3 py-1 text-xs font-semibold tracking-wide transition-colors duration-150 cursor-pointer',
+            current === code
+              ? 'bg-primary text-primary-foreground'
+              : 'text-muted-foreground hover:text-foreground'
+          )}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 export default LanguageSwitcher;
