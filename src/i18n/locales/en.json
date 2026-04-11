@@ -273,7 +273,10 @@
     "deleteAccountTitle": "Delete account?",
     "deleteAccountDescription": "Are you sure you want to delete your account? This action is irreversible and all associated data will be lost.",
     "accountDeleted": "Account deleted successfully",
-    "avatarUploadError": "Could not update profile photo"
+    "avatarUploadError": "Could not update profile photo",
+    "professional": "Professional space",
+    "becomeProButton": "Become a professional",
+    "termsOfService": "Terms of Service"
   },
   "terms": {
     "title": "Terms of Service",
