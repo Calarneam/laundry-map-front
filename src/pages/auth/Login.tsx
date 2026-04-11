@@ -45,9 +45,6 @@ function Login() {
     setIsLoading(true);
     try {
       await authService.login(data);
-      toast.banner.success(t('auth.login.success'), {
-        description: t('auth.login.successDescription'),
-      });
       const roles = getUserRolesFromCookie();
       if (roles.includes("ROLE_ADMIN")) {
         navigate(ROUTES.ADMIN.PROFESSIONALS);

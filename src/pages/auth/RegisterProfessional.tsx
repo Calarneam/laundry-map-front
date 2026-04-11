@@ -94,10 +94,6 @@ function RegisterProfessional() {
               siren: data.siren.replace(/\s/g, ""),
               codeApe: data.codeApe.trim().toUpperCase(),
           });
-          toast.banner.success(t('auth.register.success'), {
-            description: t(result.message),
-            duration: 10000,
-          });
           navigate(ROUTES.LOGIN);
         } catch (error) {
             if (error instanceof Error) {

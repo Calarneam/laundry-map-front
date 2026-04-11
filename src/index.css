@@ -132,3 +132,11 @@
     @apply font-sans;
   }
 }
+
+/* Desktop dialog: centered modal, fade only (no bottom-slide) */
+@media (min-width: 1024px) {
+  [data-slot="dialog-content"] {
+    --tw-enter-translate-y: 0px !important;
+    --tw-exit-translate-y: 0px !important;
+  }
+}

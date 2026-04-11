@@ -132,10 +132,7 @@ export default function Profile() {
         <div className="flex flex-col gap-1 w-full my-2">
             <h2 className="mb-2 text-sm font-semibold text-foreground">{t("profile.securityAndPrivacy")}</h2>
             <div className="flex flex-col gap-3">
-                <ButtonLogout label={t("profile.logout")} onClick={() => authService.logout().then((data) => {
-                    toast.banner.success(t("profile.logoutSuccess"), {
-                      description: t(data.message),
-                    })
+                <ButtonLogout label={t("profile.logout")} onClick={() => authService.logout().then(() => {
                     navigate(ROUTES.LOGIN)
                 })} />
                 <ButtonDangerDelete

@@ -46,10 +46,7 @@ function RegisterUser() {
     const onSubmit = async (data: IRegisterFormData) => {
         setIsLoading(true);
         try {
-          const result = await authService.registerUser(data);
-          toast.banner.success(t('auth.register.success'), {
-            description: t(result.message),
-          });
+          await authService.registerUser(data);
           navigate(ROUTES.LOGIN);
         } catch (error) {
             if (error instanceof Error) {
