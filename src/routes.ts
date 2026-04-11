@@ -6,7 +6,10 @@ export const ROUTES = {
     PRO: '/register/professional',
   },
   LOGIN: '/login',
+  FORGOT_PASSWORD: '/forgot-password',
+  RESET_PASSWORD: '/reset-password',
   AUTH_CALLBACK: '/auth/callback',
+  PROFESSIONAL_ONBOARDING: '/register/professional/onboarding',
   HOME: '/',
   FAVORITES: '/favorites',
   PROFILE: '/profile',
@@ -20,6 +23,7 @@ export const ROUTES = {
     REQUESTS: '/admin/professionals',
     PROFESSIONALS: '/admin/professionals',
   },
+  TERMS_OF_SERVICE: '/terms',
   COMPONENTS_LIBRARY: '/components-library',
   NOT_FOUND: '*',
 } as const;

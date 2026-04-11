@@ -39,6 +39,7 @@ export default function Profile() {
 
   const isPro = profile?.type === "pro"
   const isAdmin = profile?.type === "admin"
+  const profileHasPassword = profile && 'hasPassword' in profile ? profile.hasPassword !== false : true
 
   const fullName = !profile
   ? ""
@@ -75,8 +76,8 @@ export default function Profile() {
     {
       icon: <LockKeyhole className="size-5" />,
       label: t("profile.password"),
-      value: "password",
-      secret: true,
+      value: profileHasPassword ? "password" : t("profile.noPasswordSet"),
+      secret: profileHasPassword,
       editable: true,
       onEdit: () => setIsEditPasswordModalOpen(true),
     },
@@ -88,9 +89,21 @@ export default function Profile() {
 
       <main className="flex flex-col items-center gap-6">
         <AvatarUpload
-          src={profile?.avatarUrl || undefined}
+          src={profile?.avatarUrl ? `${import.meta.env.VITE_API_BASE_URL?.replace('/api', '')}${profile.avatarUrl}` : undefined}
           name={fullName}
           size="lg"
+          onFileChange={async (file) => {
+            try {
+              await profileService.uploadAvatar(file);
+              revalidator.revalidate();
+            } catch (error) {
+              if (error instanceof Error) {
+                toast.banner.error(t("profile.avatarUploadError"), {
+                  description: error.message,
+                });
+              }
+            }
+          }}
         />
 
         <ProfileInfoBlock
@@ -132,6 +145,7 @@ export default function Profile() {
           revalidator.revalidate()
           setIsEditPasswordModalOpen(false)
         }}
+        hasPassword={profile && 'hasPassword' in profile ? profile.hasPassword : true}
       />
       <ModalConfirmDelete
         open={isDeleteAccountModalOpen}

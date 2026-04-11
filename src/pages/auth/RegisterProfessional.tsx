@@ -14,6 +14,9 @@ import { ROUTES } from "@/routes";
 import { authService } from "@/services/auth.service";
 import { toast } from "@/components/ui/sonner";
 import { TopAppBar } from "@/components/ui/top-app-bar";
+import { ButtonGoogle } from "@/components/ui/button-google";
+import { SeparatorWithText } from "@/components/ui/separator-with-text";
+import { API_BASE_URL } from "@/services/api";
 
 export interface IRegisterProfessionalFormData {
     firstName: string;
@@ -46,9 +49,40 @@ function RegisterProfessional() {
         register,
         handleSubmit,
         control,
+        setValue,
         formState: { errors, isValid },
     } = useForm<IRegisterProfessionalFormData>({ mode: "onChange" });
     const passwordValue = useWatch({ control, name: "password", defaultValue: "" });
+
+    const handleSirenLookup = async (rawSiren: string) => {
+        const siren = rawSiren.replace(/\s/g, "");
+        if (!SIREN_DIGITS_REGEX.test(siren)) return;
+        try {
+            const res = await fetch(`https://recherche-entreprises.api.gouv.fr/search?q=${siren}&page=1&per_page=1`);
+            if (!res.ok) return;
+            const data = await res.json();
+            const result = data?.results?.[0];
+            if (!result || result.siren !== siren) return;
+            if (result.activite_principale) {
+                setValue("codeApe", result.activite_principale.replace(".", ""), { shouldValidate: true });
+            }
+            if (result.nom_complet) {
+                setValue("companyName", result.nom_complet, { shouldValidate: true });
+            }
+            const siege = result.siege;
+            if (siege) {
+                if (siege.libelle_voie) {
+                    const street = [siege.numero_voie, siege.type_voie, siege.libelle_voie].filter(Boolean).join(" ");
+                    setValue("street", street, { shouldValidate: true });
+                }
+                if (siege.code_postal) setValue("zipCode", siege.code_postal, { shouldValidate: true });
+                if (siege.libelle_commune) setValue("city", siege.libelle_commune, { shouldValidate: true });
+                setValue("country", "France", { shouldValidate: true });
+            }
+        } catch {
+            // silently ignore lookup failures
+        }
+    };
 
     const onSubmit: SubmitHandler<IRegisterProfessionalFormData> = async (data) => {
         setIsLoading(true);
@@ -92,6 +126,16 @@ function RegisterProfessional() {
                         </p>
                     </div>
 
+                    <div className="flex flex-col items-center justify-center gap-4 w-full mt-4">
+                        <ButtonGoogle
+                            label={t('auth.register.googleButton')}
+                            onClick={() => {
+                                window.location.href = `${API_BASE_URL}/auth/google?intent=pro`;
+                            }}
+                        />
+                        <SeparatorWithText label={t('auth.register.orRegisterWith')} />
+                    </div>
+
                     <form
                         onSubmit={handleSubmit(onSubmit)}
                         className="flex flex-col gap-5 w-full mt-2"
@@ -103,8 +147,10 @@ function RegisterProfessional() {
                                 <Input
                                     placeholder={t("auth.form.firstNamePlaceholder")}
                                     aria-invalid={!!errors.firstName}
+                                    maxLength={50}
                                     {...register("firstName", {
                                         required: t("auth.errors.firstNameRequired"),
+                                        maxLength: { value: 50, message: t("auth.errors.nameTooLong") },
                                         pattern: {
                                             value: PERSON_OR_PLACE_NAME_REGEX,
                                             message: t("auth.errors.firstNameInvalid"),
@@ -118,8 +164,10 @@ function RegisterProfessional() {
                                 <Input
                                     placeholder={t("auth.form.lastNamePlaceholder")}
                                     aria-invalid={!!errors.lastName}
+                                    maxLength={50}
                                     {...register("lastName", {
                                         required: t("auth.errors.lastNameRequired"),
+                                        maxLength: { value: 50, message: t("auth.errors.nameTooLong") },
                                         pattern: {
                                             value: PERSON_OR_PLACE_NAME_REGEX,
                                             message: t("auth.errors.lastNameInvalid"),
@@ -129,6 +177,37 @@ function RegisterProfessional() {
                                 <FieldError>{errors.lastName?.message}</FieldError>
                             </Field>
                         </div>
+
+                        <Field>
+                            <FieldLabel>{t("auth.register.sirenLabel")} <span className="text-red-500">*</span></FieldLabel>
+                            <Input
+                                placeholder={t("auth.register.sirenPlaceholder")}
+                                aria-invalid={!!errors.siren}
+                                {...register("siren", {
+                                    required: t("auth.errors.sirenRequired"),
+                                    validate: (v) =>
+                                        SIREN_DIGITS_REGEX.test(v.replace(/\s/g, "")) ||
+                                        t("auth.errors.sirenInvalid"),
+                                    onBlur: (e) => handleSirenLookup(e.target.value),
+                                })}
+                            />
+                            <FieldError>{errors.siren?.message}</FieldError>
+                        </Field>
+
+                        <Field>
+                            <FieldLabel>{t("auth.register.codeApeLabel")} <span className="text-red-500">*</span></FieldLabel>
+                            <Input
+                                placeholder={t("auth.register.codeApePlaceholder")}
+                                aria-invalid={!!errors.codeApe}
+                                {...register("codeApe", {
+                                    required: t("auth.errors.codeApeRequired"),
+                                    validate: (v) =>
+                                        CODE_APE_REGEX.test(v.trim()) ||
+                                        t("auth.errors.codeApeInvalid"),
+                                })}
+                            />
+                            <FieldError>{errors.codeApe?.message}</FieldError>
+                        </Field>
 
                         <Field>
                             <FieldLabel>{t("auth.register.companyNameLabel")} <span className="text-red-500">*</span></FieldLabel>
@@ -290,35 +369,12 @@ function RegisterProfessional() {
 
                         <PasswordStrengthIndicator value={passwordValue} />
 
-                        <Field>
-                            <FieldLabel>{t("auth.register.sirenLabel")} <span className="text-red-500">*</span></FieldLabel>
-                            <Input
-                                placeholder={t("auth.register.sirenPlaceholder")}
-                                aria-invalid={!!errors.siren}
-                                {...register("siren", {
-                                    required: t("auth.errors.sirenRequired"),
-                                    validate: (v) =>
-                                        SIREN_DIGITS_REGEX.test(v.replace(/\s/g, "")) ||
-                                        t("auth.errors.sirenInvalid"),
-                                })}
-                            />
-                            <FieldError>{errors.siren?.message}</FieldError>
-                        </Field>
-
-                        <Field>
-                            <FieldLabel>{t("auth.register.codeApeLabel")} <span className="text-red-500">*</span></FieldLabel>
-                            <Input
-                                placeholder={t("auth.register.codeApePlaceholder")}
-                                aria-invalid={!!errors.codeApe}
-                                {...register("codeApe", {
-                                    required: t("auth.errors.codeApeRequired"),
-                                    validate: (v) =>
-                                        CODE_APE_REGEX.test(v.trim()) ||
-                                        t("auth.errors.codeApeInvalid"),
-                                })}
-                            />
-                            <FieldError>{errors.codeApe?.message}</FieldError>
-                        </Field>
+                        <p className="text-xs text-muted-foreground text-center">
+                            {t('auth.register.termsPrefix')}{" "}
+                            <Link to={ROUTES.TERMS_OF_SERVICE} className="underline hover:text-foreground">
+                                {t('auth.register.termsLink')}
+                            </Link>
+                        </p>
 
                         <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid}>
                             {t("auth.form.submitRegister")}

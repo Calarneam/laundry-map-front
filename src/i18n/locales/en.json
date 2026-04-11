@@ -30,11 +30,41 @@
       "googleButton": "Login with Google",
       "noAccountLink": "No account?",
       "registerLink": "Create your account",
+      "forgotPassword": "Forgot password?",
       "error": "Login failed",
       "errorDescription": "Something went wrong. Please try again.",
       "googleError": "Google login failed. Please try again.",
       "success": "Login successful",
       "successDescription": "You can now access your space."
+    },
+    "forgotPassword": {
+      "title": "Forgot password",
+      "description": "Enter your email address and we'll send you a link to reset your password.",
+      "submit": "Send reset link",
+      "success": "Email sent",
+      "successDescription": "If an account exists with this email, you will receive a reset link.",
+      "error": "Error",
+      "errorDescription": "Something went wrong. Please try again.",
+      "checkEmail": "Check your inbox. If an account exists with this email, you will receive a reset link.",
+      "backToLogin": "Back to login"
+    },
+    "resetPassword": {
+      "title": "Reset password",
+      "description": "Enter your new password.",
+      "submit": "Reset password",
+      "success": "Password reset",
+      "successDescription": "You can now log in with your new password.",
+      "error": "Error",
+      "errorDescription": "The link is invalid or has expired. Please request a new one.",
+      "invalidToken": "This reset link is invalid or has expired.",
+      "requestNewLink": "Request a new link"
+    },
+    "onboarding": {
+      "title": "Complete your pro profile",
+      "description": "Fill in your company information to activate your professional account.",
+      "submit": "Submit my request",
+      "success": "Request sent",
+      "error": "Error sending request"
     },
     "register": {
       "title": "Create your account",
@@ -66,7 +96,9 @@
       "sirenLabel": "SIREN",
       "sirenPlaceholder": "123 456 789",
       "codeApeLabel": "APE code",
-      "codeApePlaceholder": "9609A"
+      "codeApePlaceholder": "9609A",
+      "termsPrefix": "By signing up, you agree to our",
+      "termsLink": "terms of service"
     },
     "form": {
       "emailLabel": "Email",
@@ -113,7 +145,8 @@
       "lastNameInvalid": "Invalid last name",
       "companyNameInvalid": "Invalid company name",
       "streetInvalid": "Invalid address",
-      "countryInvalid": "Invalid country"
+      "countryInvalid": "Invalid country",
+      "nameTooLong": "50 characters maximum"
     }
   },
   "admin": {
@@ -188,6 +221,11 @@
       "password_changed": "Password changed",
       "password_mismatch": "Passwords do not match",
       "invalid_old_password": "Current password is incorrect",
+      "password_already_set": "A password is already set. Use the change password feature.",
+      "already_professional": "This account is already a professional account",
+      "reset_email_sent": "If an account exists with this email, a reset email has been sent.",
+      "invalid_or_expired_token": "The reset link is invalid or has expired.",
+      "password_reset_success": "Password reset successfully",
       "profile_forbidden": "This action is not available for this account",
       "fullname_updated": "Full name updated"
     }
@@ -210,6 +248,8 @@
     "updateSuccess": "Profile updated successfully",
     "updateError": "Could not update profile",
     "passwordChangeTitle": "Change password",
+    "setPasswordTitle": "Set a password",
+    "noPasswordSet": "Not set (Google login)",
     "oldPassword": "Current password",
     "newPassword": "New password",
     "confirmNewPassword": "Confirm new password",
@@ -232,6 +272,35 @@
     "deleteAccount": "Delete account",
     "deleteAccountTitle": "Delete account?",
     "deleteAccountDescription": "Are you sure you want to delete your account? This action is irreversible and all associated data will be lost.",
-    "accountDeleted": "Account deleted successfully"
+    "accountDeleted": "Account deleted successfully",
+    "avatarUploadError": "Could not update profile photo"
+  },
+  "terms": {
+    "title": "Terms of Service",
+    "lastUpdated": "Last updated: April 1, 2026",
+    "acceptance": {
+      "title": "1. Acceptance of Terms",
+      "content": "By accessing and using Laundry Map, you agree to be bound by these terms of service. If you do not accept these terms, please do not use our service."
+    },
+    "service": {
+      "title": "2. Service Description",
+      "content": "Laundry Map is a platform for locating laundromats, checking machine availability, and managing your professional laundry business. The service is provided \"as is\" without guarantee of permanent availability."
+    },
+    "accounts": {
+      "title": "3. User Accounts",
+      "content": "You are responsible for the confidentiality of your login credentials and all activities performed under your account. Professional accounts are subject to validation by our team. You agree to provide accurate and up-to-date information."
+    },
+    "data": {
+      "title": "4. Personal Data",
+      "content": "We collect and process your personal data in accordance with GDPR. Collected data includes your name, email, and for professionals, your company information (SIREN, address). You can request the deletion of your account and data at any time from your profile."
+    },
+    "liability": {
+      "title": "5. Limitation of Liability",
+      "content": "Laundry Map shall not be held liable for inaccurate information regarding machine availability or laundromat opening hours. Information is provided for indicative purposes and may vary."
+    },
+    "contact": {
+      "title": "6. Contact",
+      "content": "For any questions regarding these terms of service, you can contact us at: contact@laundrymap.fr"
+    }
   }
 }
