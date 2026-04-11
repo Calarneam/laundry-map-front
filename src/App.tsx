@@ -69,6 +69,7 @@ const router = createBrowserRouter([
           },
         ],
       },
+      { path: ROUTES.AUTH_CALLBACK, Component: AuthCallback },
       { path: ROUTES.TERMS_OF_SERVICE, Component: TermsOfService },
       { path: ROUTES.COMPONENTS_LIBRARY, Component: ComponentsLibrary },
       { path: ROUTES.NOT_FOUND, Component: NotFound },
@@ -85,7 +86,6 @@ const router = createBrowserRouter([
           { path: "professional", Component: RegisterProfessional },
         ],
       },
-      { path: ROUTES.AUTH_CALLBACK, Component: AuthCallback },
     ],
   },
 ]);

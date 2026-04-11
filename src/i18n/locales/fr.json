@@ -273,7 +273,10 @@
     "deleteAccountTitle": "Supprimer le compte ?",
     "deleteAccountDescription": "Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible et toutes les données associées seront perdues.",
     "accountDeleted": "Compte supprimé avec succès",
-    "avatarUploadError": "Impossible de mettre à jour la photo"
+    "avatarUploadError": "Impossible de mettre à jour la photo",
+    "professional": "Espace professionnel",
+    "becomeProButton": "Devenir professionnel",
+    "termsOfService": "Conditions d'utilisation"
   },
   "terms": {
     "title": "Conditions d'utilisation",

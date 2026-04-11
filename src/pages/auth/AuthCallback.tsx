@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { toast } from "@/components/ui/sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { ROUTES } from "@/routes";
+import { getUserRolesFromCookie } from "@/lib/utils";
 
 function AuthCallback() {
   const [searchParams] = useSearchParams();
@@ -19,7 +20,14 @@ function AuthCallback() {
       });
       navigate(ROUTES.LOGIN, { replace: true });
     } else {
-      navigate(ROUTES.HOME, { replace: true });
+      const roles = getUserRolesFromCookie();
+      if (roles.includes("ROLE_ADMIN")) {
+        navigate(ROUTES.ADMIN.PROFESSIONALS, { replace: true });
+      } else if (roles.includes("ROLE_PROFESSIONAL")) {
+        navigate(ROUTES.PROFESSIONAL_ONBOARDING, { replace: true });
+      } else {
+        navigate(ROUTES.HOME, { replace: true });
+      }
     }
   }, [searchParams, navigate, t]);
 

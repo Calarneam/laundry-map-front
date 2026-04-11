@@ -1,15 +1,16 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { User as UserIcon, Mail, Building2, LockKeyhole } from "lucide-react"
+import { User as UserIcon, Mail, Building2, LockKeyhole, Store } from "lucide-react"
 import { TopAppBar } from "@/components/ui/top-app-bar"
 import { AvatarUpload } from "@/components/ui/avatar-upload"
 import { ProfileInfoBlock, type ProfileInfoItem } from "@/components/ui/profile-info-block"
 import { ButtonLogout } from "@/components/ui/button-logout"
 import { ButtonDangerDelete } from "@/components/ui/button-danger-delete"
+import { Button } from "@/components/ui/button"
 import type { User } from "@/types/user"
 import { authService } from "@/services/auth.service"
 import { profileService } from "@/services/profile.service"
-import { useLoaderData, useNavigate, useRevalidator } from "react-router-dom"
+import { Link, useLoaderData, useNavigate, useRevalidator } from "react-router-dom"
 import { toast } from "@/components/ui/sonner"
 import { EditProfileModal } from "@/components/profile/EditProfileModal"
 import { EditPasswordModal } from "@/components/profile/EditPasswordModal"
@@ -112,6 +113,20 @@ export default function Profile() {
           className="w-full"
         />
 
+        {!isPro && !isAdmin && (
+          <div className="flex flex-col gap-1 w-full my-2">
+            <h2 className="mb-2 text-sm font-semibold text-foreground">{t("profile.professional")}</h2>
+            <Button
+              variant="outline"
+              className="w-full justify-start gap-3 h-12 rounded-2xl"
+              onClick={() => navigate(ROUTES.PROFESSIONAL_ONBOARDING)}
+            >
+              <Store className="size-5 text-primary" />
+              {t("profile.becomeProButton")}
+            </Button>
+          </div>
+        )}
+
         <div className="flex flex-col gap-1 w-full my-2">
             <h2 className="mb-2 text-sm font-semibold text-foreground">{t("profile.securityAndPrivacy")}</h2>
             <div className="flex flex-col gap-3">
@@ -125,6 +140,12 @@ export default function Profile() {
                     label={t("profile.deleteAccount")}
                     onClick={() => setIsDeleteAccountModalOpen(true)}
                 />
+                <Link
+                  to={ROUTES.TERMS_OF_SERVICE}
+                  className="text-sm text-muted-foreground underline text-center w-full py-1"
+                >
+                  {t("profile.termsOfService")}
+                </Link>
             </div>
         </div>
       </main>
