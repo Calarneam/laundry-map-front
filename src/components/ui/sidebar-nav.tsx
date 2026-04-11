@@ -18,10 +18,7 @@ export function SidebarNav() {
         <div className="flex items-center justify-center size-8 rounded-lg bg-primary/20 shrink-0">
           <WashingMachine className="size-4 text-primary" strokeWidth={1.75} />
         </div>
-        <span
-          className="text-[15px] font-bold tracking-tight text-white"
-          style={{ fontFamily: "'Syne', sans-serif" }}
-        >
+        <span className="font-display text-[15px] font-bold tracking-tight text-white">
           LaundryMap
         </span>
       </div>
