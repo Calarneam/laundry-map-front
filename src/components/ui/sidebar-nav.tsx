@@ -11,17 +11,26 @@ export function SidebarNav() {
   const navItems = resolveNavItems()
 
   return (
-    <div className="flex flex-col h-full bg-card border-r border-border">
-      {/* Logo */}
-      <div className="flex items-center gap-3 px-5 h-16 border-b border-border shrink-0">
-        <div className="flex items-center justify-center size-8 rounded-lg bg-primary shrink-0">
-          <WashingMachine className="size-4 text-primary-foreground" strokeWidth={1.75} />
+    <div className="flex flex-col h-full bg-[#0D1117] border-r border-white/[0.06]">
+
+      {/* Brand */}
+      <div className="flex items-center gap-3 px-5 h-16 border-b border-white/[0.06] shrink-0">
+        <div className="flex items-center justify-center size-8 rounded-lg bg-primary/20 shrink-0">
+          <WashingMachine className="size-4 text-primary" strokeWidth={1.75} />
         </div>
-        <span className="text-[15px] font-bold tracking-tight text-foreground">LaundryMap</span>
+        <span
+          className="text-[15px] font-bold tracking-tight text-white"
+          style={{ fontFamily: "'Syne', sans-serif" }}
+        >
+          LaundryMap
+        </span>
       </div>
 
-      {/* Nav items */}
-      <nav className="flex flex-col gap-0.5 p-3 flex-1 overflow-y-auto" aria-label={t("nav.mainAriaLabel")}>
+      {/* Nav */}
+      <nav
+        className="flex flex-col gap-0.5 p-3 flex-1 overflow-y-auto"
+        aria-label={t("nav.mainAriaLabel")}
+      >
         {navItems.map((item) => {
           const isActive = pathname === item.href
           return (
@@ -31,13 +40,17 @@ export function SidebarNav() {
               onClick={() => navigate(item.href)}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors w-full text-left cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                "relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 w-full text-left cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-primary/50 select-none",
                 isActive
-                  ? "bg-secondary text-primary"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                  ? "bg-primary/10 text-primary"
+                  : "text-slate-400 hover:text-white hover:bg-white/[0.05]"
               )}
             >
-              <span className={cn("[&>svg]:size-[18px] shrink-0", isActive ? "text-primary" : "")}>
+              {/* Left accent bar on active */}
+              {isActive && (
+                <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-0.5 rounded-r-full bg-primary" />
+              )}
+              <span className="[&>svg]:size-[18px] shrink-0">
                 {item.icon}
               </span>
               {t(item.labelKey)}
@@ -45,6 +58,13 @@ export function SidebarNav() {
           )
         })}
       </nav>
+
+      {/* Footer hint */}
+      <div className="px-5 py-4 border-t border-white/[0.06]">
+        <p className="text-[11px] text-slate-600 tracking-wide uppercase font-medium">
+          v1.0.0
+        </p>
+      </div>
     </div>
   )
 }
