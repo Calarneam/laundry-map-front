@@ -13,7 +13,6 @@ import { SeparatorWithText } from "@/components/ui/separator-with-text";
 import { ButtonGoogle } from "@/components/ui/button-google";
 import { ROUTES } from "@/routes";
 import { authService } from "@/services/auth.service";
-import { toast } from "@/components/ui/sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { API_BASE_URL } from "@/services/api";
 import { getUserRolesFromCookie } from "@/lib/utils";
@@ -30,16 +29,16 @@ function Login() {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isValid },
   } = useForm<ILoginFormData>({ mode: "onChange" });
 
-  // Afficher l'erreur Google si redirigé avec ?error=
   useEffect(() => {
     const googleError = searchParams.get("error");
     if (googleError) {
-      toast.banner.error(t('auth.login.googleError'));
+      setError("root", { message: t('auth.login.googleError') });
     }
-  }, [searchParams, t]);
+  }, [searchParams, t, setError]);
 
   const onSubmit = async (data: ILoginFormData) => {
     setIsLoading(true);
@@ -55,8 +54,8 @@ function Login() {
         navigate(ROUTES.HOME);
       }
     } catch (error) {
-      toast.banner.error(t('auth.login.error'), {
-        description: error instanceof Error ? t(error.message) : t('auth.login.errorDescription'),
+      setError("root", {
+        message: error instanceof Error ? t(error.message) : t('auth.login.errorDescription'),
       });
     } finally {
       setIsLoading(false);
@@ -107,6 +106,9 @@ function Login() {
                       {t('auth.login.forgotPassword')}
                     </Link>
                   </div>
+                  {errors.root && (
+                    <p className="text-sm text-destructive text-center -mt-1">{errors.root.message}</p>
+                  )}
                   <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid}>
                     {t('auth.form.submitLogin')}
                   </Button>
