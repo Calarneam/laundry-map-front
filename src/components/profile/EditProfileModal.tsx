@@ -1,26 +1,36 @@
-import { useEffect } from "react"
-import { useTranslation } from "react-i18next"
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog" // Adaptez selon votre UI
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { profileService } from "@/services/profile.service"
-import { toast } from "@/components/ui/sonner"
-import { useForm } from "react-hook-form"
-import { Spinner } from "../ui/spinner"
-import type {User, UpdateUserProfilePayload } from "@/types/user"
-import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"; // Adaptez selon votre UI
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { profileService } from "@/services/profile.service";
+import { toast } from "@/components/ui/sonner";
+import { useForm } from "react-hook-form";
+import { Spinner } from "../ui/spinner";
+import type { User, UpdateUserProfilePayload } from "@/types/user";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 
 interface EditProfileModalProps {
-  isOpen: boolean
-  onClose: () => void
-  user: User | null
-  onSuccess: () => void
+  isOpen: boolean;
+  onClose: () => void;
+  user: User | null;
+  onSuccess: () => void;
 }
 
-export function EditProfileModal({ isOpen, onClose, user, onSuccess }: EditProfileModalProps) {
-  const { t } = useTranslation()
+export function EditProfileModal({
+  isOpen,
+  onClose,
+  user,
+  onSuccess,
+}: EditProfileModalProps) {
+  const { t } = useTranslation();
 
-  const isEditableUser = user?.type === "user" || user?.type === "pro"
+  const isEditableUser = user?.type === "user" || user?.type === "pro";
 
   const {
     register,
@@ -32,32 +42,32 @@ export function EditProfileModal({ isOpen, onClose, user, onSuccess }: EditProfi
       firstName: isEditableUser ? user.firstName : "",
       lastName: isEditableUser ? user.lastName : "",
     },
-  })
+  });
 
   useEffect(() => {
     if (isOpen && isEditableUser) {
       reset({
         firstName: user.firstName,
         lastName: user.lastName,
-      })
+      });
     }
-  }, [isOpen, isEditableUser, user, reset])
+  }, [isOpen, isEditableUser, user, reset]);
 
   const onSubmit = async (data: UpdateUserProfilePayload) => {
     try {
-      const result = await profileService.updateProfile(data)
-      toast.banner.success(t(result.message))
-      onSuccess()
-      onClose()
+      const result = await profileService.updateProfile(data);
+      toast.banner.success(t(result.message));
+      onSuccess();
+      onClose();
     } catch (error) {
       if (error instanceof Error) {
         const message = error.message;
         toast.banner.error(t("profile.updateError"), {
           description: t(message),
-        })
+        });
       }
     }
-  }
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -65,7 +75,11 @@ export function EditProfileModal({ isOpen, onClose, user, onSuccess }: EditProfi
         <DialogHeader>
           <DialogTitle>{t("profile.editName")}</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 mt-4" noValidate>
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="mt-4 flex flex-col gap-4"
+          noValidate
+        >
           <Field>
             <FieldLabel>{t("profile.firstName")}</FieldLabel>
             <Input
@@ -85,8 +99,17 @@ export function EditProfileModal({ isOpen, onClose, user, onSuccess }: EditProfi
             <FieldError>{errors.lastName?.message}</FieldError>
           </Field>
           <div className="mt-6 flex w-full flex-col gap-3">
-            <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
-              {isSubmitting ? <Spinner className="w-4 h-4 animate-spin" /> : t("common.save")}
+            <Button
+              type="submit"
+              className="w-full"
+              size="lg"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? (
+                <Spinner className="h-4 w-4 animate-spin" />
+              ) : (
+                t("common.save")
+              )}
             </Button>
             <Button
               type="button"
@@ -102,5 +125,5 @@ export function EditProfileModal({ isOpen, onClose, user, onSuccess }: EditProfi
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
