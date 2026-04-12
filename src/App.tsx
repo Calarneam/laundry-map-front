@@ -4,7 +4,6 @@ import NotFound from './pages/NotFound';
 import ComponentsLibrary from './pages/ComponentsLibrary';
 import RegisterUser from './pages/auth/RegisterUser';
 import MainLayout from './layouts/MainLayout';
-import AuthLayout from './layouts/AuthLayout';
 import { ROUTES } from './routes';
 import { Toaster } from './components/ui/sonner';
 import RegisterProfessional from './pages/auth/RegisterProfessional';
@@ -30,19 +29,20 @@ const router = createBrowserRouter([
     children: [
       { index: true, Component: Home },
       {
-        path: ROUTES.LOGIN,
-        Component: Login,
         loader: guestOnly,
-      },
-      {
-        path: ROUTES.FORGOT_PASSWORD,
-        Component: ForgotPassword,
-        loader: guestOnly,
-      },
-      {
-        path: ROUTES.RESET_PASSWORD,
-        Component: ResetPassword,
-        loader: guestOnly,
+        children: [
+          { path: ROUTES.LOGIN, Component: Login },
+          { path: ROUTES.FORGOT_PASSWORD, Component: ForgotPassword },
+          { path: ROUTES.RESET_PASSWORD, Component: ResetPassword },
+          {
+            path: ROUTES.REGISTER.ROOT,
+            children: [
+              { path: "user", Component: RegisterUser },
+              { path: "professional", Component: RegisterProfessional },
+            ],
+          },
+          { path: ROUTES.AUTH_CALLBACK, Component: AuthCallback },
+        ],
       },
       {
         loader: requireAuth,
@@ -80,25 +80,10 @@ const router = createBrowserRouter([
           },
         ],
       },
-      { path: ROUTES.AUTH_CALLBACK, Component: AuthCallback },
       { path: ROUTES.TERMS_OF_SERVICE, Component: TermsOfService },
       { path: ROUTES.TERMS_OF_SALE, Component: TermsOfSale },
       { path: ROUTES.COMPONENTS_LIBRARY, Component: ComponentsLibrary },
       { path: ROUTES.NOT_FOUND, Component: NotFound },
-    ],
-  },
-  {
-    Component: AuthLayout,
-    loader: guestOnly,
-    children: [
-      { path: ROUTES.LOGIN, Component: Login },
-      {
-        path: ROUTES.REGISTER.ROOT,
-        children: [
-          { path: "user", Component: RegisterUser },
-          { path: "professional", Component: RegisterProfessional },
-        ],
-      },
     ],
   },
 ]);

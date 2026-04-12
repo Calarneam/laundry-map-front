@@ -62,11 +62,10 @@ function RegisterUser() {
 
     return (
         <>
-            <TopAppBar showBack onBack={() => navigate(ROUTES.LOGIN)} title={t('app.title')} />
+            <TopAppBar showBack onBack={() => navigate(ROUTES.LOGIN)} title={t('auth.register.title')} />
             <div className="relative w-full flex flex-col items-center justify-start">
                 <main className="container flex flex-col items-center justify-start gap-4">
                     <div className="flex flex-col items-center justify-center gap-2">
-                        <h1 className="text-3xl font-bold">{t('auth.register.title')}</h1>
                         <p className="text-muted-foreground text-center">
                             {t('auth.register.description')}
                         </p>
