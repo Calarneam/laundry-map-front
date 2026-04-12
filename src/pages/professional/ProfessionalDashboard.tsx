@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Star, MessageSquare, MapPin, Trash2, Plus } from "lucide-react";
+import { Star, MessageSquare, MapPin, Trash2, Plus, X, CalendarOff } from "lucide-react";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import { proService, type ProLaundry } from "@/services/pro.service";
+import { toast } from "@/components/ui/sonner";
+import { proService, type ProLaundry, type ExceptionalClosure } from "@/services/pro.service";
 import { authService } from "@/services/auth.service";
 import { ROUTES } from "@/routes";
 import { cn } from "@/lib/utils";
@@ -40,69 +42,252 @@ function formatDate(iso: string | null) {
   return `${d}/${m}/${y}`;
 }
 
-function ProLaundryCard({ laundry }: { laundry: ProLaundry }) {
+interface ExceptionalClosureModalProps {
+  laundryId: number;
+  onClose: () => void;
+}
+
+function ExceptionalClosureModal({ laundryId, onClose }: ExceptionalClosureModalProps) {
+  const [closures, setClosures] = useState<ExceptionalClosure[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [reason, setReason] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+
+  useEffect(() => {
+    proService.listExceptionalClosures(laundryId)
+      .then(setClosures)
+      .catch(() => toast.banner.error("Impossible de charger les fermetures."))
+      .finally(() => setIsLoading(false));
+  }, [laundryId]);
+
+  const handleAdd = async () => {
+    if (!startDate || !endDate) {
+      toast.banner.error("Renseignez les deux dates.");
+      return;
+    }
+    if (startDate > endDate) {
+      toast.banner.error("La date de début doit être avant la date de fin.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const created = await proService.createExceptionalClosure(laundryId, {
+        startDate,
+        endDate,
+        ...(reason.trim() && { reason: reason.trim() }),
+      });
+      setClosures((prev) => [...prev, created]);
+      setStartDate("");
+      setEndDate("");
+      setReason("");
+      toast.banner.success("Fermeture ajoutée.");
+    } catch {
+      toast.banner.error("Une erreur est survenue.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleDelete = async (closureId: number) => {
+    setDeletingId(closureId);
+    try {
+      await proService.deleteExceptionalClosure(laundryId, closureId);
+      setClosures((prev) => prev.filter((c) => c.id !== closureId));
+    } catch {
+      toast.banner.error("Une erreur est survenue.");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 px-0 pb-0">
+      <div className="w-full max-w-lg rounded-t-3xl bg-background shadow-xl flex flex-col max-h-[85vh]">
+        <div className="flex items-center justify-between px-5 pt-5 pb-3">
+          <h2 className="text-lg font-bold">Fermetures exceptionnelles</h2>
+          <button type="button" onClick={onClose} className="p-1 rounded-full hover:bg-muted cursor-pointer">
+            <X className="size-5" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-auto px-5 pb-5 flex flex-col gap-4">
+          <div className="rounded-2xl border border-border p-4 flex flex-col gap-3">
+            <p className="text-sm font-medium">Ajouter une fermeture</p>
+            <div className="flex gap-3">
+              <div className="flex-1">
+                <label className="text-xs text-muted-foreground mb-1 block">Du</label>
+                <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+              </div>
+              <div className="flex-1">
+                <label className="text-xs text-muted-foreground mb-1 block">Au</label>
+                <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+              </div>
+            </div>
+            <div>
+              <label className="text-xs text-muted-foreground mb-1 block">Motif (optionnel)</label>
+              <Input placeholder="Ex: Travaux, Congés..." value={reason} onChange={(e) => setReason(e.target.value)} />
+            </div>
+            <Button size="sm" onClick={handleAdd} disabled={submitting} className="w-full">
+              {submitting ? <Spinner className="size-4" /> : "Ajouter"}
+            </Button>
+          </div>
+
+          {isLoading ? (
+            <div className="flex justify-center py-4">
+              <Spinner className="size-6 text-primary" />
+            </div>
+          ) : closures.length === 0 ? (
+            <p className="text-center text-sm text-muted-foreground py-4">Aucune fermeture exceptionnelle.</p>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {closures.map((c) => (
+                <div key={c.id} className="flex items-center justify-between gap-3 rounded-xl border border-border p-3">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <CalendarOff className="size-4 shrink-0 text-orange-500" />
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium">
+                        {formatDate(c.startDate)} → {formatDate(c.endDate)}
+                      </p>
+                      {c.reason && <p className="text-xs text-muted-foreground truncate">{c.reason}</p>}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(c.id)}
+                    disabled={deletingId === c.id}
+                    className="p-1 text-muted-foreground hover:text-destructive transition-colors cursor-pointer shrink-0"
+                  >
+                    {deletingId === c.id ? <Spinner className="size-4" /> : <Trash2 className="size-4" />}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface ProLaundryCardProps {
+  laundry: ProLaundry;
+  onDeleted: (id: number) => void;
+}
+
+function ProLaundryCard({ laundry, onDeleted }: ProLaundryCardProps) {
   const navigate = useNavigate();
   const isValidated = laundry.status === "validated";
   const addressStr = laundry.address
     ? `${laundry.address.zipCode} ${laundry.address.city}`
     : null;
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [showClosureModal, setShowClosureModal] = useState(false);
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    try {
+      await proService.deleteLaundry(laundry.id);
+      toast.banner.success("Laverie supprimée.");
+      onDeleted(laundry.id);
+    } catch {
+      toast.banner.error("Une erreur est survenue.");
+      setDeleting(false);
+      setConfirmDelete(false);
+    }
+  };
 
   return (
-    <article className="rounded-2xl bg-card shadow-sm overflow-hidden">
-      <div className="p-4 flex flex-col gap-3">
-        <div className="flex items-start justify-between gap-2">
-          <StatusBadge status={laundry.status} />
-          <button
-            type="button"
-            aria-label="Supprimer"
-            className="p-1 text-muted-foreground hover:text-destructive transition-colors rounded cursor-pointer"
-          >
-            <Trash2 className="size-5" />
-          </button>
-        </div>
-
-        <div>
-          <h3 className="text-lg font-bold text-foreground">{laundry.establishmentName}</h3>
-          {addressStr && (
-            <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-              <MapPin className="size-3.5 shrink-0" />
-              {addressStr}
-            </p>
-          )}
-          <p className="mt-1 text-sm text-muted-foreground">Aucune note pour l'instant</p>
-        </div>
-
-        <p className="text-xs text-muted-foreground">
-          Créée le {formatDate(laundry.addedDate)}
-          {laundry.updatedAt && laundry.updatedAt !== laundry.addedDate && (
-            <> • Modifiée le {formatDate(laundry.updatedAt)}</>
-          )}
-        </p>
-
-        <div className="flex gap-3">
-          <Button
-            size="sm"
-            className="flex-1"
-            onClick={() => navigate(`/professional/laundries/${laundry.id}/edit`)}
-          >
-            Modifier
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            className={cn(
-              "flex-1",
-              isValidated
-                ? "border-orange-400 text-orange-500 hover:bg-orange-50"
-                : "opacity-40 cursor-not-allowed pointer-events-none"
+    <>
+      <article className="rounded-2xl bg-card shadow-sm overflow-hidden">
+        <div className="p-4 flex flex-col gap-3">
+          <div className="flex items-start justify-between gap-2">
+            <StatusBadge status={laundry.status} />
+            {confirmDelete ? (
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">Confirmer ?</span>
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  disabled={deleting}
+                  className="text-xs font-medium text-destructive hover:underline cursor-pointer"
+                >
+                  {deleting ? <Spinner className="size-3" /> : "Oui"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDelete(false)}
+                  className="text-xs font-medium text-muted-foreground hover:underline cursor-pointer"
+                >
+                  Non
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                aria-label="Supprimer"
+                onClick={() => setConfirmDelete(true)}
+                className="p-1 text-muted-foreground hover:text-destructive transition-colors rounded cursor-pointer"
+              >
+                <Trash2 className="size-5" />
+              </button>
             )}
-            disabled={!isValidated}
-          >
-            Fermeture except.
-          </Button>
+          </div>
+
+          <div>
+            <h3 className="text-lg font-bold text-foreground">{laundry.establishmentName}</h3>
+            {addressStr && (
+              <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
+                <MapPin className="size-3.5 shrink-0" />
+                {addressStr}
+              </p>
+            )}
+            <p className="mt-1 text-sm text-muted-foreground">Aucune note pour l'instant</p>
+          </div>
+
+          <p className="text-xs text-muted-foreground">
+            Créée le {formatDate(laundry.addedDate)}
+            {laundry.updatedAt && laundry.updatedAt !== laundry.addedDate && (
+              <> • Modifiée le {formatDate(laundry.updatedAt)}</>
+            )}
+          </p>
+
+          <div className="flex gap-3">
+            <Button
+              size="sm"
+              className="flex-1"
+              onClick={() => navigate(`/professional/laundries/${laundry.id}/edit`)}
+            >
+              Modifier
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className={cn(
+                "flex-1",
+                isValidated
+                  ? "border-orange-400 text-orange-500 hover:bg-orange-50"
+                  : "opacity-40 cursor-not-allowed pointer-events-none"
+              )}
+              disabled={!isValidated}
+              onClick={() => setShowClosureModal(true)}
+            >
+              Fermeture except.
+            </Button>
+          </div>
         </div>
-      </div>
-    </article>
+      </article>
+
+      {showClosureModal && (
+        <ExceptionalClosureModal
+          laundryId={laundry.id}
+          onClose={() => setShowClosureModal(false)}
+        />
+      )}
+    </>
   );
 }
 
@@ -180,7 +365,11 @@ export default function ProfessionalDashboard() {
         ) : (
           <div className="flex flex-col gap-4">
             {laundries.slice(0, 3).map((l) => (
-              <ProLaundryCard key={l.id} laundry={l} />
+              <ProLaundryCard
+                key={l.id}
+                laundry={l}
+                onDeleted={(id) => setLaundries((prev) => prev.filter((x) => x.id !== id))}
+              />
             ))}
           </div>
         )}

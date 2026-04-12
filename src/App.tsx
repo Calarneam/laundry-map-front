@@ -18,6 +18,7 @@ import { AdminLaundriesPage } from './pages/admin/AdminLaundriesPage';
 import TermsOfService from './pages/TermsOfService';
 import ProfessionalDashboard from './pages/professional/ProfessionalDashboard';
 import AddLaundry from './pages/professional/AddLaundry';
+import EditLaundry from './pages/professional/EditLaundry';
 import Profile from './pages/Profile';
 import { requireAuth, requireRole, guestOnly } from './middleware/auth';
 import { profileLoader } from './loaders/profile.loader';
@@ -62,6 +63,7 @@ const router = createBrowserRouter([
         children: [
           { path: ROUTES.PROFESSIONAL.DASHBOARD, Component: ProfessionalDashboard },
           { path: ROUTES.PROFESSIONAL.LAUNDRIES_NEW, Component: AddLaundry },
+          { path: ROUTES.PROFESSIONAL.LAUNDRIES_EDIT, Component: EditLaundry },
         ],
       },
       {

@@ -51,9 +51,34 @@ export interface CreateLaundryPayload {
   isOpenTwentyFourSeven: boolean;
 }
 
+export interface ExceptionalClosure {
+  id: number;
+  startDate: string;
+  endDate: string;
+  reason: string | null;
+}
+
 export const proService = {
   listLaundries: (): Promise<ProLaundry[]> =>
     apiFetch("/pro/laundries", { method: "GET" }),
+
+  getLaundry: (id: number): Promise<ProLaundry> =>
+    apiFetch(`/pro/laundries/${id}`, { method: "GET" }),
+
+  deleteLaundry: (id: number): Promise<{ message: string }> =>
+    apiFetch(`/pro/laundries/${id}`, { method: "DELETE" }),
+
+  listExceptionalClosures: (id: number): Promise<ExceptionalClosure[]> =>
+    apiFetch(`/pro/laundries/${id}/exceptional-closures`, { method: "GET" }),
+
+  createExceptionalClosure: (id: number, payload: { startDate: string; endDate: string; reason?: string }): Promise<ExceptionalClosure> =>
+    apiFetch(`/pro/laundries/${id}/exceptional-closures`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteExceptionalClosure: (laundryId: number, closureId: number): Promise<{ message: string }> =>
+    apiFetch(`/pro/laundries/${laundryId}/exceptional-closures/${closureId}`, { method: "DELETE" }),
 
   createLaundry: async (payload: CreateLaundryPayload, photos: File[]): Promise<{ message: string; laundry: ProLaundry }> => {
     if (photos.length === 0) {
@@ -69,6 +94,33 @@ export const proService = {
 
     const response = await fetch(`${API_BASE_URL}/pro/laundries`, {
       method: "POST",
+      credentials: "include",
+      headers: { Accept: "application/json" },
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const data = await response.json();
+      throw new Error(data.error || `HTTP error! status: ${response.status}`);
+    }
+
+    return response.json();
+  },
+
+  updateLaundry: async (id: number, payload: CreateLaundryPayload, photos: File[]): Promise<{ message: string; laundry: ProLaundry }> => {
+    if (photos.length === 0) {
+      return apiFetch(`/pro/laundries/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
+    }
+
+    const formData = new FormData();
+    formData.append("data", JSON.stringify(payload));
+    photos.forEach((photo) => formData.append("photos[]", photo));
+
+    const response = await fetch(`${API_BASE_URL}/pro/laundries/${id}`, {
+      method: "PUT",
       credentials: "include",
       headers: { Accept: "application/json" },
       body: formData,
