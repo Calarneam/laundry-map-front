@@ -15,9 +15,10 @@ interface EditPasswordModalProps {
     isOpen: boolean
     onClose: () => void
     onSuccess: () => void
+    hasPassword?: boolean
 }
 
-export function EditPasswordModal({ isOpen, onClose, onSuccess }: EditPasswordModalProps) {
+export function EditPasswordModal({ isOpen, onClose, onSuccess, hasPassword = true }: EditPasswordModalProps) {
     const { t } = useTranslation()
 
     const {
@@ -48,10 +49,11 @@ export function EditPasswordModal({ isOpen, onClose, onSuccess }: EditPasswordMo
 
     const onSubmit = async (data: ChangePasswordPayload) => {
         try {
-            const result = await profileService.changePassword(data)
+            const result = hasPassword
+                ? await profileService.changePassword(data)
+                : await profileService.setPassword(data.newPassword);
             toast.banner.success(t(result.message))
             onSuccess()
-            onClose()
         } catch (error) {
             if (error instanceof Error) {
               const message = error.message;
@@ -66,17 +68,21 @@ export function EditPasswordModal({ isOpen, onClose, onSuccess }: EditPasswordMo
         <Dialog open={isOpen} onOpenChange={onClose}>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>{t("profile.passwordChangeTitle")}</DialogTitle>
+                    <DialogTitle>
+                        {hasPassword ? t("profile.passwordChangeTitle") : t("profile.setPasswordTitle")}
+                    </DialogTitle>
                 </DialogHeader>
                 <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 mt-4" noValidate>
-                    <Field>
-                        <FieldLabel>{t("profile.oldPassword")}</FieldLabel>
-                        <PasswordInput
-                            {...register("oldPassword", { required: t("profile.oldPasswordRequired") })}
-                            aria-invalid={!!errors.oldPassword}
-                        />
-                        <FieldError>{errors.oldPassword?.message}</FieldError>
-                    </Field>
+                    {hasPassword && (
+                        <Field>
+                            <FieldLabel>{t("profile.oldPassword")}</FieldLabel>
+                            <PasswordInput
+                                {...register("oldPassword", { required: hasPassword ? t("profile.oldPasswordRequired") : false })}
+                                aria-invalid={!!errors.oldPassword}
+                            />
+                            <FieldError>{errors.oldPassword?.message}</FieldError>
+                        </Field>
+                    )}
                     <Field>
                         <FieldLabel>{t("profile.newPassword")}</FieldLabel>
                         <PasswordInput

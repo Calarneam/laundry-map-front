@@ -1,0 +1,84 @@
+import { apiFetch, API_BASE_URL } from "./api";
+
+export interface ProLaundry {
+  id: number;
+  establishmentName: string;
+  description: string | null;
+  contactEmail: string | null;
+  wiLineReference: number | null;
+  status: "pending" | "validated" | "refused";
+  address: {
+    street: string | null;
+    zipCode: number | null;
+    city: string | null;
+    country: string | null;
+    fullAddress: string | null;
+  } | null;
+  addedDate: string | null;
+  updatedAt: string | null;
+  services: string[];
+  machines: {
+    id: number;
+    name: string;
+    type: "washer" | "dryer";
+    capacity: number;
+    price: string;
+    duration: number;
+    equipmentReference: number | null;
+  }[];
+  openingHours: {
+    id: number;
+    day: string;
+    startTime: string;
+    endTime: string;
+  }[];
+  isOpenTwentyFourSeven: boolean;
+  photos: { id: number; url: string; name: string; description: string }[];
+}
+
+export interface CreateLaundryPayload {
+  establishmentName: string;
+  description: string;
+  street: string;
+  zipCode: string;
+  city: string;
+  country?: string;
+  contactEmail?: string;
+  wiLineClientCode?: string;
+  services: string[];
+  machines: { type: string; capacity: number; price: number; duration: number }[];
+  openingHours: { day: string; startTime: string; endTime: string }[];
+  isOpenTwentyFourSeven: boolean;
+}
+
+export const proService = {
+  listLaundries: (): Promise<ProLaundry[]> =>
+    apiFetch("/pro/laundries", { method: "GET" }),
+
+  createLaundry: async (payload: CreateLaundryPayload, photos: File[]): Promise<{ message: string; laundry: ProLaundry }> => {
+    if (photos.length === 0) {
+      return apiFetch("/pro/laundries", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+    }
+
+    const formData = new FormData();
+    formData.append("data", JSON.stringify(payload));
+    photos.forEach((photo) => formData.append("photos[]", photo));
+
+    const response = await fetch(`${API_BASE_URL}/pro/laundries`, {
+      method: "POST",
+      credentials: "include",
+      headers: { Accept: "application/json" },
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const data = await response.json();
+      throw new Error(data.error || `HTTP error! status: ${response.status}`);
+    }
+
+    return response.json();
+  },
+};

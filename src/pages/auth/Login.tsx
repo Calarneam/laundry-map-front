@@ -52,6 +52,9 @@ function Login() {
       const roles = getUserRolesFromCookie();
       if (roles.includes("ROLE_ADMIN")) {
         navigate(ROUTES.ADMIN.PROFESSIONALS);
+      } else if (roles.includes("ROLE_PROFESSIONAL")) {
+        const me = await authService.me();
+        navigate(me.companyName ? ROUTES.HOME : ROUTES.PROFESSIONAL_ONBOARDING);
       } else {
         navigate(ROUTES.HOME);
       }
@@ -100,6 +103,14 @@ function Login() {
                     <PasswordInput placeholder={t('auth.form.passwordPlaceholderLogin')} aria-invalid={!!errors.password} {...register("password", { required: t('auth.errors.passwordRequired') })} />
                     <FieldError>{errors.password?.message}</FieldError>
                   </Field>
+                  <div className="flex justify-end">
+                    <Link
+                      to={ROUTES.FORGOT_PASSWORD}
+                      className={buttonVariants({ variant: "link", size: "sm" })}
+                    >
+                      {t('auth.login.forgotPassword')}
+                    </Link>
+                  </div>
                   <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid}>
                     {t('auth.form.submitLogin')}
                   </Button>

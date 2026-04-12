@@ -94,8 +94,10 @@ function RegisterUser() {
                                 <Input
                                     placeholder={t('auth.form.firstNamePlaceholder')}
                                     aria-invalid={!!errors.firstName}
+                                    maxLength={50}
                                     {...register("firstName", {
                                         required: t('auth.errors.firstNameRequired'),
+                                        maxLength: { value: 50, message: t("auth.errors.nameTooLong") },
                                     })}
                                 />
                                 <FieldError>{errors.firstName?.message}</FieldError>
@@ -106,8 +108,10 @@ function RegisterUser() {
                                 <Input
                                     placeholder={t('auth.form.lastNamePlaceholder')}
                                     aria-invalid={!!errors.lastName}
+                                    maxLength={50}
                                     {...register("lastName", {
                                         required: t('auth.errors.lastNameRequired'),
+                                        maxLength: { value: 50, message: t("auth.errors.nameTooLong") },
                                     })}
                                 />
                                 <FieldError>{errors.lastName?.message}</FieldError>
@@ -175,7 +179,13 @@ function RegisterUser() {
                         {/* Indicateur de force */}
                         <PasswordStrengthIndicator value={passwordValue} />
 
-                        {/* Bouton Inscription */}
+                        <p className="text-xs text-muted-foreground text-center">
+                            {t('auth.register.termsPrefix')}{" "}
+                            <Link to={ROUTES.TERMS_OF_SERVICE} className="underline hover:text-foreground">
+                                {t('auth.register.termsLink')}
+                            </Link>
+                        </p>
+
                         <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid}>
                             {t('auth.form.submitRegister')}
                         </Button>
