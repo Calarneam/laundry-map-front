@@ -88,7 +88,7 @@ export function BottomNavBar({
     <nav
       aria-label={t("nav.mainAriaLabel")}
       className={cn(
-        "flex items-center justify-around border-t border-border bg-background px-2 py-3",
+        "flex items-stretch justify-around border-t border-border bg-background px-1",
         className
       )}
     >
@@ -101,19 +101,25 @@ export function BottomNavBar({
             aria-current={isActive ? "page" : undefined}
             onClick={() => onTabChange?.(item.id, item.href)}
             className={cn(
-              "flex flex-1 flex-col items-center gap-1 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary rounded cursor-pointer",
-              isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
+              "flex flex-1 flex-col items-center justify-center gap-1 min-h-14 px-2 py-2 text-[11px] font-medium",
+              "transition-colors outline-none rounded-lg cursor-pointer",
+              "focus-visible:ring-2 focus-visible:ring-ring/50",
+              "active:bg-muted-hover/60",
+              isActive
+                ? "text-primary"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted-hover/40"
             )}
           >
             <span
+              aria-hidden
               className={cn(
-                "[&>svg]:size-6",
-                isActive ? "text-primary" : "text-muted-foreground"
+                "[&>svg]:size-6 transition-transform",
+                isActive && "[&>svg]:scale-110"
               )}
             >
               {item.icon}
             </span>
-            <span>{t(item.labelKey)}</span>
+            <span className="leading-tight">{t(item.labelKey)}</span>
           </button>
         )
       })}

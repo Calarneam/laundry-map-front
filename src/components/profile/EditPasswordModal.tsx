@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
 import { PasswordStrengthIndicator } from "@/components/ui/password-strength-indicator"
 import { PasswordInput } from "@/components/ui/password-input"
-import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import { Field, FieldError, FieldLabel, FormError } from "@/components/ui/field"
 import type { ChangePasswordPayload } from "@/types/user"
 
 interface EditPasswordModalProps {
@@ -26,6 +26,8 @@ export function EditPasswordModal({ isOpen, onClose, onSuccess, hasPassword = tr
         handleSubmit,
         reset,
         control,
+        setError,
+        clearErrors,
         formState: { errors, isSubmitting },
     } = useForm<ChangePasswordPayload>({
         defaultValues: {
@@ -44,10 +46,12 @@ export function EditPasswordModal({ isOpen, onClose, onSuccess, hasPassword = tr
                 newPassword: "",
                 confirmNewPassword: "",
             })
+            clearErrors("root")
         }
-    }, [isOpen, reset])
+    }, [isOpen, reset, clearErrors])
 
     const onSubmit = async (data: ChangePasswordPayload) => {
+        clearErrors("root")
         try {
             const result = hasPassword
                 ? await profileService.changePassword(data)
@@ -55,12 +59,8 @@ export function EditPasswordModal({ isOpen, onClose, onSuccess, hasPassword = tr
             toast.banner.success(t(result.message))
             onSuccess()
         } catch (error) {
-            if (error instanceof Error) {
-              const message = error.message;
-              toast.banner.error(t("profile.passwordChangeError"), {
-                  description: t(message),
-              })
-            }
+            const message = error instanceof Error ? t(error.message) : t("profile.passwordChangeError")
+            setError("root", { message })
         }
     }
 
@@ -114,6 +114,8 @@ export function EditPasswordModal({ isOpen, onClose, onSuccess, hasPassword = tr
                     </Field>
 
                     <PasswordStrengthIndicator value={newPassword} />
+
+                    {errors.root && <FormError>{errors.root.message}</FormError>}
 
                     <div className="mt-6 flex w-full flex-col gap-3">
                         <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
