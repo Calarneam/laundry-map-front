@@ -5,6 +5,7 @@ import { toast } from "@/components/ui/sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { ROUTES } from "@/routes";
 import { getUserRolesFromCookie } from "@/lib/utils";
+import { authService } from "@/services/auth.service";
 
 function AuthCallback() {
   const [searchParams] = useSearchParams();
@@ -24,7 +25,11 @@ function AuthCallback() {
       if (roles.includes("ROLE_ADMIN")) {
         navigate(ROUTES.ADMIN.PROFESSIONALS, { replace: true });
       } else if (roles.includes("ROLE_PROFESSIONAL")) {
-        navigate(ROUTES.PROFESSIONAL_ONBOARDING, { replace: true });
+        authService.me().then((me) => {
+          navigate(me.companyName ? ROUTES.HOME : ROUTES.PROFESSIONAL_ONBOARDING, { replace: true });
+        }).catch(() => {
+          navigate(ROUTES.PROFESSIONAL_ONBOARDING, { replace: true });
+        });
       } else {
         navigate(ROUTES.HOME, { replace: true });
       }

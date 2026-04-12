@@ -53,7 +53,8 @@ function Login() {
       if (roles.includes("ROLE_ADMIN")) {
         navigate(ROUTES.ADMIN.PROFESSIONALS);
       } else if (roles.includes("ROLE_PROFESSIONAL")) {
-        navigate(ROUTES.PROFESSIONAL_ONBOARDING);
+        const me = await authService.me();
+        navigate(me.companyName ? ROUTES.HOME : ROUTES.PROFESSIONAL_ONBOARDING);
       } else {
         navigate(ROUTES.HOME);
       }

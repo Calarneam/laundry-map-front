@@ -14,7 +14,10 @@ import ForgotPassword from './pages/auth/ForgotPassword';
 import ResetPassword from './pages/auth/ResetPassword';
 import ProfessionalOnboarding from './pages/auth/ProfessionalOnboarding';
 import { AdminProfessionalValidationPage } from './pages/admin/AdminProfessionalValidationPage';
+import { AdminLaundriesPage } from './pages/admin/AdminLaundriesPage';
 import TermsOfService from './pages/TermsOfService';
+import ProfessionalDashboard from './pages/professional/ProfessionalDashboard';
+import AddLaundry from './pages/professional/AddLaundry';
 import Profile from './pages/Profile';
 import { requireAuth, requireRole, guestOnly } from './middleware/auth';
 import { profileLoader } from './loaders/profile.loader';
@@ -57,7 +60,8 @@ const router = createBrowserRouter([
       {
         loader: requireRole("ROLE_PROFESSIONAL"),
         children: [
-          { path: ROUTES.PROFESSIONAL.DASHBOARD },
+          { path: ROUTES.PROFESSIONAL.DASHBOARD, Component: ProfessionalDashboard },
+          { path: ROUTES.PROFESSIONAL.LAUNDRIES_NEW, Component: AddLaundry },
         ],
       },
       {
@@ -66,6 +70,10 @@ const router = createBrowserRouter([
           {
             path: ROUTES.ADMIN.PROFESSIONALS,
             Component: AdminProfessionalValidationPage,
+          },
+          {
+            path: ROUTES.ADMIN.LAUNDRIES,
+            Component: AdminLaundriesPage,
           },
         ],
       },

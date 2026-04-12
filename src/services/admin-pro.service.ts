@@ -1,6 +1,29 @@
 import { apiFetch } from './api';
 import type { DateTime } from '@/types/DateTime';
 
+export interface AdminStats {
+    pendingPros: number;
+    pendingLaundries: number;
+    reports: number;
+}
+
+export interface PendingLaundry {
+    id: number;
+    establishmentName: string;
+    description: string | null;
+    addedDate: string | null;
+    updatedAt: string | null;
+    address: { street: string | null; zipCode: number | null; city: string | null } | null;
+    professional: {
+        id: number;
+        companyName: string;
+        siren: string;
+        firstName: string;
+        lastName: string;
+        email: string;
+    };
+}
+
 export interface ProfessionalPending {
     id: number;
     firstName: string;
@@ -34,6 +57,21 @@ export const adminProService = {
         return apiFetch(`/admin/pros/${professionalId}/status`, {
             method: 'PATCH',
             body: JSON.stringify(payload),
+        });
+    },
+
+    async getStats(): Promise<AdminStats> {
+        return apiFetch('/admin/stats', { method: 'GET' });
+    },
+
+    async getPendingLaundries(): Promise<PendingLaundry[]> {
+        return apiFetch('/admin/laundries/pending', { method: 'GET' });
+    },
+
+    async updateLaundryStatus(laundryId: number, status: 'validated' | 'refused') {
+        return apiFetch(`/admin/laundries/${laundryId}/status`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status }),
         });
     },
 };

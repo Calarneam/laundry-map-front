@@ -1,14 +1,23 @@
 import { useTranslation } from "react-i18next";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 import { useNavigate } from "react-router-dom";
+import { ROUTES } from "@/routes";
 
 export default function TermsOfService() {
   const { t } = useTranslation();
   const navigate = useNavigate();
 
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate(ROUTES.HOME);
+    }
+  };
+
   return (
     <>
-      <TopAppBar showBack onBack={() => navigate(-1)} title={t("app.title")} />
+      <TopAppBar showBack onBack={handleBack} title={t("app.title")} />
       <main className="container mx-auto max-w-2xl py-8 px-4 flex flex-col gap-6">
         <h1 className="text-2xl font-bold">{t("terms.title")}</h1>
         <p className="text-sm text-muted-foreground">{t("terms.lastUpdated")}</p>

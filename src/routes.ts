@@ -15,6 +15,7 @@ export const ROUTES = {
   PROFILE: '/profile',
   PROFESSIONAL: {
     DASHBOARD: '/professional/dashboard',
+    LAUNDRIES_NEW: '/professional/laundries/new',
   },
   ADMIN: {
     ROOT: '/admin',
@@ -22,6 +23,7 @@ export const ROUTES = {
     LISTS: '/admin/lists',
     REQUESTS: '/admin/professionals',
     PROFESSIONALS: '/admin/professionals',
+    LAUNDRIES: '/admin/laundries',
   },
   TERMS_OF_SERVICE: '/terms',
   COMPONENTS_LIBRARY: '/components-library',
