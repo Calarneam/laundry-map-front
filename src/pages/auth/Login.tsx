@@ -1,10 +1,8 @@
-import { WashingMachine } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { TopAppBar } from "@/components/ui/top-app-bar";
-import { MachineBadge } from "@/components/ui/machine-badge";
 import { Field, FieldLabel, FieldError, FormError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -67,11 +65,9 @@ function Login() {
 
   return (
     <>
-      <TopAppBar title="LaundryMap" />
-      <MachineBadge Icon={WashingMachine} status="available" showStatusLabel={false} />
+      <TopAppBar title={t('auth.login.title')} />
       <main className="flex flex-col items-center justify-start gap-4">
                 <div className="flex flex-col items-center justify-center gap-2">
-                    <h1 className="text-3xl font-bold">{t('auth.login.title')}</h1>
                     <p className="text-muted-foreground text-center">
                         {t('auth.login.description')}
                     </p>

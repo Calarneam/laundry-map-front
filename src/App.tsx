@@ -4,7 +4,6 @@ import NotFound from './pages/NotFound';
 import ComponentsLibrary from './pages/ComponentsLibrary';
 import RegisterUser from './pages/auth/RegisterUser';
 import MainLayout from './layouts/MainLayout';
-import AuthLayout from './layouts/AuthLayout';
 import { ROUTES } from './routes';
 import { Toaster } from './components/ui/sonner';
 import RegisterProfessional from './pages/auth/RegisterProfessional';
@@ -20,6 +19,20 @@ const router = createBrowserRouter([
     Component: MainLayout,
     children: [
       { index: true, Component: Home },
+      {
+        middleware: [guestOnly],
+        children: [
+          { path: ROUTES.LOGIN, Component: Login },
+          {
+            path: ROUTES.REGISTER.ROOT,
+            children: [
+              { path: "user", Component: RegisterUser },
+              { path: "professional", Component: RegisterProfessional },
+            ],
+          },
+          { path: ROUTES.AUTH_CALLBACK, Component: AuthCallback },
+        ],
+      },
       {
         middleware: [requireAuth],
         children: [
@@ -47,21 +60,6 @@ const router = createBrowserRouter([
       },
       { path: ROUTES.COMPONENTS_LIBRARY, Component: ComponentsLibrary },
       { path: ROUTES.NOT_FOUND, Component: NotFound },
-    ],
-  },
-  {
-    Component: AuthLayout,
-    middleware: [guestOnly],
-    children: [
-      { path: ROUTES.LOGIN, Component: Login },
-      {
-        path: ROUTES.REGISTER.ROOT,
-        children: [
-          { path: "user", Component: RegisterUser },
-          { path: "professional", Component: RegisterProfessional },
-        ],
-      },
-      { path: ROUTES.AUTH_CALLBACK, Component: AuthCallback },
     ],
   },
 ]);

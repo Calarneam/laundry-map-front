@@ -3,6 +3,15 @@
     "title": "Laundry Map",
     "comingSoon": "Bientôt disponible..."
   },
+  "home": {
+    "title": "Explorer",
+    "subtitle": "Trouvez une laverie près de chez vous",
+    "searchPlaceholder": "Rechercher une laverie...",
+    "nearbyTitle": "Laveries à proximité",
+    "nearbyEmpty": "Aucune laverie trouvée à proximité.",
+    "mapComingSoon": "La carte interactive arrive bientôt.",
+    "cta": "Bientôt, trouvez et suivez vos machines en temps réel."
+  },
   "accessibility": {
     "videoBackground": "Vidéo d'arrière-plan montrant une laverie automatique",
     "skipToMainContent": "Aller au contenu principal"

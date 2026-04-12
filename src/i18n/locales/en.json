@@ -3,6 +3,15 @@
     "title": "Laundry Map",
     "comingSoon": "Coming soon..."
   },
+  "home": {
+    "title": "Explore",
+    "subtitle": "Find a laundry near you",
+    "searchPlaceholder": "Search for a laundry...",
+    "nearbyTitle": "Nearby laundries",
+    "nearbyEmpty": "No laundry found nearby.",
+    "mapComingSoon": "The interactive map is coming soon.",
+    "cta": "Soon, find and track your machines in real time."
+  },
   "accessibility": {
     "videoBackground": "Background video showing an automatic laundry facility",
     "skipToMainContent": "Skip to main content"
