@@ -430,7 +430,7 @@ export default function AddLaundry() {
           <div className="grid grid-cols-3 gap-2">
             {photoPreviews.map((src, i) => (
               <div key={i} className="relative aspect-square rounded-xl overflow-hidden bg-muted">
-                <img src={src} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
+                <img src={src} alt={`Aperçu ${i + 1}`} className="h-full w-full object-cover" />
                 <button
                   type="button"
                   onClick={() => removePhoto(i)}
