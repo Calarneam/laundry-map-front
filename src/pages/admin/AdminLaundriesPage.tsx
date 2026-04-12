@@ -31,7 +31,7 @@ export function AdminLaundriesPage() {
 
     useEffect(() => { fetchLaundries(); }, [fetchLaundries]);
 
-    const handleConfirmAction = async (reason: string) => {
+    const handleConfirmAction = async (_reason: string) => {
         if (!selectedLaundry || !actionType) return;
 
         try {
