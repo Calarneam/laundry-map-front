@@ -4,12 +4,15 @@ import { useLocation, useNavigate } from "react-router-dom"
 import { cn } from "@/lib/utils"
 import { resolveNavItems } from "@/components/ui/bottom-nav-bar"
 import LanguageSwitcher from "@/components/LanguageSwitcher"
+import { AppearanceToggle, type AppearanceMode } from "@/components/ui/appearance-toggle"
+import { useTheme } from "next-themes"
 
 export function SidebarNav() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const navItems = resolveNavItems()
+  const { theme, setTheme } = useTheme()
 
   return (
     <div className="flex flex-col h-full bg-[#0D1117] border-r border-white/[0.06]">
@@ -58,11 +61,18 @@ export function SidebarNav() {
       </nav>
 
       {/* Footer */}
-      <div className="flex items-center justify-between gap-3 px-5 py-4 border-t border-white/[0.06]">
+      <div className="flex flex-col gap-3 px-5 py-4 border-t border-white/[0.06]">
+        <div className="flex items-center justify-between gap-2">
+          <LanguageSwitcher tone="dark" />
+          <AppearanceToggle
+            tone="dark"
+            value={(theme as AppearanceMode | undefined) ?? "system"}
+            onChange={setTheme}
+          />
+        </div>
         <p className="text-[11px] text-slate-600 tracking-wide uppercase font-medium">
           v1.0.0
         </p>
-        <LanguageSwitcher tone="dark" />
       </div>
     </div>
   )

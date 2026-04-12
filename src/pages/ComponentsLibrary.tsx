@@ -81,7 +81,7 @@ function ComponentsLibrary() {
     const [favorite, setFavorite] = useState(true);
     const [profileName, setProfileName] = useState("Alex Johnson");
     const [profileEmail, setProfileEmail] = useState("alex.johnson@example.com");
-    const [appearance, setAppearance] = useState<AppearanceMode>("auto");
+    const [appearance, setAppearance] = useState<AppearanceMode>("system");
     const [showDeleteComment, setShowDeleteComment] = useState(false);
     const [showDeleteAccount, setShowDeleteAccount] = useState(false);
     const [showReport, setShowReport] = useState(false);

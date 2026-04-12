@@ -12,6 +12,12 @@
     "cancel": "Annuler",
     "delete": "Supprimer"
   },
+  "appearance": {
+    "label": "Apparence",
+    "light": "Clair",
+    "dark": "Sombre",
+    "system": "Auto"
+  },
   "nav": {
     "dashboard": "Tableau de bord",
     "explore": "Explorer",
