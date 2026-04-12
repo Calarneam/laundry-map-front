@@ -16,6 +16,7 @@ export const ROUTES = {
   PROFESSIONAL: {
     DASHBOARD: '/professional/dashboard',
     LAUNDRIES_NEW: '/professional/laundries/new',
+    LAUNDRIES_EDIT: '/professional/laundries/:id/edit',
   },
   ADMIN: {
     ROOT: '/admin',
