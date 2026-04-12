@@ -57,13 +57,26 @@ export function LaundryCardPro({
   return (
     <article
       className={cn(
-        "relative overflow-hidden rounded-xl bg-card p-4",
+        "@container relative overflow-hidden rounded-xl bg-card p-4",
         className
       )}
     >
       {closureBanner && (
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 rounded-b-xl bg-red-600 px-3 py-1.5">
-          <span className="text-[10px] font-bold uppercase tracking-wide text-white whitespace-nowrap">
+        <div
+          className={cn(
+            "absolute top-0 left-1/2 max-w-[min(100%,calc(100%-0.5rem))] -translate-x-1/2 bg-destructive",
+            "rounded-b-md px-1.5 py-0.5 @min-[220px]:rounded-b-lg @min-[220px]:px-2 @min-[220px]:py-0.5",
+            "@min-[280px]:rounded-b-xl @min-[280px]:px-2 @min-[280px]:py-1"
+          )}
+        >
+          <span
+            className={cn(
+              "block text-center font-bold uppercase text-white",
+              "text-[7px] leading-tight tracking-tight @min-[220px]:text-[8px] @min-[220px]:tracking-wide",
+              "@min-[280px]:text-[10px] @min-[280px]:leading-none @min-[280px]:tracking-wide",
+              "truncate whitespace-nowrap"
+            )}
+          >
             {closureBanner}
           </span>
         </div>
