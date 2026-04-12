@@ -118,17 +118,17 @@ function ExceptionalClosureModal({ laundryId, onClose }: ExceptionalClosureModal
             <p className="text-sm font-medium">Ajouter une fermeture</p>
             <div className="flex gap-3">
               <div className="flex-1">
-                <label className="text-xs text-muted-foreground mb-1 block">Du</label>
-                <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                <label htmlFor="closure-start" className="text-xs text-muted-foreground mb-1 block">Du</label>
+                <Input id="closure-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
               </div>
               <div className="flex-1">
-                <label className="text-xs text-muted-foreground mb-1 block">Au</label>
-                <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+                <label htmlFor="closure-end" className="text-xs text-muted-foreground mb-1 block">Au</label>
+                <Input id="closure-end" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
               </div>
             </div>
             <div>
-              <label className="text-xs text-muted-foreground mb-1 block">Motif (optionnel)</label>
-              <Input placeholder="Ex: Travaux, Congés..." value={reason} onChange={(e) => setReason(e.target.value)} />
+              <label htmlFor="closure-reason" className="text-xs text-muted-foreground mb-1 block">Motif (optionnel)</label>
+              <Input id="closure-reason" placeholder="Ex: Travaux, Congés..." value={reason} onChange={(e) => setReason(e.target.value)} />
             </div>
             <Button size="sm" onClick={handleAdd} disabled={submitting} className="w-full">
               {submitting ? <Spinner className="size-4" /> : "Ajouter"}
