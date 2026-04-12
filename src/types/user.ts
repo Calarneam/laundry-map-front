@@ -3,6 +3,8 @@ interface IBaseUser {
   email: string;
   createdAt: string;
   avatarUrl?: string;
+  hasPassword?: boolean;
+  hasOauth?: boolean;
 }
 
 export interface IUserProfile extends IBaseUser {

@@ -30,11 +30,41 @@
       "googleButton": "Connexion avec Google",
       "noAccountLink": "Pas encore de compte ?",
       "registerLink": "S'inscrire",
+      "forgotPassword": "Mot de passe oublié ?",
       "error": "Échec de la connexion",
       "errorDescription": "Une erreur est survenue. Veuillez réessayer.",
       "googleError": "La connexion avec Google a échoué. Veuillez réessayer.",
       "success": "Connexion réussie",
       "successDescription": "Vous pouvez maintenant accéder à votre espace."
+    },
+    "forgotPassword": {
+      "title": "Mot de passe oublié",
+      "description": "Entrez votre adresse email et nous vous enverrons un lien pour réinitialiser votre mot de passe.",
+      "submit": "Envoyer le lien",
+      "success": "Email envoyé",
+      "successDescription": "Si un compte existe avec cette adresse, vous recevrez un email de réinitialisation.",
+      "error": "Erreur",
+      "errorDescription": "Une erreur est survenue. Veuillez réessayer.",
+      "checkEmail": "Vérifiez votre boîte de réception. Si un compte existe avec cette adresse, vous recevrez un email avec un lien de réinitialisation.",
+      "backToLogin": "Retour à la connexion"
+    },
+    "resetPassword": {
+      "title": "Réinitialiser le mot de passe",
+      "description": "Entrez votre nouveau mot de passe.",
+      "submit": "Réinitialiser le mot de passe",
+      "success": "Mot de passe réinitialisé",
+      "successDescription": "Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.",
+      "error": "Erreur",
+      "errorDescription": "Le lien est invalide ou a expiré. Veuillez faire une nouvelle demande.",
+      "invalidToken": "Ce lien de réinitialisation est invalide ou a expiré.",
+      "requestNewLink": "Demander un nouveau lien"
+    },
+    "onboarding": {
+      "title": "Complétez votre profil pro",
+      "description": "Renseignez les informations de votre entreprise pour activer votre compte professionnel.",
+      "submit": "Soumettre ma demande",
+      "success": "Demande envoyée",
+      "error": "Erreur lors de l'envoi"
     },
     "register": {
       "title": "Créer votre compte",
@@ -66,7 +96,9 @@
       "sirenLabel": "SIREN",
       "sirenPlaceholder": "123 456 789",
       "codeApeLabel": "Code APE",
-      "codeApePlaceholder": "9609A"
+      "codeApePlaceholder": "9609A",
+      "termsPrefix": "En vous inscrivant, vous acceptez nos",
+      "termsLink": "conditions d'utilisation"
     },
     "form": {
       "emailLabel": "Email",
@@ -113,7 +145,8 @@
       "lastNameInvalid": "Nom invalide",
       "companyNameInvalid": "Raison sociale invalide",
       "streetInvalid": "Adresse invalide",
-      "countryInvalid": "Pays invalide"
+      "countryInvalid": "Pays invalide",
+      "nameTooLong": "50 caractères maximum"
     }
   },
   "admin": {
@@ -188,6 +221,11 @@
       "password_changed": "Mot de passe modifié",
       "password_mismatch": "Les mots de passe ne correspondent pas",
       "invalid_old_password": "Mot de passe actuel incorrect",
+      "password_already_set": "Un mot de passe existe déjà. Utilisez la modification de mot de passe.",
+      "already_professional": "Ce compte est déjà un compte professionnel",
+      "reset_email_sent": "Si un compte existe avec cette adresse, un email de réinitialisation a été envoyé.",
+      "invalid_or_expired_token": "Le lien de réinitialisation est invalide ou a expiré.",
+      "password_reset_success": "Mot de passe réinitialisé avec succès",
       "profile_forbidden": "Cette action n'est pas disponible pour ce compte",
       "fullname_updated": "Nom mis à jour"
     }
@@ -210,6 +248,8 @@
     "updateSuccess": "Profil mis à jour avec succès",
     "updateError": "Impossible de mettre à jour le profil",
     "passwordChangeTitle": "Modifier le mot de passe",
+    "setPasswordTitle": "Définir un mot de passe",
+    "noPasswordSet": "Non défini (connexion via Google)",
     "oldPassword": "Mot de passe actuel",
     "newPassword": "Nouveau mot de passe",
     "confirmNewPassword": "Confirmer le nouveau mot de passe",
@@ -232,6 +272,38 @@
     "deleteAccount": "Supprimer le compte",
     "deleteAccountTitle": "Supprimer le compte ?",
     "deleteAccountDescription": "Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible et toutes les données associées seront perdues.",
-    "accountDeleted": "Compte supprimé avec succès"
+    "accountDeleted": "Compte supprimé avec succès",
+    "avatarUploadError": "Impossible de mettre à jour la photo",
+    "professional": "Espace professionnel",
+    "becomeProButton": "Devenir professionnel",
+    "termsOfService": "Conditions d'utilisation"
+  },
+  "terms": {
+    "title": "Conditions d'utilisation",
+    "lastUpdated": "Dernière mise à jour : 1er avril 2026",
+    "acceptance": {
+      "title": "1. Acceptation des conditions",
+      "content": "En accédant et en utilisant Laundry Map, vous acceptez d'être lié par les présentes conditions d'utilisation. Si vous n'acceptez pas ces conditions, veuillez ne pas utiliser notre service."
+    },
+    "service": {
+      "title": "2. Description du service",
+      "content": "Laundry Map est une plateforme permettant de localiser des laveries automatiques, de consulter la disponibilité des machines et de gérer son activité professionnelle de laverie. Le service est fourni \"en l'état\" sans garantie de disponibilité permanente."
+    },
+    "accounts": {
+      "title": "3. Comptes utilisateurs",
+      "content": "Vous êtes responsable de la confidentialité de vos identifiants de connexion et de toutes les activités effectuées sous votre compte. Les comptes professionnels sont soumis à une validation par notre équipe. Vous vous engagez à fournir des informations exactes et à jour."
+    },
+    "data": {
+      "title": "4. Données personnelles",
+      "content": "Nous collectons et traitons vos données personnelles conformément au RGPD. Les données collectées incluent votre nom, email, et pour les professionnels, les informations de votre entreprise (SIREN, adresse). Vous pouvez demander la suppression de votre compte et de vos données à tout moment depuis votre profil."
+    },
+    "liability": {
+      "title": "5. Limitation de responsabilité",
+      "content": "Laundry Map ne saurait être tenu responsable des informations erronées concernant la disponibilité des machines ou les horaires d'ouverture des laveries. Les informations sont fournies à titre indicatif et peuvent varier."
+    },
+    "contact": {
+      "title": "6. Contact",
+      "content": "Pour toute question concernant ces conditions d'utilisation, vous pouvez nous contacter à l'adresse : contact@laundrymap.fr"
+    }
   }
 }

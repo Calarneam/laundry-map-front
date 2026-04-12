@@ -10,7 +10,14 @@ import { Toaster } from './components/ui/sonner';
 import RegisterProfessional from './pages/auth/RegisterProfessional';
 import Login from './pages/auth/Login';
 import AuthCallback from './pages/auth/AuthCallback';
+import ForgotPassword from './pages/auth/ForgotPassword';
+import ResetPassword from './pages/auth/ResetPassword';
+import ProfessionalOnboarding from './pages/auth/ProfessionalOnboarding';
 import { AdminProfessionalValidationPage } from './pages/admin/AdminProfessionalValidationPage';
+import { AdminLaundriesPage } from './pages/admin/AdminLaundriesPage';
+import TermsOfService from './pages/TermsOfService';
+import ProfessionalDashboard from './pages/professional/ProfessionalDashboard';
+import AddLaundry from './pages/professional/AddLaundry';
 import Profile from './pages/Profile';
 import { requireAuth, requireRole, guestOnly } from './middleware/auth';
 import { profileLoader } from './loaders/profile.loader';
@@ -20,41 +27,65 @@ const router = createBrowserRouter([
     Component: MainLayout,
     children: [
       { index: true, Component: Home },
-      { middleware: [guestOnly],
-        path: ROUTES.LOGIN,
-        Component: Login },
       {
-        middleware: [requireAuth],
+        path: ROUTES.LOGIN,
+        Component: Login,
+        loader: guestOnly,
+      },
+      {
+        path: ROUTES.FORGOT_PASSWORD,
+        Component: ForgotPassword,
+        loader: guestOnly,
+      },
+      {
+        path: ROUTES.RESET_PASSWORD,
+        Component: ResetPassword,
+        loader: guestOnly,
+      },
+      {
+        loader: requireAuth,
         children: [
           { path: ROUTES.FAVORITES },
-          { path: ROUTES.PROFILE,
+          {
+            path: ROUTES.PROFILE,
             Component: Profile,
             loader: profileLoader,
+          },
+          {
+            path: ROUTES.PROFESSIONAL_ONBOARDING,
+            Component: ProfessionalOnboarding,
           },
         ],
       },
       {
-        middleware: [requireRole("ROLE_PROFESSIONAL")],
+        loader: requireRole("ROLE_PROFESSIONAL"),
         children: [
-          { path: ROUTES.PROFESSIONAL.DASHBOARD },
+          { path: ROUTES.PROFESSIONAL.DASHBOARD, Component: ProfessionalDashboard },
+          { path: ROUTES.PROFESSIONAL.LAUNDRIES_NEW, Component: AddLaundry },
         ],
       },
       {
-        middleware: [requireRole("ROLE_ADMIN")],
+        loader: requireRole("ROLE_ADMIN"),
         children: [
           {
             path: ROUTES.ADMIN.PROFESSIONALS,
             Component: AdminProfessionalValidationPage,
           },
+          {
+            path: ROUTES.ADMIN.LAUNDRIES,
+            Component: AdminLaundriesPage,
+          },
         ],
       },
+      { path: ROUTES.AUTH_CALLBACK, Component: AuthCallback },
+      { path: ROUTES.TERMS_OF_SERVICE, Component: TermsOfService },
       { path: ROUTES.COMPONENTS_LIBRARY, Component: ComponentsLibrary },
       { path: ROUTES.NOT_FOUND, Component: NotFound },
     ],
   },
   {
     Component: AuthLayout,
-    middleware: [guestOnly],
+    loader: guestOnly,
     children: [
       {
         path: ROUTES.REGISTER.ROOT,
@@ -63,7 +94,6 @@ const router = createBrowserRouter([
           { path: "professional", Component: RegisterProfessional },
         ],
       },
-      { path: ROUTES.AUTH_CALLBACK, Component: AuthCallback },
     ],
   },
 ]);
