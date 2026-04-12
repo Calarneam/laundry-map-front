@@ -31,14 +31,15 @@ export function AdminLaundriesPage() {
 
     useEffect(() => { fetchLaundries(); }, [fetchLaundries]);
 
-    const handleConfirmAction = async (_reason: string) => {
+    const handleConfirmAction = async (reason: string) => {
         if (!selectedLaundry || !actionType) return;
 
         try {
             setIsSubmitting(true);
             await adminProService.updateLaundryStatus(
                 selectedLaundry.id,
-                actionType === 'approve' ? 'validated' : 'refused'
+                actionType === 'approve' ? 'validated' : 'refused',
+                reason
             );
             setLaundries((prev) => prev.filter((l) => l.id !== selectedLaundry.id));
             toast.banner.success(

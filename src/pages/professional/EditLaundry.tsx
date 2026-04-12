@@ -36,10 +36,11 @@ const DAYS = [
 
 const DEFAULT_HOURS = { startTime: "07:00", endTime: "22:00" };
 
-type Machine = { type: "washer" | "dryer"; capacity: string; price: string; duration: string };
+type Machine = { uid: string; type: "washer" | "dryer"; capacity: string; price: string; duration: string };
 type DayHours = { day: string; startTime: string; endTime: string };
 
-const EMPTY_MACHINE: Machine = { type: "washer", capacity: "", price: "", duration: "" };
+const newMachineUid = () => Math.random().toString(36).slice(2);
+const EMPTY_MACHINE = (): Machine => ({ uid: newMachineUid(), type: "washer", capacity: "", price: "", duration: "" });
 
 export default function EditLaundry() {
   const navigate = useNavigate();
@@ -59,7 +60,7 @@ export default function EditLaundry() {
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [machines, setMachines] = useState<Machine[]>([]);
   const [showMachineForm, setShowMachineForm] = useState(false);
-  const [newMachine, setNewMachine] = useState<Machine>(EMPTY_MACHINE);
+  const [newMachine, setNewMachine] = useState<Machine>(() => EMPTY_MACHINE());
   const [machineError, setMachineError] = useState("");
   const [isOpen24_7, setIsOpen24_7] = useState(false);
   const [openingHours, setOpeningHours] = useState<DayHours[]>(
@@ -81,6 +82,7 @@ export default function EditLaundry() {
         setWiLineClientCode(laundry.wiLineReference ? String(laundry.wiLineReference) : "");
         setSelectedServices(laundry.services);
         setMachines(laundry.machines.map((m) => ({
+          uid: newMachineUid(),
           type: m.type,
           capacity: String(m.capacity),
           price: m.price,
@@ -122,7 +124,7 @@ export default function EditLaundry() {
       return;
     }
     setMachines((prev) => [...prev, newMachine]);
-    setNewMachine(EMPTY_MACHINE);
+    setNewMachine(EMPTY_MACHINE());
     setShowMachineForm(false);
   };
 
@@ -301,7 +303,7 @@ export default function EditLaundry() {
           {machines.length > 0 && (
             <div className="flex flex-col gap-2">
               {machines.map((m, i) => (
-                <div key={i} className="flex items-center gap-3 rounded-xl border border-border p-3">
+                <div key={m.uid} className="flex items-center gap-3 rounded-xl border border-border p-3">
                   <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     {m.type === "washer" ? <WashingMachine className="size-5" /> : <Wind className="size-5" />}
                   </div>
@@ -452,7 +454,7 @@ export default function EditLaundry() {
           <h2 className="text-base font-bold">Photos</h2>
           <div className="grid grid-cols-3 gap-2">
             {photoPreviews.map((src, i) => (
-              <div key={i} className="relative aspect-square rounded-xl overflow-hidden bg-muted">
+              <div key={src} className="relative aspect-square rounded-xl overflow-hidden bg-muted">
                 <img src={src} alt={`Aperçu ${i + 1}`} className="h-full w-full object-cover" />
                 <button
                   type="button"

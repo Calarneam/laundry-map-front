@@ -63,7 +63,7 @@ export default function AddLaundry() {
   // Machines
   const [machines, setMachines] = useState<Machine[]>([]);
   const [showMachineForm, setShowMachineForm] = useState(false);
-  const [newMachine, setNewMachine] = useState<Machine>(EMPTY_MACHINE());
+  const [newMachine, setNewMachine] = useState<Machine>(() => EMPTY_MACHINE());
   const [machineError, setMachineError] = useState("");
 
   // Opening hours

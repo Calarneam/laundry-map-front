@@ -68,10 +68,10 @@ export const adminProService = {
         return apiFetch('/admin/laundries/pending', { method: 'GET' });
     },
 
-    async updateLaundryStatus(laundryId: number, status: 'validated' | 'refused') {
+    async updateLaundryStatus(laundryId: number, status: 'validated' | 'refused', reason?: string) {
         return apiFetch(`/admin/laundries/${laundryId}/status`, {
             method: 'PATCH',
-            body: JSON.stringify({ status }),
+            body: JSON.stringify({ status, reason }),
         });
     },
 };
