@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 import { MachineBadge } from "@/components/ui/machine-badge";
-import { Field, FieldLabel, FieldError } from "@/components/ui/field";
+import { Field, FieldLabel, FieldError, FormError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -66,11 +66,6 @@ function Login() {
 
   return (
     <>
-      {isLoading && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-          <Spinner className="size-10 text-primary" />
-        </div>
-      )}
       <TopAppBar title="LaundryMap" />
       <MachineBadge Icon={WashingMachine} status="available" showStatusLabel={false} />
       <main className="flex flex-col items-center justify-start gap-4">
@@ -96,11 +91,9 @@ function Login() {
                     <PasswordInput placeholder={t('auth.form.passwordPlaceholderLogin')} aria-invalid={!!errors.password} {...register("password", { required: t('auth.errors.passwordRequired') })} />
                     <FieldError>{errors.password?.message}</FieldError>
                   </Field>
-                  {errors.root && (
-                    <p className="text-sm text-destructive text-center -mt-1">{errors.root.message}</p>
-                  )}
-                  <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid}>
-                    {t('auth.form.submitLogin')}
+                  {errors.root && <FormError>{errors.root.message}</FormError>}
+                  <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid || isLoading}>
+                    {isLoading ? <Spinner className="size-4" /> : t('auth.form.submitLogin')}
                   </Button>
                 </form>
 

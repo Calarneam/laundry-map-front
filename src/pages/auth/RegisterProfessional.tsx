@@ -3,7 +3,7 @@ import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Field, FieldLabel, FieldError, FieldSet, FieldLegend } from "@/components/ui/field";
+import { Field, FieldLabel, FieldError, FieldSet, FieldLegend, FormError } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordStrengthIndicator } from "@/components/ui/password-strength-indicator";
 import { Spinner } from "@/components/ui/spinner";
@@ -12,7 +12,6 @@ import { Store } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { ROUTES } from "@/routes";
 import { authService } from "@/services/auth.service";
-import { toast } from "@/components/ui/sonner";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 
 export interface IRegisterProfessionalFormData {
@@ -46,25 +45,26 @@ function RegisterProfessional() {
         register,
         handleSubmit,
         control,
+        setError,
+        clearErrors,
         formState: { errors, isValid },
     } = useForm<IRegisterProfessionalFormData>({ mode: "onChange" });
     const passwordValue = useWatch({ control, name: "password", defaultValue: "" });
 
     const onSubmit: SubmitHandler<IRegisterProfessionalFormData> = async (data) => {
         setIsLoading(true);
+        clearErrors("root");
         try {
-          const result = await authService.registerProfessional({
+          await authService.registerProfessional({
               ...data,
               siren: data.siren.replace(/\s/g, ""),
               codeApe: data.codeApe.trim().toUpperCase(),
           });
           navigate(ROUTES.LOGIN);
         } catch (error) {
-            if (error instanceof Error) {
-                toast.banner.error(t('auth.register.error'), {
-                    description: error.message,
-                });
-            }
+            setError("root", {
+                message: error instanceof Error ? error.message : t('auth.register.error'),
+            });
         } finally {
           setIsLoading(false);
         }
@@ -74,12 +74,7 @@ function RegisterProfessional() {
         <>
             <TopAppBar showBack onBack={() => navigate(ROUTES.LOGIN)} title={t('app.title')} />
             <MachineBadge Icon={Store} status="available" showStatusLabel={false} />
-            <div className="relative w-full h-screen flex flex-col items-center justify-start">
-                {isLoading && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-                        <Spinner className="size-10 text-primary" />
-                    </div>
-                )}
+            <div className="relative w-full flex flex-col items-center justify-start">
                 <main className="container flex flex-col items-center justify-start gap-4">
                     <div className="flex flex-col items-center justify-center gap-2">
                         <h1 className="text-3xl font-bold">{t("auth.register.tilteProfessional")}</h1>
@@ -316,8 +311,10 @@ function RegisterProfessional() {
                             <FieldError>{errors.codeApe?.message}</FieldError>
                         </Field>
 
-                        <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid}>
-                            {t("auth.form.submitRegister")}
+                        {errors.root && <FormError>{errors.root.message}</FormError>}
+
+                        <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid || isLoading}>
+                            {isLoading ? <Spinner className="size-4" /> : t("auth.form.submitRegister")}
                         </Button>
                     </form>
 

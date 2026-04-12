@@ -224,6 +224,46 @@ function FieldError({
   )
 }
 
+/**
+ * Form-level error alert. Use for server-side / global errors that don't belong
+ * to a specific field. Renders as an inline alert (not a toast) so the user
+ * sees the error in the form context.
+ */
+function FormError({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<"div">) {
+  if (!children) return null
+  return (
+    <div
+      role="alert"
+      data-slot="form-error"
+      className={cn(
+        "flex items-start gap-2 rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2.5 text-sm text-destructive",
+        className
+      )}
+      {...props}
+    >
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        className="mt-0.5 size-4 shrink-0"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <span className="leading-snug">{children}</span>
+    </div>
+  )
+}
+
 export {
   Field,
   FieldLabel,
@@ -235,4 +275,5 @@ export {
   FieldSet,
   FieldContent,
   FieldTitle,
+  FormError,
 }
