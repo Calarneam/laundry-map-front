@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { MapPin, WashingMachine } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 import { SearchInput } from "@/components/ui/search-input";
 import { EmptyState } from "@/components/ui/empty-state";

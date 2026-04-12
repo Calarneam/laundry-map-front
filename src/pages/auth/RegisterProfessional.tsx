@@ -7,7 +7,6 @@ import { Field, FieldLabel, FieldError, FieldSet, FieldLegend, FormError } from 
 import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordStrengthIndicator } from "@/components/ui/password-strength-indicator";
 import { Spinner } from "@/components/ui/spinner";
-import { Store } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { ROUTES } from "@/routes";
 import { authService } from "@/services/auth.service";
