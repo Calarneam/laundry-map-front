@@ -14,6 +14,7 @@ import { useForm } from "react-hook-form";
 import { Spinner } from "../ui/spinner";
 import type { User, UpdateUserProfilePayload } from "@/types/user";
 import { Field, FieldError, FieldLabel, FormError } from "@/components/ui/field";
+import { translateApiError } from "@/lib/translateApiError";
 
 interface EditProfileModalProps {
   isOpen: boolean;
@@ -64,8 +65,9 @@ export function EditProfileModal({
       onSuccess();
       onClose();
     } catch (error) {
-      const message = error instanceof Error ? t(error.message) : t("profile.updateError");
-      setError("root", { message });
+      setError("root", {
+        message: translateApiError(t, error, "profile.updateError"),
+      });
     }
   };
 

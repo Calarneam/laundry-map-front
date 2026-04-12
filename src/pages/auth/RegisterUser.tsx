@@ -13,6 +13,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ROUTES } from "@/routes";
 import { authService } from "@/services/auth.service";
 import { API_BASE_URL } from "@/services/api";
+import { translateApiError } from "@/lib/translateApiError";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 
 export interface IRegisterFormData {
@@ -50,7 +51,7 @@ function RegisterUser() {
           navigate(ROUTES.LOGIN);
         } catch (error) {
             setError("root", {
-                message: error instanceof Error ? error.message : t('auth.register.error'),
+                message: translateApiError(t, error, "auth.register.errorDescription"),
             });
         } finally {
           setIsLoading(false);

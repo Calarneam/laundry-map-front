@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 function Home() {
   const { t } = useTranslation();
@@ -9,7 +8,6 @@ function Home() {
       <main className="text-center space-y-4">
         <h1 className="text-3xl font-bold text-foreground">{t("app.title")}</h1>
         <p className="text-muted-foreground">{t("app.comingSoon")}</p>
-        <LanguageSwitcher />
       </main>
     </div>
   );

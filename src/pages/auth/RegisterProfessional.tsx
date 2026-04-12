@@ -13,6 +13,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ROUTES } from "@/routes";
 import { authService } from "@/services/auth.service";
 import { TopAppBar } from "@/components/ui/top-app-bar";
+import { translateApiError } from "@/lib/translateApiError";
 
 export interface IRegisterProfessionalFormData {
     firstName: string;
@@ -63,7 +64,7 @@ function RegisterProfessional() {
           navigate(ROUTES.LOGIN);
         } catch (error) {
             setError("root", {
-                message: error instanceof Error ? error.message : t('auth.register.error'),
+                message: translateApiError(t, error, "auth.register.errorDescription"),
             });
         } finally {
           setIsLoading(false);

@@ -10,6 +10,7 @@ import { PasswordStrengthIndicator } from "@/components/ui/password-strength-ind
 import { PasswordInput } from "@/components/ui/password-input"
 import { Field, FieldError, FieldLabel, FormError } from "@/components/ui/field"
 import type { ChangePasswordPayload } from "@/types/user"
+import { translateApiError } from "@/lib/translateApiError"
 
 interface EditPasswordModalProps {
     isOpen: boolean
@@ -57,8 +58,9 @@ export function EditPasswordModal({ isOpen, onClose, onSuccess }: EditPasswordMo
             onSuccess()
             onClose()
         } catch (error) {
-            const message = error instanceof Error ? t(error.message) : t("profile.passwordChangeError")
-            setError("root", { message })
+            setError("root", {
+                message: translateApiError(t, error, "profile.passwordChangeError"),
+            })
         }
     }
 
