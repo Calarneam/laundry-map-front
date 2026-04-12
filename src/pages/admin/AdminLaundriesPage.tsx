@@ -71,7 +71,7 @@ export function AdminLaundriesPage() {
     }
 
     // Detail view for a selected laundry
-    if (selectedLaundry && !actionType) {
+    if (selectedLaundry) {
         return (
             <AdminLayout activeTab="laundries">
                 <div className="px-4 py-4">
