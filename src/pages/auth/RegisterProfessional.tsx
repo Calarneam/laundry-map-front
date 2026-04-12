@@ -17,6 +17,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ButtonGoogle } from "@/components/ui/button-google";
 import { SeparatorWithText } from "@/components/ui/separator-with-text";
 import { API_BASE_URL } from "@/services/api";
+import { translateApiError } from "@/lib/translateApiError";
 
 export interface IRegisterProfessionalFormData {
     firstName: string;
@@ -99,7 +100,7 @@ function RegisterProfessional() {
           navigate(ROUTES.LOGIN);
         } catch (error) {
             setError("root", {
-                message: error instanceof Error ? error.message : t('auth.register.error'),
+                message: translateApiError(t, error, "auth.register.errorDescription"),
             });
         } finally {
           setIsLoading(false);

@@ -16,6 +16,8 @@ import { authService } from "@/services/auth.service";
 import { Spinner } from "@/components/ui/spinner";
 import { API_BASE_URL } from "@/services/api";
 import { getUserRolesFromCookie } from "@/lib/utils";
+import { translateApiError } from "@/lib/translateApiError";
+
 export interface ILoginFormData {
   email: string;
   password: string;
@@ -55,7 +57,7 @@ function Login() {
       }
     } catch (error) {
       setError("root", {
-        message: error instanceof Error ? t(error.message) : t('auth.login.errorDescription'),
+        message: translateApiError(t, error, "auth.login.errorDescription"),
       });
     } finally {
       setIsLoading(false);

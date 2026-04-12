@@ -3,6 +3,7 @@ import { WashingMachine } from "lucide-react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { cn } from "@/lib/utils"
 import { resolveNavItems } from "@/components/ui/bottom-nav-bar"
+import LanguageSwitcher from "@/components/LanguageSwitcher"
 
 export function SidebarNav() {
   const { t } = useTranslation()
@@ -56,11 +57,12 @@ export function SidebarNav() {
         })}
       </nav>
 
-      {/* Footer hint */}
-      <div className="px-5 py-4 border-t border-white/[0.06]">
+      {/* Footer */}
+      <div className="flex items-center justify-between gap-3 px-5 py-4 border-t border-white/[0.06]">
         <p className="text-[11px] text-slate-600 tracking-wide uppercase font-medium">
           v1.0.0
         </p>
+        <LanguageSwitcher tone="dark" />
       </div>
     </div>
   )
