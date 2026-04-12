@@ -12,6 +12,12 @@
     "cancel": "Cancel",
     "delete": "Delete"
   },
+  "appearance": {
+    "label": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Auto"
+  },
   "nav": {
     "dashboard": "Dashboard",
     "explore": "Explore",

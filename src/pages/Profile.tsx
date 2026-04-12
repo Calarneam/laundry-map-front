@@ -17,12 +17,15 @@ import { EditPasswordModal } from "@/components/profile/EditPasswordModal"
 import { ModalConfirmDelete } from "@/components/ui/modal-confirm-delete"
 import { ROUTES } from "@/routes"
 import LanguageSwitcher from "@/components/LanguageSwitcher"
-import { Globe } from "lucide-react"
+import { Globe, Palette } from "lucide-react"
+import { AppearanceToggle, type AppearanceMode } from "@/components/ui/appearance-toggle"
+import { useTheme } from "next-themes"
 
 
 export default function Profile() {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { theme, setTheme } = useTheme()
   const [isEditProfileModalOpen, setIsEditProfileModalOpen] = useState(false)
   const [isEditPasswordModalOpen, setIsEditPasswordModalOpen] = useState(false)
   const [isDeleteAccountModalOpen, setIsDeleteAccountModalOpen] = useState(false)
@@ -133,14 +136,28 @@ export default function Profile() {
 
         <div className="flex flex-col gap-1 w-full my-2">
             <h2 className="mb-2 text-sm font-semibold text-foreground">{t("profile.preferences")}</h2>
-            <div className="flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-3">
-                <div className="flex items-center gap-3">
-                    <span className="inline-flex size-9 items-center justify-center rounded-full bg-muted-hover text-muted-foreground">
-                        <Globe className="size-5" />
-                    </span>
-                    <span className="text-sm font-medium text-foreground">{t("profile.language")}</span>
+            <div className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-card">
+                <div className="flex items-center justify-between gap-3 px-4 py-3">
+                    <div className="flex items-center gap-3">
+                        <span className="inline-flex size-9 items-center justify-center rounded-full bg-muted-hover text-muted-foreground">
+                            <Globe className="size-5" />
+                        </span>
+                        <span className="text-sm font-medium text-foreground">{t("profile.language")}</span>
+                    </div>
+                    <LanguageSwitcher />
                 </div>
-                <LanguageSwitcher />
+                <div className="flex items-center justify-between gap-3 px-4 py-3">
+                    <div className="flex items-center gap-3">
+                        <span className="inline-flex size-9 items-center justify-center rounded-full bg-muted-hover text-muted-foreground">
+                            <Palette className="size-5" />
+                        </span>
+                        <span className="text-sm font-medium text-foreground">{t("profile.appearance")}</span>
+                    </div>
+                    <AppearanceToggle
+                        value={(theme as AppearanceMode | undefined) ?? "system"}
+                        onChange={setTheme}
+                    />
+                </div>
             </div>
         </div>
 

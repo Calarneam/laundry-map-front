@@ -91,6 +91,7 @@ const router = createBrowserRouter([
     Component: AuthLayout,
     loader: guestOnly,
     children: [
+      { path: ROUTES.LOGIN, Component: Login },
       {
         path: ROUTES.REGISTER.ROOT,
         children: [
