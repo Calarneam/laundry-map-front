@@ -1,4 +1,4 @@
-import { useState, useCallback, type ReactNode } from "react";
+import { useState, useCallback, useEffect, type ReactNode } from "react";
 import { authService } from "@/services/auth.service";
 import { AuthContext, type AuthUser } from "@/contexts/AuthContext";
 
@@ -15,20 +15,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const initialize = useCallback(async () => {
-    try {
-      const data = await authService.me();
-      setUser(data);
-    } catch {
-      setUser(null);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  if (isLoading) {
+  useEffect(() => {
+    const initialize = async () => {
+      try {
+        const data = await authService.me();
+        setUser(data);
+      } catch {
+        setUser(null);
+      } finally {
+        setIsLoading(false);
+      }
+    };
     initialize();
-  }
+  }, []);
 
   const login = async (credentials: Parameters<typeof authService.login>[0]) => {
     await authService.login(credentials);

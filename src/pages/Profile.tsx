@@ -89,23 +89,25 @@ export default function Profile() {
       <TopAppBar title={t("profile.title")} />
 
       <main className="flex flex-col items-center gap-6">
-        <AvatarUpload
-          src={profile?.avatarUrl ? `${import.meta.env.VITE_API_BASE_URL?.replace('/api', '')}${profile.avatarUrl}` : undefined}
-          name={fullName}
-          size="lg"
-          onFileChange={async (file) => {
-            try {
-              await profileService.uploadAvatar(file);
-              revalidator.revalidate();
-            } catch (error) {
-              if (error instanceof Error) {
-                toast.banner.error(t("profile.avatarUploadError"), {
-                  description: error.message,
-                });
+        {!isAdmin && (
+          <AvatarUpload
+            src={profile?.avatarUrl ? `${import.meta.env.VITE_API_BASE_URL?.replace('/api', '')}${profile.avatarUrl}` : undefined}
+            name={fullName}
+            size="lg"
+            onFileChange={async (file) => {
+              try {
+                await profileService.uploadAvatar(file);
+                revalidator.revalidate();
+              } catch (error) {
+                if (error instanceof Error) {
+                  toast.banner.error(t("profile.avatarUploadError"), {
+                    description: error.message,
+                  });
+                }
               }
-            }
-          }}
-        />
+            }}
+          />
+        )}
 
         <ProfileInfoBlock
           title={t("profile.personalInfo")}

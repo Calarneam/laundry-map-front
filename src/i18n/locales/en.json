@@ -205,6 +205,21 @@
       "confirming": "Confirming...",
       "cancel": "Cancel",
       "error": "Something went wrong"
+    },
+    "laundries": {
+      "title": "Pending laundries",
+      "empty": "No laundries pending validation.",
+      "viewDetails": "View details",
+      "backToList": "Back to list",
+      "submittedOn": "Submitted on",
+      "validate": "Validate",
+      "refuse": "Refuse",
+      "fetchError": "Failed to load laundries.",
+      "success": {
+        "validated": "Laundry validated.",
+        "refused": "Laundry refused."
+      },
+      "updateError": "Something went wrong."
     }
   },
   "api": {

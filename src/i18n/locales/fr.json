@@ -205,6 +205,21 @@
       "confirming": "Confirmation en cours...",
       "cancel": "Annuler",
       "error": "Une erreur est survenue"
+    },
+    "laundries": {
+      "title": "Laveries en attente",
+      "empty": "Aucune laverie en attente de validation.",
+      "viewDetails": "Voir les détails",
+      "backToList": "Retour à la liste",
+      "submittedOn": "Soumise le",
+      "validate": "Valider",
+      "refuse": "Refuser",
+      "fetchError": "Impossible de charger la liste des laveries.",
+      "success": {
+        "validated": "Laverie validée.",
+        "refused": "Laverie refusée."
+      },
+      "updateError": "Une erreur est survenue."
     }
   },
   "api": {
