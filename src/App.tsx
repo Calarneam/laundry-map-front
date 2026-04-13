@@ -15,6 +15,7 @@ import Profile from './pages/Profile';
 import { requireAuth, requireRole, guestOnly } from './middleware/auth';
 import { profileLoader } from './loaders/profile.loader';
 import Dashboard from './pages/pros/Dashboard';
+import { dashboardProLoader } from './loaders/dashboard-pro.loader';
 
 const router = createBrowserRouter([
   {
@@ -39,7 +40,7 @@ const router = createBrowserRouter([
         children: [
           { path: ROUTES.PROFESSIONAL.DASHBOARD,
             Component: Dashboard,
-            loader: profileLoader,
+            loader: dashboardProLoader,
           },
         ],
       },

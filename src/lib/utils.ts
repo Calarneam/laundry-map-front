@@ -17,3 +17,9 @@ export function getUserRolesFromCookie(): UserRole[] {
 export function hasRole(role: UserRole): boolean {
   return getUserRolesFromCookie().includes(role)
 }
+
+export function formatDate(iso: string | null) {
+  if (!iso) return "—";
+  const [y, m, d] = iso.split("-");
+  return `${d}/${m}/${y}`;
+}

@@ -1,28 +1,14 @@
-// ToDo : 
-// - Faire en sorte que les boutons se desactive en fonction du statut de la laverie
-// - Changer la couleur du hover de 'Gerer Fermeture'
-
-
-import { MapPin, Star, Trash2, CheckCircle, Clock } from "lucide-react"
+import { MapPin, Star, Trash2, CheckCircle, Clock, XCircle } from "lucide-react"
 import { useTranslation } from "react-i18next"
-import { cn } from "@/lib/utils"
+import { cn, formatDate } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import type { ProLaundry } from "@/services/pro.service"
 
-export type LaundryValidationStatus = "validated" | "pending"
-
-export type ClosureState = "none" | "active" | "disabled"
+export type { ClosureState } from "@/services/pro.service"
 
 export interface LaundryCardProProps {
-  name: string
-  address: string
-  rating?: number
-  reviewCount?: number
-  validationStatus: LaundryValidationStatus
-  createdAt: string
-  updatedAt: string
-  closureBanner?: string
-  closureState?: ClosureState
+  laundry: ProLaundry
   onEdit?: () => void
   onClosure?: () => void
   onDelete?: () => void
@@ -30,15 +16,7 @@ export interface LaundryCardProProps {
 }
 
 export function LaundryCardPro({
-  name,
-  address,
-  rating,
-  reviewCount,
-  validationStatus,
-  createdAt,
-  updatedAt,
-  closureBanner,
-  closureState = "none",
+  laundry,
   onEdit,
   onClosure,
   onDelete,
@@ -46,13 +24,29 @@ export function LaundryCardPro({
 }: LaundryCardProProps) {
   const { t } = useTranslation()
 
-  const badgeVariant = validationStatus === "validated" ? "default" : "secondary"
-  const BadgeIcon = validationStatus === "validated" ? CheckCircle : Clock
-  const badgeLabel = validationStatus === "validated"
-    ? t("professional.dashboard.laundryCard.validated")
-    : t("professional.dashboard.laundryCard.pending")
+  const closureState = laundry.closureState ?? "none"
+  const isClosureDisabled = laundry.status === "pending"
 
-  const hasRating = rating != null && reviewCount != null
+  const badgeVariant =
+    laundry.status === "validated"
+      ? "default"
+      : laundry.status === "refused"
+        ? "destructive"
+        : "secondary"
+  const BadgeIcon =
+    laundry.status === "validated"
+      ? CheckCircle
+      : laundry.status === "refused"
+        ? XCircle
+        : Clock
+  const badgeLabel =
+    laundry.status === "validated"
+      ? t("professional.dashboard.laundryCard.validated")
+      : laundry.status === "refused"
+        ? t("professional.dashboard.laundryCard.refused")
+        : t("professional.dashboard.laundryCard.pending")
+
+  const hasRating = laundry.rating != null && laundry.reviewCount != null
 
   return (
     <article
@@ -61,7 +55,7 @@ export function LaundryCardPro({
         className
       )}
     >
-      {closureBanner && (
+      {laundry.closureBanner && (
         <div
           className={cn(
             "absolute top-0 left-1/2 max-w-[min(100%,calc(100%-0.5rem))] -translate-x-1/2 bg-destructive",
@@ -77,7 +71,7 @@ export function LaundryCardPro({
               "truncate whitespace-nowrap"
             )}
           >
-            {closureBanner}
+            {laundry.closureBanner}
           </span>
         </div>
       )}
@@ -102,12 +96,14 @@ export function LaundryCardPro({
 
           <div className="flex flex-col gap-1 mt-1">
             <h3 className="text-lg font-bold leading-tight text-slate-900 dark:text-card-foreground truncate">
-              {name}
+              {laundry.establishmentName}
             </h3>
 
             <div className="flex items-center gap-0.5 text-xs font-medium text-slate-500">
               <MapPin className="size-3.5 shrink-0" />
-              <span className="truncate">{address}</span>
+              <span className="truncate">
+                {laundry.address?.fullAddress ?? ""}
+              </span>
             </div>
 
             <div className="flex items-center gap-1 text-sm">
@@ -115,9 +111,9 @@ export function LaundryCardPro({
                 <>
                   <Star className="size-4 fill-yellow-400 text-yellow-400" />
                   <span className="font-bold text-slate-700 dark:text-card-foreground">
-                    {rating}
+                    {laundry.rating}
                   </span>
-                  <span className="text-slate-400">({reviewCount})</span>
+                  <span className="text-slate-400">({laundry.reviewCount})</span>
                 </>
               ) : (
                 <span className="text-sm text-slate-400">
@@ -128,9 +124,13 @@ export function LaundryCardPro({
           </div>
 
           <p className="text-xs text-slate-400 mt-0.5">
-            {t("professional.dashboard.laundryCard.createdAt", { date: createdAt })}
+            {t("professional.dashboard.laundryCard.createdAt", {
+              date: formatDate(laundry.addedDate),
+            })}
             {" • "}
-            {t("professional.dashboard.laundryCard.updatedAt", { date: updatedAt })}
+            {t("professional.dashboard.laundryCard.updatedAt", {
+              date: formatDate(laundry.updatedAt),
+            })}
           </p>
         </div>
 
@@ -145,19 +145,21 @@ export function LaundryCardPro({
           </Button>
 
           <Button
-            variant={closureState === "active" ? "outline" : "ghost"}
+            variant={closureState === "active" && !isClosureDisabled ? "outline" : "ghost"}
             size="sm"
             className={cn(
               "h-9 flex-1 text-xs font-medium",
-              closureState === "active" &&
+              !isClosureDisabled &&
+                closureState === "active" &&
                 "border-orange-500 bg-orange-50 text-orange-600 hover:bg-orange-100 hover:text-orange-600 dark:bg-orange-950 dark:text-orange-400",
-              closureState === "disabled" &&
+              isClosureDisabled &&
                 "bg-slate-50 text-slate-400 dark:bg-slate-800 dark:text-slate-500",
-              closureState === "none" &&
-                "bg-destructive-foreground text-destructive hover:bg-destructive-foreground/90 hover:text-destructive dark:bg-destructive-950 dark:text-destructive-title"
+              !isClosureDisabled &&
+                closureState === "none" &&
+                "bg-destructive-foreground text-destructive hover:bg-red-100 hover:text-destructive dark:bg-destructive-950 dark:text-destructive-title"
             )}
             onClick={onClosure}
-            disabled={closureState === "disabled"}
+            disabled={isClosureDisabled}
           >
             {closureState === "none"
               ? t("professional.dashboard.laundryCard.manageClosure")

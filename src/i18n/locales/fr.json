@@ -248,6 +248,7 @@
       "laundryCard": {
         "validated": "Validé",
         "pending": "Validation en attente",
+        "refused": "Refusée",
         "noRatings": "Aucun avis",
         "createdAt": "Créée le {{date}}",
         "updatedAt": "Modifiée le {{date}}",
