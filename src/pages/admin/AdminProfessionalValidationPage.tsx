@@ -23,7 +23,6 @@ export function AdminProfessionalValidationPage() {
 
     const fetchProfessionals = useCallback(async () => {
         try {
-            setIsLoading(true);
             const data = await adminProService.getPendingProfessionals();
             setProfessionals(data);
         } catch {
