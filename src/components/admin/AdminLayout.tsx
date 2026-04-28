@@ -2,7 +2,6 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { TopAppBar } from '@/components/ui/top-app-bar';
-import { Badge } from '@/components/ui/badge';
 import { adminProService, type AdminStats } from '@/services/admin-pro.service';
 import { ROUTES } from '@/routes';
 
@@ -28,7 +27,7 @@ export function AdminLayout({ children, activeTab = 'professionals' }: AdminLayo
     const tabItems = [
         { value: 'professionals', labelKey: 'admin.layout.tabs.professionals', count: stats.pendingPros },
         { value: 'laundries', labelKey: 'admin.layout.tabs.laundries', count: stats.pendingLaundries },
-        { value: 'notifications', labelKey: 'admin.layout.tabs.reports', count: stats.reports, hasPill: true },
+        { value: 'notifications', labelKey: 'admin.layout.tabs.reports', count: stats.reports },
     ];
 
     return (
@@ -49,15 +48,9 @@ export function AdminLayout({ children, activeTab = 'professionals' }: AdminLayo
                             <span className={isActive ? 'text-primary' : 'text-gray-400'}>
                                 {t(item.labelKey)}
                             </span>
-                            {item.hasPill ? (
-                                <Badge className="text-[11px] font-bold rounded-full px-2 min-w-5">
-                                    {item.count}
-                                </Badge>
-                            ) : (
-                                <span className={`text-[11px] font-bold leading-none ${isActive ? 'text-primary' : 'text-gray-400'}`}>
-                                    {item.count}
-                                </span>
-                            )}
+                            <span className={`text-[11px] font-bold leading-none ${isActive ? 'text-primary' : 'text-gray-400'}`}>
+                                {item.count}
+                            </span>
                         </button>
                     );
                 })}

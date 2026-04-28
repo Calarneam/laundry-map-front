@@ -1,11 +1,9 @@
-import { WashingMachine } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { TopAppBar } from "@/components/ui/top-app-bar";
-import { MachineBadge } from "@/components/ui/machine-badge";
-import { Field, FieldLabel, FieldError } from "@/components/ui/field";
+import { Field, FieldLabel, FieldError, FormError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -13,10 +11,10 @@ import { SeparatorWithText } from "@/components/ui/separator-with-text";
 import { ButtonGoogle } from "@/components/ui/button-google";
 import { ROUTES } from "@/routes";
 import { authService } from "@/services/auth.service";
-import { toast } from "@/components/ui/sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { API_BASE_URL } from "@/services/api";
 import { getUserRolesFromCookie } from "@/lib/utils";
+import { translateApiError } from "@/lib/translateApiError";
 
 export interface ILoginFormData {
   email: string;
@@ -31,24 +29,21 @@ function Login() {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors, isValid },
   } = useForm<ILoginFormData>({ mode: "onChange" });
 
-  // Afficher l'erreur Google si redirigé avec ?error=
   useEffect(() => {
     const googleError = searchParams.get("error");
     if (googleError) {
-      toast.banner.error(t('auth.login.googleError'));
+      setError("root", { message: t('auth.login.googleError') });
     }
-  }, [searchParams, t]);
+  }, [searchParams, t, setError]);
 
   const onSubmit = async (data: ILoginFormData) => {
     setIsLoading(true);
     try {
       await authService.login(data);
-      toast.banner.success(t('auth.login.success'), {
-        description: t('auth.login.successDescription'),
-      });
       const roles = getUserRolesFromCookie();
       if (roles.includes("ROLE_ADMIN")) {
         navigate(ROUTES.ADMIN.PROFESSIONALS);
@@ -59,8 +54,8 @@ function Login() {
         navigate(ROUTES.HOME);
       }
     } catch (error) {
-      toast.banner.error(t('auth.login.error'), {
-        description: error instanceof Error ? t(error.message) : t('auth.login.errorDescription'),
+      setError("root", {
+        message: translateApiError(t, error, "auth.login.errorDescription"),
       });
     } finally {
       setIsLoading(false);
@@ -73,16 +68,9 @@ function Login() {
 
   return (
     <>
-      {isLoading && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-          <Spinner className="size-10 text-primary" />
-        </div>
-      )}
-      <TopAppBar title="LaundryMap" />
-      <MachineBadge Icon={WashingMachine} status="available" showStatusLabel={false} />
+      <TopAppBar title={t('auth.login.title')} />
       <main className="flex flex-col items-center justify-start gap-4">
                 <div className="flex flex-col items-center justify-center gap-2">
-                    <h1 className="text-3xl font-bold">{t('auth.login.title')}</h1>
                     <p className="text-muted-foreground text-center">
                         {t('auth.login.description')}
                     </p>
@@ -111,9 +99,11 @@ function Login() {
                       {t('auth.login.forgotPassword')}
                     </Link>
                   </div>
-                  <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid}>
-                    {t('auth.form.submitLogin')}
+                  {errors.root && <FormError>{errors.root.message}</FormError>}
+                  <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid || isLoading}>
+                    {isLoading ? <Spinner className="size-4" /> : t('auth.form.submitLogin')}
                   </Button>
+
                 </form>
 
                 <div className="flex flex-col items-center justify-center w-full">

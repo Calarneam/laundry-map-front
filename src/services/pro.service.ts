@@ -49,6 +49,7 @@ export interface CreateLaundryPayload {
   machines: { type: string; capacity: number; price: number; duration: number }[];
   openingHours: { day: string; startTime: string; endTime: string }[];
   isOpenTwentyFourSeven: boolean;
+  keepPhotoIds?: number[];
 }
 
 export interface ExceptionalClosure {
@@ -107,17 +108,20 @@ export const proService = {
     return response.json();
   },
 
-  updateLaundry: async (id: number, payload: CreateLaundryPayload, photos: File[]): Promise<{ message: string; laundry: ProLaundry }> => {
-    if (photos.length === 0) {
+  updateLaundry: async (id: number, payload: CreateLaundryPayload, newPhotos: File[], keepPhotoIds?: number[]): Promise<{ message: string; laundry: ProLaundry }> => {
+    const hasPhotoChanges = newPhotos.length > 0 || keepPhotoIds !== undefined;
+
+    if (!hasPhotoChanges) {
       return apiFetch(`/pro/laundries/${id}`, {
         method: "PUT",
         body: JSON.stringify(payload),
       });
     }
 
+    const payloadWithKeep = keepPhotoIds !== undefined ? { ...payload, keepPhotoIds } : payload;
     const formData = new FormData();
-    formData.append("data", JSON.stringify(payload));
-    photos.forEach((photo) => formData.append("photos[]", photo));
+    formData.append("data", JSON.stringify(payloadWithKeep));
+    newPhotos.forEach((photo) => formData.append("photos[]", photo));
 
     const response = await fetch(`${API_BASE_URL}/pro/laundries/${id}`, {
       method: "PUT",

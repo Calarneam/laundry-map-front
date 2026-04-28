@@ -1,22 +1,21 @@
 import { useState } from "react";
-import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
+import { useForm, useWatch, Controller, type SubmitHandler } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Field, FieldLabel, FieldError, FieldSet, FieldLegend } from "@/components/ui/field";
+import { Field, FieldLabel, FieldError, FieldSet, FieldLegend, FormError } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordStrengthIndicator } from "@/components/ui/password-strength-indicator";
 import { Spinner } from "@/components/ui/spinner";
-import { MachineBadge } from "@/components/ui/machine-badge";
-import { Store } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { ROUTES } from "@/routes";
 import { authService } from "@/services/auth.service";
-import { toast } from "@/components/ui/sonner";
 import { TopAppBar } from "@/components/ui/top-app-bar";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ButtonGoogle } from "@/components/ui/button-google";
 import { SeparatorWithText } from "@/components/ui/separator-with-text";
 import { API_BASE_URL } from "@/services/api";
+import { translateApiError } from "@/lib/translateApiError";
 
 export interface IRegisterProfessionalFormData {
     firstName: string;
@@ -31,6 +30,7 @@ export interface IRegisterProfessionalFormData {
     country: string;
     siren: string;
     codeApe: string;
+    acceptTerms: boolean;
 }
 
 function RegisterProfessional() {
@@ -50,8 +50,10 @@ function RegisterProfessional() {
         handleSubmit,
         control,
         setValue,
+        setError,
+        clearErrors,
         formState: { errors, isValid },
-    } = useForm<IRegisterProfessionalFormData>({ mode: "onChange" });
+    } = useForm<IRegisterProfessionalFormData>({ mode: "onChange", defaultValues: { acceptTerms: false } });
     const passwordValue = useWatch({ control, name: "password", defaultValue: "" });
 
     const handleSirenLookup = async (rawSiren: string) => {
@@ -86,23 +88,18 @@ function RegisterProfessional() {
 
     const onSubmit: SubmitHandler<IRegisterProfessionalFormData> = async (data) => {
         setIsLoading(true);
+        clearErrors("root");
         try {
-          const result = await authService.registerProfessional({
+          await authService.registerProfessional({
               ...data,
               siren: data.siren.replace(/\s/g, ""),
               codeApe: data.codeApe.trim().toUpperCase(),
           });
-          toast.banner.success(t('auth.register.success'), {
-            description: t(result.message),
-            duration: 10000,
-          });
           navigate(ROUTES.LOGIN);
         } catch (error) {
-            if (error instanceof Error) {
-                toast.banner.error(t('auth.register.error'), {
-                    description: error.message,
-                });
-            }
+            setError("root", {
+                message: translateApiError(t, error, "auth.register.errorDescription"),
+            });
         } finally {
           setIsLoading(false);
         }
@@ -110,17 +107,10 @@ function RegisterProfessional() {
 
     return (
         <>
-            <TopAppBar showBack onBack={() => navigate(ROUTES.LOGIN)} title={t('app.title')} />
-            <MachineBadge Icon={Store} status="available" showStatusLabel={false} />
-            <div className="relative w-full h-screen flex flex-col items-center justify-start">
-                {isLoading && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-                        <Spinner className="size-10 text-primary" />
-                    </div>
-                )}
+            <TopAppBar showBack onBack={() => navigate(ROUTES.LOGIN)} title={t('auth.register.tilteProfessional')} />
+            <div className="relative w-full flex flex-col items-center justify-start">
                 <main className="container flex flex-col items-center justify-start gap-4">
                     <div className="flex flex-col items-center justify-center gap-2">
-                        <h1 className="text-3xl font-bold">{t("auth.register.tilteProfessional")}</h1>
                         <p className="text-muted-foreground text-center">
                             {t("auth.register.description")}
                         </p>
@@ -369,15 +359,41 @@ function RegisterProfessional() {
 
                         <PasswordStrengthIndicator value={passwordValue} />
 
-                        <p className="text-xs text-muted-foreground text-center">
-                            {t('auth.register.termsPrefix')}{" "}
-                            <Link to={ROUTES.TERMS_OF_SERVICE} className="underline hover:text-foreground">
-                                {t('auth.register.termsLink')}
-                            </Link>
-                        </p>
+                        <Controller
+                            name="acceptTerms"
+                            control={control}
+                            rules={{ required: t('auth.login.acceptTermsError') }}
+                            render={({ field }) => (
+                                <div className="flex flex-col gap-1">
+                                    <div className="flex items-center gap-2">
+                                        <Checkbox
+                                            id="acceptTerms"
+                                            checked={field.value}
+                                            onCheckedChange={field.onChange}
+                                            aria-invalid={!!errors.acceptTerms}
+                                        />
+                                        <label htmlFor="acceptTerms" className="text-sm text-muted-foreground leading-snug cursor-pointer select-none">
+                                            {t('auth.login.acceptTermsPrefix')}{" "}
+                                            <Link to={ROUTES.TERMS_OF_SERVICE} className="text-primary underline underline-offset-2 hover:text-primary/80">
+                                                {t('auth.login.acceptTermsCgu')}
+                                            </Link>
+                                            {" "}{t('auth.login.acceptTermsAnd')}{" "}
+                                            <Link to={ROUTES.TERMS_OF_SALE} className="text-primary underline underline-offset-2 hover:text-primary/80">
+                                                {t('auth.login.acceptTermsCgv')}
+                                            </Link>
+                                        </label>
+                                    </div>
+                                    {errors.acceptTerms && (
+                                        <p className="text-xs text-destructive">{errors.acceptTerms.message}</p>
+                                    )}
+                                </div>
+                            )}
+                        />
 
-                        <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid}>
-                            {t("auth.form.submitRegister")}
+                        {errors.root && <FormError>{errors.root.message}</FormError>}
+
+                        <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid || isLoading}>
+                            {isLoading ? <Spinner className="size-4" /> : t("auth.form.submitRegister")}
                         </Button>
                     </form>
 

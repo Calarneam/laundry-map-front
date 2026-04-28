@@ -59,6 +59,11 @@ import { ModalDirections } from "@/components/ui/modal-directions";
 import { BottomNavBar, type NavTab } from "@/components/ui/bottom-nav-bar";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 import { BackButton } from "@/components/ui/back-button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Breadcrumb } from "@/components/ui/breadcrumb";
+import { FormError } from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
+import { Heart, Search } from "lucide-react";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
     return (
@@ -76,7 +81,7 @@ function ComponentsLibrary() {
     const [favorite, setFavorite] = useState(true);
     const [profileName, setProfileName] = useState("Alex Johnson");
     const [profileEmail, setProfileEmail] = useState("alex.johnson@example.com");
-    const [appearance, setAppearance] = useState<AppearanceMode>("auto");
+    const [appearance, setAppearance] = useState<AppearanceMode>("system");
     const [showDeleteComment, setShowDeleteComment] = useState(false);
     const [showDeleteAccount, setShowDeleteAccount] = useState(false);
     const [showReport, setShowReport] = useState(false);
@@ -271,11 +276,18 @@ function ComponentsLibrary() {
                 </Section>
 
                 {/* SKELETON */}
-                <Section title="Skeleton">
+                <Section title="Skeleton (shimmer)">
                     <div className="flex flex-col gap-2">
                         <Skeleton className="h-4 w-64" />
                         <Skeleton className="h-4 w-48" />
                         <Skeleton className="h-10 w-64 rounded-lg" />
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <Skeleton className="size-12 rounded-full" />
+                        <div className="flex flex-col gap-2">
+                            <Skeleton className="h-3.5 w-40" />
+                            <Skeleton className="h-3 w-24" />
+                        </div>
                     </div>
                 </Section>
 
@@ -777,6 +789,51 @@ function ComponentsLibrary() {
 
                 <Section title="BackButton">
                     <BackButton onClick={() => {}} />
+                </Section>
+
+                {/* EMPTY STATE */}
+                <Section title="EmptyState">
+                    <div className="w-full max-w-md rounded-2xl border border-border bg-card">
+                        <EmptyState
+                            icon={<Heart className="size-6" />}
+                            title="Aucun favori pour l'instant"
+                            description="Les laveries que vous ajoutez à vos favoris apparaîtront ici."
+                            action={<Button variant="default">Explorer la carte</Button>}
+                        />
+                    </div>
+                    <div className="w-full max-w-md rounded-2xl border border-border bg-card">
+                        <EmptyState
+                            size="sm"
+                            icon={<Search className="size-6" />}
+                            title="Aucun résultat"
+                            description="Essayez d'élargir votre recherche."
+                        />
+                    </div>
+                </Section>
+
+                {/* BREADCRUMB */}
+                <Section title="Breadcrumb">
+                    <Breadcrumb
+                        items={[
+                            { label: "Accueil", href: "/" },
+                            { label: "Admin", href: "/admin" },
+                            { label: "Professionnels" },
+                        ]}
+                    />
+                </Section>
+
+                {/* FORM ERROR */}
+                <Section title="FormError">
+                    <div className="w-full max-w-md">
+                        <FormError>Identifiants incorrects. Veuillez réessayer.</FormError>
+                    </div>
+                </Section>
+
+                {/* SPINNER */}
+                <Section title="Spinner">
+                    <Spinner />
+                    <Spinner className="size-6" />
+                    <Button disabled><Spinner className="size-4" /></Button>
                 </Section>
 
                 <Section title="ModalDirections">

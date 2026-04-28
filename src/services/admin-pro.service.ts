@@ -13,7 +13,14 @@ export interface PendingLaundry {
     description: string | null;
     addedDate: string | null;
     updatedAt: string | null;
-    address: { street: string | null; zipCode: number | null; city: string | null } | null;
+    wiLineReference: number | null;
+    isOpenTwentyFourSeven: boolean;
+    address: {
+        street: string | null;
+        zipCode: number | null;
+        city: string | null;
+        country: string | null;
+    } | null;
     professional: {
         id: number;
         companyName: string;
@@ -22,6 +29,21 @@ export interface PendingLaundry {
         lastName: string;
         email: string;
     };
+    services: string[];
+    machines: {
+        id: number;
+        type: 'washer' | 'dryer';
+        capacity: number;
+        price: string;
+        duration: number;
+    }[];
+    openingHours: {
+        id: number;
+        day: string;
+        startTime: string;
+        endTime: string;
+    }[];
+    photos: { id: number; url: string; name: string }[];
 }
 
 export interface ProfessionalPending {
@@ -68,10 +90,10 @@ export const adminProService = {
         return apiFetch('/admin/laundries/pending', { method: 'GET' });
     },
 
-    async updateLaundryStatus(laundryId: number, status: 'validated' | 'refused') {
+    async updateLaundryStatus(laundryId: number, status: 'validated' | 'refused', reason?: string) {
         return apiFetch(`/admin/laundries/${laundryId}/status`, {
             method: 'PATCH',
-            body: JSON.stringify({ status }),
+            body: JSON.stringify({ status, reason }),
         });
     },
 };

@@ -27,6 +27,7 @@ export const ROUTES = {
     LAUNDRIES: '/admin/laundries',
   },
   TERMS_OF_SERVICE: '/terms',
+  TERMS_OF_SALE: '/cgv',
   COMPONENTS_LIBRARY: '/components-library',
   NOT_FOUND: '*',
 } as const;
