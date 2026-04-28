@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useForm, useWatch, type SubmitHandler } from "react-hook-form";
+import { useForm, useWatch, Controller, type SubmitHandler } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import { ROUTES } from "@/routes";
 import { authService } from "@/services/auth.service";
 import { toast } from "@/components/ui/sonner";
 import { TopAppBar } from "@/components/ui/top-app-bar";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ButtonGoogle } from "@/components/ui/button-google";
 import { SeparatorWithText } from "@/components/ui/separator-with-text";
 import { API_BASE_URL } from "@/services/api";
@@ -31,6 +32,7 @@ export interface IRegisterProfessionalFormData {
     country: string;
     siren: string;
     codeApe: string;
+    acceptTerms: boolean;
 }
 
 function RegisterProfessional() {
@@ -51,7 +53,7 @@ function RegisterProfessional() {
         control,
         setValue,
         formState: { errors, isValid },
-    } = useForm<IRegisterProfessionalFormData>({ mode: "onChange" });
+    } = useForm<IRegisterProfessionalFormData>({ mode: "onChange", defaultValues: { acceptTerms: false } });
     const passwordValue = useWatch({ control, name: "password", defaultValue: "" });
 
     const handleSirenLookup = async (rawSiren: string) => {
@@ -369,12 +371,36 @@ function RegisterProfessional() {
 
                         <PasswordStrengthIndicator value={passwordValue} />
 
-                        <p className="text-xs text-muted-foreground text-center">
-                            {t('auth.register.termsPrefix')}{" "}
-                            <Link to={ROUTES.TERMS_OF_SERVICE} className="underline hover:text-foreground">
-                                {t('auth.register.termsLink')}
-                            </Link>
-                        </p>
+                        <Controller
+                            name="acceptTerms"
+                            control={control}
+                            rules={{ required: t('auth.login.acceptTermsError') }}
+                            render={({ field }) => (
+                                <div className="flex flex-col gap-1">
+                                    <div className="flex items-center gap-2">
+                                        <Checkbox
+                                            id="acceptTerms"
+                                            checked={field.value}
+                                            onCheckedChange={field.onChange}
+                                            aria-invalid={!!errors.acceptTerms}
+                                        />
+                                        <label htmlFor="acceptTerms" className="text-sm text-muted-foreground leading-snug cursor-pointer select-none">
+                                            {t('auth.login.acceptTermsPrefix')}{" "}
+                                            <Link to={ROUTES.TERMS_OF_SERVICE} className="text-primary underline underline-offset-2 hover:text-primary/80">
+                                                {t('auth.login.acceptTermsCgu')}
+                                            </Link>
+                                            {" "}{t('auth.login.acceptTermsAnd')}{" "}
+                                            <Link to={ROUTES.TERMS_OF_SALE} className="text-primary underline underline-offset-2 hover:text-primary/80">
+                                                {t('auth.login.acceptTermsCgv')}
+                                            </Link>
+                                        </label>
+                                    </div>
+                                    {errors.acceptTerms && (
+                                        <p className="text-xs text-destructive">{errors.acceptTerms.message}</p>
+                                    )}
+                                </div>
+                            )}
+                        />
 
                         <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid}>
                             {t("auth.form.submitRegister")}

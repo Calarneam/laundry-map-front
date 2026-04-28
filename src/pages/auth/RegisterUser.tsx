@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch, Controller } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { ButtonGoogle } from "@/components/ui/button-google";
 import { SeparatorWithText } from "@/components/ui/separator-with-text";
@@ -15,6 +15,7 @@ import { authService } from "@/services/auth.service";
 import { toast } from "@/components/ui/sonner";
 import { API_BASE_URL } from "@/services/api";
 import { TopAppBar } from "@/components/ui/top-app-bar";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export interface IRegisterFormData {
     firstName: string;
@@ -22,6 +23,7 @@ export interface IRegisterFormData {
     email: string;
     password: string;
     confirmPassword: string;
+    acceptTerms: boolean;
 };
 
 function RegisterUser() {
@@ -33,7 +35,7 @@ function RegisterUser() {
         handleSubmit,
         control,
         formState: { errors, isValid },
-    } = useForm<IRegisterFormData>({ mode: "onChange" });
+    } = useForm<IRegisterFormData>({ mode: "onChange", defaultValues: { acceptTerms: false } });
 
     const passwordValue = useWatch({ control, name: "password", defaultValue: "" });
 
@@ -179,12 +181,36 @@ function RegisterUser() {
                         {/* Indicateur de force */}
                         <PasswordStrengthIndicator value={passwordValue} />
 
-                        <p className="text-xs text-muted-foreground text-center">
-                            {t('auth.register.termsPrefix')}{" "}
-                            <Link to={ROUTES.TERMS_OF_SERVICE} className="underline hover:text-foreground">
-                                {t('auth.register.termsLink')}
-                            </Link>
-                        </p>
+                        <Controller
+                            name="acceptTerms"
+                            control={control}
+                            rules={{ required: t('auth.login.acceptTermsError') }}
+                            render={({ field }) => (
+                                <div className="flex flex-col gap-1">
+                                    <div className="flex items-center gap-2">
+                                        <Checkbox
+                                            id="acceptTerms"
+                                            checked={field.value}
+                                            onCheckedChange={field.onChange}
+                                            aria-invalid={!!errors.acceptTerms}
+                                        />
+                                        <label htmlFor="acceptTerms" className="text-sm text-muted-foreground leading-snug cursor-pointer select-none">
+                                            {t('auth.login.acceptTermsPrefix')}{" "}
+                                            <Link to={ROUTES.TERMS_OF_SERVICE} className="text-primary underline underline-offset-2 hover:text-primary/80">
+                                                {t('auth.login.acceptTermsCgu')}
+                                            </Link>
+                                            {" "}{t('auth.login.acceptTermsAnd')}{" "}
+                                            <Link to={ROUTES.TERMS_OF_SALE} className="text-primary underline underline-offset-2 hover:text-primary/80">
+                                                {t('auth.login.acceptTermsCgv')}
+                                            </Link>
+                                        </label>
+                                    </div>
+                                    {errors.acceptTerms && (
+                                        <p className="text-xs text-destructive">{errors.acceptTerms.message}</p>
+                                    )}
+                                </div>
+                            )}
+                        />
 
                         <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid}>
                             {t('auth.form.submitRegister')}
