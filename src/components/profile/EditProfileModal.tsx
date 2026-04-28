@@ -13,7 +13,8 @@ import { toast } from "@/components/ui/sonner";
 import { useForm } from "react-hook-form";
 import { Spinner } from "../ui/spinner";
 import type { User, UpdateUserProfilePayload } from "@/types/user";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel, FormError } from "@/components/ui/field";
+import { translateApiError } from "@/lib/translateApiError";
 
 interface EditProfileModalProps {
   isOpen: boolean;
@@ -36,6 +37,8 @@ export function EditProfileModal({
     register,
     handleSubmit,
     reset,
+    setError,
+    clearErrors,
     formState: { errors, isSubmitting },
   } = useForm<UpdateUserProfilePayload>({
     defaultValues: {
@@ -50,22 +53,21 @@ export function EditProfileModal({
         firstName: user.firstName,
         lastName: user.lastName,
       });
+      clearErrors("root");
     }
-  }, [isOpen, isEditableUser, user, reset]);
+  }, [isOpen, isEditableUser, user, reset, clearErrors]);
 
   const onSubmit = async (data: UpdateUserProfilePayload) => {
+    clearErrors("root");
     try {
       const result = await profileService.updateProfile(data);
       toast.banner.success(t(result.message));
       onSuccess();
       onClose();
     } catch (error) {
-      if (error instanceof Error) {
-        const message = error.message;
-        toast.banner.error(t("profile.updateError"), {
-          description: t(message),
-        });
-      }
+      setError("root", {
+        message: translateApiError(t, error, "profile.updateError"),
+      });
     }
   };
 
@@ -98,6 +100,7 @@ export function EditProfileModal({
             />
             <FieldError>{errors.lastName?.message}</FieldError>
           </Field>
+          {errors.root && <FormError>{errors.root.message}</FormError>}
           <div className="mt-6 flex w-full flex-col gap-3">
             <Button
               type="submit"

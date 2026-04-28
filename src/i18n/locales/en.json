@@ -3,6 +3,15 @@
     "title": "Laundry Map",
     "comingSoon": "Coming soon..."
   },
+  "home": {
+    "title": "Explore",
+    "subtitle": "Find a laundry near you",
+    "searchPlaceholder": "Search for a laundry...",
+    "nearbyTitle": "Nearby laundries",
+    "nearbyEmpty": "No laundry found nearby.",
+    "mapComingSoon": "The interactive map is coming soon.",
+    "cta": "Soon, find and track your machines in real time."
+  },
   "accessibility": {
     "videoBackground": "Background video showing an automatic laundry facility",
     "skipToMainContent": "Skip to main content"
@@ -11,6 +20,12 @@
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete"
+  },
+  "appearance": {
+    "label": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Auto"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -239,11 +254,11 @@
     },
     "messages": {
       "account_deleted": "All your personal data has been deleted.",
-      "missing_fields": "Missing fields",
+      "missing_fields": "Some fields are missing",
       "email_already_used": "This email is already used",
       "siren_not_found_or_already_used": "The SIREN was not found or is already used",
-      "professional_pending_validation": "The professional is pending validation",
-      "user_created_successfully": "The user has been created successfully",
+      "professional_pending_validation": "Your professional account is pending validation",
+      "user_created_successfully": "Account created successfully",
       "logout_successfully": "Logout successful",
       "account_banned": "Your account has been banned",
       "profile_updated": "Profile updated",
@@ -266,6 +281,31 @@
       "invalid_laundromat_closure": "The laundry opening hours are invalid",
       "invalid_laundromat_equipment": "The machine information is invalid",
       "invalid_laundromat_media": "The laundry media is invalid"
+      "invalid_credentials": "Incorrect email or password",
+      "invalid_status": "Invalid status",
+      "reason_required_for_refusal": "A reason is required to refuse",
+      "professional_not_found": "Professional not found",
+      "professional_not_pending": "This professional is not pending validation",
+      "already_professional": "This account is already a professional",
+      "invalid_payload": "Invalid data",
+      "invalid_or_expired_token": "This link is invalid or has expired",
+      "reset_email_sent": "If an account exists, a reset email has been sent",
+      "password_reset_success": "Password reset successfully",
+      "forbidden": "Action not allowed",
+      "laundry_created": "Laundry created",
+      "laundry_updated": "Laundry updated",
+      "laundry_not_found": "Laundry not found",
+      "laundry_forbidden": "You do not have access to this laundry",
+      "laundromat_created": "Laundromat created",
+      "laundromat_updated": "Laundromat updated",
+      "laundromat_not_found": "Laundromat not found",
+      "invalid_schedule": "Invalid schedule",
+      "invalid_equipment_type": "Invalid equipment type",
+      "invalid_equipment": "Invalid equipment",
+      "invalid_photo": "Invalid photo",
+      "invalid_day": "Invalid day",
+      "invalid_time_format": "Invalid time format",
+      "unexpected_error": "An unexpected error occurred. Please try again."
     }
   },
   "profile": {

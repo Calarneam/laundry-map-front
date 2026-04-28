@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Star, MessageSquare, MapPin, Trash2, Plus, X, CalendarOff } from "lucide-react";
+import { Star, MessageSquare, MapPin, Trash2, Plus, X, CalendarOff, WashingMachine } from "lucide-react";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { EmptyState } from "@/components/ui/empty-state";
+import { ModalConfirmDelete } from "@/components/ui/modal-confirm-delete";
 import { toast } from "@/components/ui/sonner";
 import { proService, type ProLaundry, type ExceptionalClosure } from "@/services/pro.service";
 import { authService } from "@/services/auth.service";
@@ -15,24 +18,22 @@ import { cn } from "@/lib/utils";
 function StatusBadge({ status }: { status: ProLaundry["status"] }) {
   if (status === "validated") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-700">
+      <Badge className="bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-400">
         Validé
-        <span className="flex size-3.5 items-center justify-center rounded-full bg-green-500 text-white text-[9px]">✓</span>
-      </span>
+      </Badge>
     );
   }
   if (status === "pending") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-700">
-        Validation en attente
-        <span>🕐</span>
-      </span>
+      <Badge className="bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400">
+        En attente
+      </Badge>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-700">
+    <Badge variant="destructive">
       Refusé
-    </span>
+    </Badge>
   );
 }
 
@@ -106,28 +107,28 @@ function ExceptionalClosureModal({ laundryId, onClose }: ExceptionalClosureModal
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 px-0 pb-0">
       <div className="w-full max-w-lg rounded-t-3xl bg-background shadow-xl flex flex-col max-h-[85vh]">
-        <div className="flex items-center justify-between px-5 pt-5 pb-3">
+        <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-border">
           <h2 className="text-lg font-bold">Fermetures exceptionnelles</h2>
-          <button type="button" onClick={onClose} className="p-1 rounded-full hover:bg-muted cursor-pointer">
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fermer">
             <X className="size-5" />
-          </button>
+          </Button>
         </div>
 
-        <div className="flex-1 overflow-auto px-5 pb-5 flex flex-col gap-4">
-          <div className="rounded-2xl border border-border p-4 flex flex-col gap-3">
-            <p className="text-sm font-medium">Ajouter une fermeture</p>
+        <div className="flex-1 overflow-auto px-5 pb-5 flex flex-col gap-4 pt-4">
+          <div className="rounded-2xl border border-border bg-card p-4 flex flex-col gap-3">
+            <p className="text-sm font-semibold">Ajouter une fermeture</p>
             <div className="flex gap-3">
-              <div className="flex-1">
-                <label htmlFor="closure-start" className="text-xs text-muted-foreground mb-1 block">Du</label>
+              <div className="flex-1 flex flex-col gap-1">
+                <label htmlFor="closure-start" className="text-xs text-muted-foreground">Du</label>
                 <Input id="closure-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
               </div>
-              <div className="flex-1">
-                <label htmlFor="closure-end" className="text-xs text-muted-foreground mb-1 block">Au</label>
+              <div className="flex-1 flex flex-col gap-1">
+                <label htmlFor="closure-end" className="text-xs text-muted-foreground">Au</label>
                 <Input id="closure-end" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
               </div>
             </div>
-            <div>
-              <label htmlFor="closure-reason" className="text-xs text-muted-foreground mb-1 block">Motif (optionnel)</label>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="closure-reason" className="text-xs text-muted-foreground">Motif (optionnel)</label>
               <Input id="closure-reason" placeholder="Ex: Travaux, Congés..." value={reason} onChange={(e) => setReason(e.target.value)} />
             </div>
             <Button size="sm" onClick={handleAdd} disabled={submitting} className="w-full">
@@ -136,15 +137,20 @@ function ExceptionalClosureModal({ laundryId, onClose }: ExceptionalClosureModal
           </div>
 
           {isLoading ? (
-            <div className="flex justify-center py-4">
+            <div className="flex justify-center py-6">
               <Spinner className="size-6 text-primary" />
             </div>
           ) : closures.length === 0 ? (
-            <p className="text-center text-sm text-muted-foreground py-4">Aucune fermeture exceptionnelle.</p>
+            <EmptyState
+              icon={<CalendarOff className="size-6" />}
+              title="Aucune fermeture"
+              description="Vos fermetures exceptionnelles apparaîtront ici."
+              size="sm"
+            />
           ) : (
             <div className="flex flex-col gap-2">
               {closures.map((c) => (
-                <div key={c.id} className="flex items-center justify-between gap-3 rounded-xl border border-border p-3">
+                <div key={c.id} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3">
                   <div className="flex items-center gap-2 min-w-0">
                     <CalendarOff className="size-4 shrink-0 text-orange-500" />
                     <div className="min-w-0">
@@ -154,14 +160,16 @@ function ExceptionalClosureModal({ laundryId, onClose }: ExceptionalClosureModal
                       {c.reason && <p className="text-xs text-muted-foreground truncate">{c.reason}</p>}
                     </div>
                   </div>
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
                     onClick={() => handleDelete(c.id)}
                     disabled={deletingId === c.id}
-                    className="p-1 text-muted-foreground hover:text-destructive transition-colors cursor-pointer shrink-0"
+                    aria-label="Supprimer"
+                    className="text-muted-foreground hover:text-destructive shrink-0"
                   >
                     {deletingId === c.id ? <Spinner className="size-4" /> : <Trash2 className="size-4" />}
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -183,7 +191,7 @@ function ProLaundryCard({ laundry, onDeleted }: ProLaundryCardProps) {
   const addressStr = laundry.address
     ? `${laundry.address.zipCode} ${laundry.address.city}`
     : null;
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [showClosureModal, setShowClosureModal] = useState(false);
 
@@ -196,56 +204,36 @@ function ProLaundryCard({ laundry, onDeleted }: ProLaundryCardProps) {
     } catch {
       toast.banner.error("Une erreur est survenue.");
       setDeleting(false);
-      setConfirmDelete(false);
+    } finally {
+      setShowDeleteModal(false);
     }
   };
 
   return (
     <>
-      <article className="rounded-2xl bg-card shadow-sm overflow-hidden">
+      <article className="rounded-2xl bg-card border border-border shadow-sm overflow-hidden">
         <div className="p-4 flex flex-col gap-3">
           <div className="flex items-start justify-between gap-2">
             <StatusBadge status={laundry.status} />
-            {confirmDelete ? (
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground">Confirmer ?</span>
-                <button
-                  type="button"
-                  onClick={handleDelete}
-                  disabled={deleting}
-                  className="text-xs font-medium text-destructive hover:underline cursor-pointer"
-                >
-                  {deleting ? <Spinner className="size-3" /> : "Oui"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmDelete(false)}
-                  className="text-xs font-medium text-muted-foreground hover:underline cursor-pointer"
-                >
-                  Non
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                aria-label="Supprimer"
-                onClick={() => setConfirmDelete(true)}
-                className="p-1 text-muted-foreground hover:text-destructive transition-colors rounded cursor-pointer"
-              >
-                <Trash2 className="size-5" />
-              </button>
-            )}
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Supprimer"
+              onClick={() => setShowDeleteModal(true)}
+              className="text-muted-foreground hover:text-destructive"
+            >
+              <Trash2 className="size-4" />
+            </Button>
           </div>
 
           <div>
-            <h3 className="text-lg font-bold text-foreground">{laundry.establishmentName}</h3>
+            <h3 className="text-base font-bold text-foreground">{laundry.establishmentName}</h3>
             {addressStr && (
               <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
                 <MapPin className="size-3.5 shrink-0" />
                 {addressStr}
               </p>
             )}
-            <p className="mt-1 text-sm text-muted-foreground">Aucune note pour l'instant</p>
           </div>
 
           <p className="text-xs text-muted-foreground">
@@ -255,7 +243,7 @@ function ProLaundryCard({ laundry, onDeleted }: ProLaundryCardProps) {
             )}
           </p>
 
-          <div className="flex gap-3">
+          <div className="flex gap-2">
             <Button
               size="sm"
               className="flex-1"
@@ -269,13 +257,13 @@ function ProLaundryCard({ laundry, onDeleted }: ProLaundryCardProps) {
               className={cn(
                 "flex-1",
                 isValidated
-                  ? "border-orange-400 text-orange-500 hover:bg-orange-50"
-                  : "opacity-40 cursor-not-allowed pointer-events-none"
+                  ? "border-orange-300 text-orange-600 hover:bg-orange-50 dark:border-orange-800 dark:text-orange-400 dark:hover:bg-orange-900/20"
+                  : "opacity-40 pointer-events-none"
               )}
               disabled={!isValidated}
               onClick={() => setShowClosureModal(true)}
             >
-              Fermeture except.
+              Fermeture
             </Button>
           </div>
         </div>
@@ -287,6 +275,20 @@ function ProLaundryCard({ laundry, onDeleted }: ProLaundryCardProps) {
           onClose={() => setShowClosureModal(false)}
         />
       )}
+
+      <ModalConfirmDelete
+        open={showDeleteModal}
+        onOpenChange={setShowDeleteModal}
+        title="Supprimer la laverie ?"
+        description={
+          <>
+            Cette action est <strong className="font-semibold text-destructive">irréversible</strong>.
+            La laverie <strong>{laundry.establishmentName}</strong> sera définitivement supprimée.
+          </>
+        }
+        confirmLabel={deleting ? "Suppression..." : "Supprimer"}
+        onConfirm={handleDelete}
+      />
     </>
   );
 }
@@ -310,7 +312,7 @@ export default function ProfessionalDashboard() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-screen">
+      <div className="flex items-center justify-center min-h-[60vh]">
         <Spinner className="size-10 text-primary" />
       </div>
     );
@@ -320,38 +322,38 @@ export default function ProfessionalDashboard() {
     <>
       <TopAppBar title={t("app.title")} />
 
-      <main className="container flex flex-col gap-6 pb-6 px-4">
+      <main className="container flex flex-col gap-6 pb-24 px-4">
         <div>
-          <h1 className="text-3xl font-bold">Bonjour, {firstName}</h1>
-          <p className="mt-1 text-muted-foreground text-sm">
-            Voici l'activité de vos établissements aujourd'hui.
+          <h1 className="text-2xl font-bold">Bonjour, {firstName}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Voici l'activité de vos établissements.
           </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-2xl bg-card shadow-sm p-4 flex flex-col gap-2">
-            <div className="flex items-center gap-2 text-primary">
-              <Star className="size-5 fill-primary" />
-              <span className="text-sm font-medium text-foreground">Note moyenne</span>
+          <div className="rounded-2xl bg-card border border-border shadow-sm p-4 flex flex-col gap-1.5">
+            <div className="flex items-center gap-1.5 text-primary">
+              <Star className="size-4 fill-primary" />
+              <span className="text-xs font-medium text-muted-foreground">Note moyenne</span>
             </div>
-            <p className="text-4xl font-bold">—</p>
+            <p className="text-3xl font-bold">—</p>
           </div>
-          <div className="rounded-2xl bg-card shadow-sm p-4 flex flex-col gap-2">
-            <div className="flex items-center gap-2 text-primary">
-              <MessageSquare className="size-5" />
-              <span className="text-sm font-medium text-foreground">Avis totaux</span>
+          <div className="rounded-2xl bg-card border border-border shadow-sm p-4 flex flex-col gap-1.5">
+            <div className="flex items-center gap-1.5 text-primary">
+              <MessageSquare className="size-4" />
+              <span className="text-xs font-medium text-muted-foreground">Avis totaux</span>
             </div>
-            <p className="text-4xl font-bold">0</p>
+            <p className="text-3xl font-bold">0</p>
           </div>
         </div>
 
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-bold">Mes Laveries</h2>
+          <h2 className="text-lg font-bold">Mes laveries</h2>
           {laundries.length > 3 && (
             <button
               type="button"
               onClick={() => navigate("/professional/laundries")}
-              className="text-sm text-primary font-medium flex items-center gap-1 cursor-pointer hover:underline"
+              className="text-sm text-primary font-medium cursor-pointer hover:underline"
             >
               Voir plus →
             </button>
@@ -359,11 +361,19 @@ export default function ProfessionalDashboard() {
         </div>
 
         {laundries.length === 0 ? (
-          <p className="text-center text-muted-foreground text-sm py-8">
-            Aucune laverie pour l'instant. Ajoutez-en une !
-          </p>
+          <EmptyState
+            icon={<WashingMachine className="size-6" />}
+            title="Aucune laverie"
+            description="Ajoutez votre première laverie pour qu'elle apparaisse sur la carte."
+            action={
+              <Button onClick={() => navigate(ROUTES.PROFESSIONAL.LAUNDRIES_NEW)}>
+                <Plus className="size-4" />
+                Ajouter une laverie
+              </Button>
+            }
+          />
         ) : (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3">
             {laundries.slice(0, 3).map((l) => (
               <ProLaundryCard
                 key={l.id}
@@ -375,14 +385,14 @@ export default function ProfessionalDashboard() {
         )}
       </main>
 
-      <button
-        type="button"
+      <Button
         aria-label="Ajouter une laverie"
         onClick={() => navigate(ROUTES.PROFESSIONAL.LAUNDRIES_NEW)}
-        className="fixed bottom-24 right-4 size-14 rounded-2xl bg-primary text-primary-foreground shadow-lg flex items-center justify-center hover:bg-primary/90 transition-colors cursor-pointer z-30"
+        size="icon-lg"
+        className="fixed bottom-24 right-4 rounded-2xl shadow-lg z-30"
       >
-        <Plus className="size-7" />
-      </button>
+        <Plus className="size-6" />
+      </Button>
     </>
   );
 }

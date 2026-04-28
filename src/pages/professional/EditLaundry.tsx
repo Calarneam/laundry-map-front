@@ -3,16 +3,18 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   Wifi, ParkingCircle, ShoppingBag, CreditCard, Accessibility, Shield,
-  Trash2, Plus, ChevronDown, ChevronUp, WashingMachine, Wind, ImagePlus, X,
+  Trash2, Plus, WashingMachine, Wind, ImagePlus, X,
 } from "lucide-react";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "@/components/ui/sonner";
 import { proService, type CreateLaundryPayload } from "@/services/pro.service";
+import { STORAGE_BASE_URL } from "@/services/api";
 import { ROUTES } from "@/routes";
 import { cn } from "@/lib/utils";
 
@@ -68,9 +70,10 @@ export default function EditLaundry() {
   const [openingHours, setOpeningHours] = useState<DayHours[]>(
     DAYS.map((d) => ({ day: d.value, ...DEFAULT_HOURS }))
   );
-  const [showAllDays, setShowAllDays] = useState(false);
-  const [photos, setPhotos] = useState<File[]>([]);
-  const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
+  const [existingPhotos, setExistingPhotos] = useState<{ id: number; url: string; name: string }[]>([]);
+  const initialPhotoIds = useRef<number[]>([]);
+  const [newPhotos, setNewPhotos] = useState<File[]>([]);
+  const [newPhotoPreviews, setNewPhotoPreviews] = useState<string[]>([]);
 
   useEffect(() => {
     if (!id) return;
@@ -90,6 +93,9 @@ export default function EditLaundry() {
           price: m.price,
           duration: String(m.duration),
         })));
+        const loadedPhotos = laundry.photos ?? [];
+        setExistingPhotos(loadedPhotos);
+        initialPhotoIds.current = loadedPhotos.map((p) => p.id);
         if (laundry.isOpenTwentyFourSeven) {
           setIsOpen24_7(true);
         } else if (laundry.openingHours.length > 0) {
@@ -140,15 +146,19 @@ export default function EditLaundry() {
     if (valid.length !== files.length) {
       toast.banner.error("Photos invalides", { description: "JPG/PNG uniquement, max 5 Mo par photo." });
     }
-    setPhotos((prev) => [...prev, ...valid]);
-    setPhotoPreviews((prev) => [...prev, ...valid.map((f) => URL.createObjectURL(f))]);
+    setNewPhotos((prev) => [...prev, ...valid]);
+    setNewPhotoPreviews((prev) => [...prev, ...valid.map((f) => URL.createObjectURL(f))]);
     e.target.value = "";
   };
 
-  const removePhoto = (index: number) => {
-    URL.revokeObjectURL(photoPreviews[index]);
-    setPhotos((prev) => prev.filter((_, i) => i !== index));
-    setPhotoPreviews((prev) => prev.filter((_, i) => i !== index));
+  const removeNewPhoto = (index: number) => {
+    URL.revokeObjectURL(newPhotoPreviews[index]);
+    setNewPhotos((prev) => prev.filter((_, i) => i !== index));
+    setNewPhotoPreviews((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const removeExistingPhoto = (id: number) => {
+    setExistingPhotos((prev) => prev.filter((p) => p.id !== id));
   };
 
   const validate = (): boolean => {
@@ -186,7 +196,9 @@ export default function EditLaundry() {
 
     setIsLoading(true);
     try {
-      await proService.updateLaundry(parseInt(id), payload, photos);
+      const currentIds = existingPhotos.map((p) => p.id);
+      const photosChanged = newPhotos.length > 0 || currentIds.length !== initialPhotoIds.current.length;
+      await proService.updateLaundry(parseInt(id), payload, newPhotos, photosChanged ? currentIds : undefined);
       toast.banner.success("Laverie mise à jour", {
         description: "Votre laverie est en attente de validation.",
         duration: 6000,
@@ -201,7 +213,6 @@ export default function EditLaundry() {
     }
   };
 
-  const visibleDays = showAllDays ? DAYS : DAYS.slice(0, 2);
 
   if (pageLoading) {
     return (
@@ -224,7 +235,7 @@ export default function EditLaundry() {
       <main className="container flex flex-col gap-8 px-4 pb-8">
 
         <section className="flex flex-col gap-4">
-          <h2 className="text-base font-bold">Informations Générales</h2>
+          <h2 className="text-lg font-bold">Informations Générales</h2>
 
           <Field>
             <FieldLabel>Nom de l'établissement</FieldLabel>
@@ -239,12 +250,12 @@ export default function EditLaundry() {
 
           <Field>
             <FieldLabel>Description</FieldLabel>
-            <textarea
-              className="flex min-h-[96px] w-full rounded-lg border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary resize-none"
+            <Textarea
               placeholder="Décrivez votre laverie..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               aria-invalid={!!errors.description}
+              className="min-h-[96px] resize-none bg-white dark:bg-input/30"
             />
             <FieldError>{errors.description}</FieldError>
           </Field>
@@ -285,7 +296,7 @@ export default function EditLaundry() {
         </section>
 
         <section className="flex flex-col gap-3">
-          <h2 className="text-base font-bold">Intégration WI-LINE</h2>
+          <h2 className="text-lg font-bold">Intégration WI-LINE</h2>
           <div className="rounded-xl border border-border p-4 flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <FieldLabel className="mb-0">Code Client WI-LINE</FieldLabel>
@@ -300,7 +311,7 @@ export default function EditLaundry() {
         </section>
 
         <section className="flex flex-col gap-3">
-          <h2 className="text-base font-bold">Liste des Machines</h2>
+          <h2 className="text-lg font-bold">Liste des Machines</h2>
 
           {machines.length > 0 && (
             <div className="flex flex-col gap-2">
@@ -378,7 +389,7 @@ export default function EditLaundry() {
         </section>
 
         <section className="flex flex-col gap-3">
-          <h2 className="text-base font-bold">Services</h2>
+          <h2 className="text-lg font-bold">Services</h2>
           <div className="grid grid-cols-2 gap-2">
             {SERVICES_CONFIG.map(({ name, Icon }) => {
               const active = selectedServices.includes(name);
@@ -407,7 +418,7 @@ export default function EditLaundry() {
 
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold">Horaires</h2>
+            <h2 className="text-lg font-bold">Horaires</h2>
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">Ouvert 24/7</span>
               <Switch checked={isOpen24_7} onCheckedChange={setIsOpen24_7} />
@@ -417,7 +428,7 @@ export default function EditLaundry() {
           {!isOpen24_7 && (
             <>
               <div className="flex flex-col gap-2">
-                {visibleDays.map(({ value, label }) => {
+                {DAYS.map(({ value, label }) => {
                   const hours = openingHours.find((h) => h.day === value)!;
                   return (
                     <div key={value} className="flex items-center gap-3">
@@ -439,27 +450,31 @@ export default function EditLaundry() {
                   );
                 })}
               </div>
-              <button
-                type="button"
-                onClick={() => setShowAllDays((v) => !v)}
-                className="flex items-center justify-center gap-1 text-sm text-primary font-medium cursor-pointer hover:underline"
-              >
-                {showAllDays ? "Réduire" : "Voir les autres jours"}
-                {showAllDays ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
-              </button>
             </>
           )}
         </section>
 
         <section className="flex flex-col gap-3">
-          <h2 className="text-base font-bold">Photos</h2>
+          <h2 className="text-lg font-bold">Photos</h2>
           <div className="grid grid-cols-3 gap-2">
-            {photoPreviews.map((src, i) => (
+            {existingPhotos.map((p) => (
+              <div key={p.id} className="relative aspect-square rounded-xl overflow-hidden bg-muted">
+                <img src={`${STORAGE_BASE_URL}${p.url}`} alt={p.name} className="h-full w-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => removeExistingPhoto(p.id)}
+                  className="absolute top-1 right-1 flex size-5 items-center justify-center rounded-full bg-black/60 text-white cursor-pointer"
+                >
+                  <X className="size-3" />
+                </button>
+              </div>
+            ))}
+            {newPhotoPreviews.map((src, i) => (
               <div key={src} className="relative aspect-square rounded-xl overflow-hidden bg-muted">
                 <img src={src} alt={`Aperçu ${i + 1}`} className="h-full w-full object-cover" />
                 <button
                   type="button"
-                  onClick={() => removePhoto(i)}
+                  onClick={() => removeNewPhoto(i)}
                   className="absolute top-1 right-1 flex size-5 items-center justify-center rounded-full bg-black/60 text-white cursor-pointer"
                 >
                   <X className="size-3" />

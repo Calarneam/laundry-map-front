@@ -57,7 +57,7 @@ function DialogContent({
         data-slot="dialog-content"
         data-side="bottom"
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 flex h-auto max-h-[min(90vh,calc(100%-env(safe-area-inset-bottom)))] flex-col gap-5 overflow-y-auto rounded-t-[2rem] border-0 bg-background bg-clip-padding px-5 pb-8 pt-3 text-sm shadow-[0_-8px_32px_rgba(0,0,0,0.12)] outline-none transition duration-200 ease-in-out data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-10 data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-10",
+          "fixed inset-x-0 bottom-0 z-50 flex h-auto max-h-[min(90vh,calc(100%-env(safe-area-inset-bottom)))] flex-col gap-5 overflow-y-auto rounded-t-[2rem] border-0 bg-background bg-clip-padding px-5 pb-8 pt-3 text-sm shadow-[0_-8px_32px_rgba(0,0,0,0.12)] outline-none transition duration-200 ease-in-out data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom-10 data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom-10 lg:inset-auto lg:left-1/2 lg:top-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-2xl lg:max-w-lg lg:w-full lg:max-h-[85vh] lg:shadow-xl",
           className
         )}
         {...props}
