@@ -247,7 +247,16 @@
       "invalid_or_expired_token": "The reset link is invalid or has expired.",
       "password_reset_success": "Password reset successfully",
       "profile_forbidden": "This action is not available for this account",
-      "fullname_updated": "Full name updated"
+      "fullname_updated": "Full name updated",
+      "invalid_schedule": "The opening hours are invalid",
+      "invalid_equipment_type": "The selected machine type is invalid",
+      "invalid_equipment": "The machine information is invalid",
+      "invalid_photo": "The photo must be a JPG or PNG image up to 5 MB",
+      "invalid_address": "The laundry address is invalid",
+      "invalid_laundromat": "The laundry information is invalid",
+      "invalid_laundromat_closure": "The laundry opening hours are invalid",
+      "invalid_laundromat_equipment": "The machine information is invalid",
+      "invalid_laundromat_media": "The laundry media is invalid"
     }
   },
   "profile": {

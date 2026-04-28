@@ -247,7 +247,16 @@
       "invalid_or_expired_token": "Le lien de réinitialisation est invalide ou a expiré.",
       "password_reset_success": "Mot de passe réinitialisé avec succès",
       "profile_forbidden": "Cette action n'est pas disponible pour ce compte",
-      "fullname_updated": "Nom mis à jour"
+      "fullname_updated": "Nom mis à jour",
+      "invalid_schedule": "Les horaires renseignés sont invalides",
+      "invalid_equipment_type": "Le type de machine renseigné est invalide",
+      "invalid_equipment": "Les informations de la machine sont invalides",
+      "invalid_photo": "La photo doit être une image JPG ou PNG de 5 Mo maximum",
+      "invalid_address": "L'adresse de la laverie est invalide",
+      "invalid_laundromat": "Les informations de la laverie sont invalides",
+      "invalid_laundromat_closure": "Les horaires de la laverie sont invalides",
+      "invalid_laundromat_equipment": "Les informations des machines sont invalides",
+      "invalid_laundromat_media": "Les médias de la laverie sont invalides"
     }
   },
   "profile": {
