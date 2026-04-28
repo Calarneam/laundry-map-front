@@ -19,7 +19,6 @@ export function AdminLaundriesPage() {
 
     const fetchLaundries = useCallback(async () => {
         try {
-            setIsLoading(true);
             const data = await adminProService.getPendingLaundries();
             setLaundries(data);
         } catch {
