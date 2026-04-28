@@ -1,4 +1,4 @@
-import { Check, WashingMachine } from "lucide-react";
+import { WashingMachine } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useForm, Controller } from "react-hook-form";
 import { useState, useEffect } from "react";
