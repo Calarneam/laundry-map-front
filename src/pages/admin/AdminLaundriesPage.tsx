@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { adminProService, type PendingLaundry } from '@/services/admin-pro.service';
 import { AdminLayout } from '@/components/admin/AdminLayout';
@@ -17,18 +17,19 @@ export function AdminLaundriesPage() {
     const [selectedLaundry, setSelectedLaundry] = useState<PendingLaundry | null>(null);
     const [actionType, setActionType] = useState<'approve' | 'reject' | null>(null);
 
-    const fetchLaundries = useCallback(async () => {
-        try {
-            const data = await adminProService.getPendingLaundries();
-            setLaundries(data);
-        } catch {
-            toast.banner.error(t('admin.laundries.fetchError'));
-        } finally {
-            setIsLoading(false);
-        }
+    useEffect(() => {
+        const load = async () => {
+            try {
+                const data = await adminProService.getPendingLaundries();
+                setLaundries(data);
+            } catch {
+                toast.banner.error(t('admin.laundries.fetchError'));
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        load();
     }, [t]);
-
-    useEffect(() => { fetchLaundries(); }, [fetchLaundries]);
 
     const handleConfirmAction = async (reason: string) => {
         if (!selectedLaundry || !actionType) return;

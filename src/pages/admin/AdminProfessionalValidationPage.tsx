@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { adminProService } from '@/services/admin-pro.service';
 import type { ProfessionalPending } from '@/services/admin-pro.service';
@@ -21,20 +21,19 @@ export function AdminProfessionalValidationPage() {
     const [actionType, setActionType] = useState<'approve' | 'reject' | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const fetchProfessionals = useCallback(async () => {
-        try {
-            const data = await adminProService.getPendingProfessionals();
-            setProfessionals(data);
-        } catch {
-            toast.banner.error(t('admin.professionals.fetchError'));
-        } finally {
-            setIsLoading(false);
-        }
-    }, [t]);
-
     useEffect(() => {
-        fetchProfessionals();
-    }, [fetchProfessionals]);
+        const load = async () => {
+            try {
+                const data = await adminProService.getPendingProfessionals();
+                setProfessionals(data);
+            } catch {
+                toast.banner.error(t('admin.professionals.fetchError'));
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        load();
+    }, [t]);
 
     const handleApprove = (proId: number) => {
         setSelectedProId(proId);
