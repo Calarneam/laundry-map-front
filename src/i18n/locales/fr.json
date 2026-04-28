@@ -243,6 +243,15 @@
     }
   },
   "api": {
+    "equipment": {
+      "washer": "Lave-linge",
+      "dryer": "Sèche-linge",
+      "washer_with_capacity": "Lave-linge {{capacity}} kg",
+      "dryer_with_capacity": "Sèche-linge {{capacity}} kg"
+    },
+    "media": {
+      "laundry_photo": "Photo de la laverie"
+    },
     "messages": {
       "account_deleted": "Toutes vos données personnelles ont été supprimées.",
       "missing_fields": "Des champs sont manquants",
@@ -263,16 +272,21 @@
       "password_reset_success": "Mot de passe réinitialisé avec succès",
       "profile_forbidden": "Cette action n'est pas disponible pour ce compte",
       "fullname_updated": "Nom mis à jour",
+      "invalid_schedule": "Les horaires renseignés sont invalides",
+      "invalid_equipment_type": "Le type de machine renseigné est invalide",
+      "invalid_equipment": "Les informations de la machine sont invalides",
+      "invalid_photo": "La photo doit être une image JPG ou PNG de 5 Mo maximum",
+      "invalid_address": "L'adresse de la laverie est invalide",
+      "invalid_laundromat": "Les informations de la laverie sont invalides",
+      "invalid_laundromat_closure": "Les horaires de la laverie sont invalides",
+      "invalid_laundromat_equipment": "Les informations des machines sont invalides",
+      "invalid_laundromat_media": "Les médias de la laverie sont invalides",
       "invalid_credentials": "Email ou mot de passe incorrect",
       "invalid_status": "Statut invalide",
       "reason_required_for_refusal": "Un motif est requis pour refuser",
       "professional_not_found": "Professionnel introuvable",
       "professional_not_pending": "Ce professionnel n'est pas en attente de validation",
-      "already_professional": "Ce compte est déjà professionnel",
       "invalid_payload": "Données invalides",
-      "invalid_or_expired_token": "Ce lien est invalide ou a expiré",
-      "reset_email_sent": "Si un compte existe, un email de réinitialisation a été envoyé",
-      "password_reset_success": "Mot de passe réinitialisé avec succès",
       "forbidden": "Action non autorisée",
       "laundry_created": "Laverie créée",
       "laundry_updated": "Laverie mise à jour",
@@ -281,10 +295,6 @@
       "laundromat_created": "Laverie créée",
       "laundromat_updated": "Laverie mise à jour",
       "laundromat_not_found": "Laverie introuvable",
-      "invalid_schedule": "Horaires invalides",
-      "invalid_equipment_type": "Type d'équipement invalide",
-      "invalid_equipment": "Équipement invalide",
-      "invalid_photo": "Photo invalide",
       "invalid_day": "Jour invalide",
       "invalid_time_format": "Format d'heure invalide",
       "unexpected_error": "Une erreur inattendue est survenue. Veuillez réessayer."

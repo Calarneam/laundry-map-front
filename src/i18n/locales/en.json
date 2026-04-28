@@ -243,6 +243,15 @@
     }
   },
   "api": {
+    "equipment": {
+      "washer": "Washing machine",
+      "dryer": "Dryer",
+      "washer_with_capacity": "Washing machine {{capacity}} kg",
+      "dryer_with_capacity": "Dryer {{capacity}} kg"
+    },
+    "media": {
+      "laundry_photo": "Laundry photo"
+    },
     "messages": {
       "account_deleted": "All your personal data has been deleted.",
       "missing_fields": "Some fields are missing",
@@ -263,16 +272,21 @@
       "password_reset_success": "Password reset successfully",
       "profile_forbidden": "This action is not available for this account",
       "fullname_updated": "Full name updated",
+      "invalid_schedule": "The opening hours are invalid",
+      "invalid_equipment_type": "The selected machine type is invalid",
+      "invalid_equipment": "The machine information is invalid",
+      "invalid_photo": "The photo must be a JPG or PNG image up to 5 MB",
+      "invalid_address": "The laundry address is invalid",
+      "invalid_laundromat": "The laundry information is invalid",
+      "invalid_laundromat_closure": "The laundry opening hours are invalid",
+      "invalid_laundromat_equipment": "The machine information is invalid",
+      "invalid_laundromat_media": "The laundry media is invalid",
       "invalid_credentials": "Incorrect email or password",
       "invalid_status": "Invalid status",
       "reason_required_for_refusal": "A reason is required to refuse",
       "professional_not_found": "Professional not found",
       "professional_not_pending": "This professional is not pending validation",
-      "already_professional": "This account is already a professional",
       "invalid_payload": "Invalid data",
-      "invalid_or_expired_token": "This link is invalid or has expired",
-      "reset_email_sent": "If an account exists, a reset email has been sent",
-      "password_reset_success": "Password reset successfully",
       "forbidden": "Action not allowed",
       "laundry_created": "Laundry created",
       "laundry_updated": "Laundry updated",
@@ -281,10 +295,6 @@
       "laundromat_created": "Laundromat created",
       "laundromat_updated": "Laundromat updated",
       "laundromat_not_found": "Laundromat not found",
-      "invalid_schedule": "Invalid schedule",
-      "invalid_equipment_type": "Invalid equipment type",
-      "invalid_equipment": "Invalid equipment",
-      "invalid_photo": "Invalid photo",
       "invalid_day": "Invalid day",
       "invalid_time_format": "Invalid time format",
       "unexpected_error": "An unexpected error occurred. Please try again."

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   Wifi, ParkingCircle, ShoppingBag, CreditCard, Accessibility, Shield,
   Trash2, Plus, WashingMachine, Wind, ImagePlus, X,
@@ -45,6 +46,7 @@ const newMachineUid = () => Math.random().toString(36).slice(2);
 const EMPTY_MACHINE = (): Machine => ({ uid: newMachineUid(), type: "washer", capacity: "", price: "", duration: "" });
 
 export default function EditLaundry() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const photoInputRef = useRef<HTMLInputElement>(null);
@@ -320,8 +322,7 @@ export default function EditLaundry() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium">
-                      {m.type === "washer" ? "Lave-linge" : "Sèche-linge"}{" "}
-                      <span className="font-normal text-muted-foreground">{m.capacity}kg</span>
+                      {t(m.type === "washer" ? "api.equipment.washer_with_capacity" : "api.equipment.dryer_with_capacity", { capacity: m.capacity })}
                     </p>
                     <p className="text-xs text-muted-foreground">{m.price}€ • {m.duration} min</p>
                   </div>
@@ -341,14 +342,14 @@ export default function EditLaundry() {
                   onClick={() => setNewMachine((m) => ({ ...m, type: "washer" }))}
                   className={cn("flex-1 flex items-center justify-center gap-2 rounded-lg border p-2.5 text-sm font-medium transition-colors cursor-pointer", newMachine.type === "washer" ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground")}
                 >
-                  <WashingMachine className="size-4" /> Lave-linge
+                  <WashingMachine className="size-4" /> {t("api.equipment.washer")}
                 </button>
                 <button
                   type="button"
                   onClick={() => setNewMachine((m) => ({ ...m, type: "dryer" }))}
                   className={cn("flex-1 flex items-center justify-center gap-2 rounded-lg border p-2.5 text-sm font-medium transition-colors cursor-pointer", newMachine.type === "dryer" ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground")}
                 >
-                  <Wind className="size-4" /> Sèche-linge
+                  <Wind className="size-4" /> {t("api.equipment.dryer")}
                 </button>
               </div>
 
