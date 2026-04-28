@@ -228,6 +228,15 @@
     }
   },
   "api": {
+    "equipment": {
+      "washer": "Lave-linge",
+      "dryer": "Sèche-linge",
+      "washer_with_capacity": "Lave-linge {{capacity}} kg",
+      "dryer_with_capacity": "Sèche-linge {{capacity}} kg"
+    },
+    "media": {
+      "laundry_photo": "Photo de la laverie"
+    },
     "messages": {
       "account_deleted": "Toutes vos données personnelles ont été supprimées.",
       "missing_fields": "Des champs sont manquants",

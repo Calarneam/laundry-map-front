@@ -228,6 +228,15 @@
     }
   },
   "api": {
+    "equipment": {
+      "washer": "Washing machine",
+      "dryer": "Dryer",
+      "washer_with_capacity": "Washing machine {{capacity}} kg",
+      "dryer_with_capacity": "Dryer {{capacity}} kg"
+    },
+    "media": {
+      "laundry_photo": "Laundry photo"
+    },
     "messages": {
       "account_deleted": "All your personal data has been deleted.",
       "missing_fields": "Missing fields",

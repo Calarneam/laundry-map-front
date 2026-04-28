@@ -20,6 +20,9 @@ export interface ProLaundry {
   machines: {
     id: number;
     name: string;
+    nameTranslationParams?: {
+      capacity?: number;
+    };
     type: "washer" | "dryer";
     capacity: number;
     price: string;
