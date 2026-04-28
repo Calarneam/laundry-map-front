@@ -16,6 +16,7 @@ import ProfessionalOnboarding from './pages/auth/ProfessionalOnboarding';
 import { AdminProfessionalValidationPage } from './pages/admin/AdminProfessionalValidationPage';
 import { AdminLaundriesPage } from './pages/admin/AdminLaundriesPage';
 import TermsOfService from './pages/TermsOfService';
+import TermsOfSale from './pages/TermsOfSale';
 import ProfessionalDashboard from './pages/professional/ProfessionalDashboard';
 import AddLaundry from './pages/professional/AddLaundry';
 import EditLaundry from './pages/professional/EditLaundry';
@@ -81,6 +82,7 @@ const router = createBrowserRouter([
       },
       { path: ROUTES.AUTH_CALLBACK, Component: AuthCallback },
       { path: ROUTES.TERMS_OF_SERVICE, Component: TermsOfService },
+      { path: ROUTES.TERMS_OF_SALE, Component: TermsOfSale },
       { path: ROUTES.COMPONENTS_LIBRARY, Component: ComponentsLibrary },
       { path: ROUTES.NOT_FOUND, Component: NotFound },
     ],

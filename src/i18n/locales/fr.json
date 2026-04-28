@@ -35,7 +35,12 @@
       "errorDescription": "Une erreur est survenue. Veuillez réessayer.",
       "googleError": "La connexion avec Google a échoué. Veuillez réessayer.",
       "success": "Connexion réussie",
-      "successDescription": "Vous pouvez maintenant accéder à votre espace."
+      "successDescription": "Vous pouvez maintenant accéder à votre espace.",
+      "acceptTermsPrefix": "J'accepte les",
+      "acceptTermsCgu": "CGU",
+      "acceptTermsAnd": "et les",
+      "acceptTermsCgv": "CGV",
+      "acceptTermsError": "Vous devez accepter les CGU et CGV pour continuer."
     },
     "forgotPassword": {
       "title": "Mot de passe oublié",
@@ -293,32 +298,118 @@
     "becomeProButton": "Devenir professionnel",
     "termsOfService": "Conditions d'utilisation"
   },
+  "sale": {
+    "title": "Conditions Générales de Vente",
+    "lastUpdated": "Dernière mise à jour : 27 avril 2026",
+    "object": {
+      "title": "1. Objet et champ d'application",
+      "content": "Les présentes Conditions Générales de Vente (CGV) régissent les relations contractuelles entre la plateforme Laundry Map et toute personne physique ou morale (ci-après « l'Utilisateur ») accédant à ses services. Elles s'appliquent notamment aux professionnels qui référencent leurs établissements sur la plateforme. Les CGV complètent les CGU et prévalent en cas de contradiction."
+    },
+    "editor": {
+      "title": "2. Identification de l'éditeur",
+      "content": "Laundry Map est un projet à caractère pédagogique. Pour toute question : contact@laundrymap.fr."
+    },
+    "services": {
+      "title": "3. Services proposés",
+      "content": "Laundry Map propose : (i) l'accès à la plateforme de localisation et consultation des laveries, gratuit pour les utilisateurs particuliers ; (ii) un espace professionnel permettant de référencer et gérer un ou plusieurs établissements. L'accès professionnel est actuellement gratuit, sous réserve de validation du compte par l'équipe Laundry Map."
+    },
+    "pricing": {
+      "title": "4. Prix et conditions tarifaires",
+      "content": "Le service est actuellement proposé gratuitement pour les comptes particuliers et professionnels. Laundry Map se réserve le droit d'introduire des offres payantes à l'avenir. Les utilisateurs en seront informés par email et notification sur la plateforme, avec un préavis minimum de 30 jours. La poursuite de l'utilisation vaut acceptation des nouvelles conditions tarifaires."
+    },
+    "registration": {
+      "title": "5. Inscription et acceptation",
+      "content": "Pour bénéficier des services, l'Utilisateur doit créer un compte et accepter les présentes CGV ainsi que les CGU. L'inscription vaut acceptation expresse et sans réserve de l'ensemble des présentes CGV. Les comptes professionnels sont soumis à une procédure de validation incluant la vérification du numéro SIREN."
+    },
+    "withdrawal": {
+      "title": "6. Droit de rétractation",
+      "content": "Conformément à l'article L.221-18 du Code de la consommation, les utilisateurs particuliers disposent d'un délai de 14 jours à compter de l'inscription pour exercer leur droit de rétractation, sans justification. Pour l'exercer : contact@laundrymap.fr. La suppression du compte est accessible à tout moment depuis la page Profil, conformément à l'article L.215-1 du Code de la consommation."
+    },
+    "laundryMapObligations": {
+      "title": "7. Obligations de Laundry Map",
+      "content": "Laundry Map s'engage à : mettre à disposition la plateforme dans les conditions décrites ; assurer la maintenance et les mises à jour nécessaires ; traiter les données personnelles conformément au RGPD ; modérer les contenus publiés et valider les comptes professionnels dans un délai raisonnable."
+    },
+    "professionalObligations": {
+      "title": "8. Obligations des professionnels",
+      "content": "Le professionnel s'engage à : fournir des informations exactes et à jour sur son établissement (horaires, disponibilité des machines, tarifs) ; disposer de tous les droits sur les contenus publiés (photos, descriptions) ; ne pas publier de contenu illicite ou trompeur ; maintenir ses informations actualisées sous peine de suspension du référencement."
+    },
+    "liability": {
+      "title": "9. Responsabilité",
+      "content": "Laundry Map agit en qualité d'intermédiaire technique. Sa responsabilité ne saurait être engagée pour : les informations inexactes publiées par les professionnels ; les dommages liés à l'utilisation du service ; les interruptions de service indépendantes de sa volonté. En tout état de cause, la responsabilité de Laundry Map est limitée au montant des sommes versées par l'Utilisateur au cours des 12 derniers mois."
+    },
+    "forceMajeure": {
+      "title": "10. Force majeure",
+      "content": "Laundry Map ne pourra être tenu responsable en cas d'inexécution ou de retard résultant d'un cas de force majeure au sens de l'article 1218 du Code civil (catastrophe naturelle, pandémie, panne des infrastructures Internet, cyberattaque, etc.)."
+    },
+    "termination": {
+      "title": "11. Durée et résiliation",
+      "content": "Le contrat est conclu pour une durée indéterminée à compter de l'inscription. Conformément au décret n°2023-417 et au EU Data Act (en vigueur depuis septembre 2025), tout utilisateur peut résilier en ligne à tout moment, sans frais ni friction, depuis la page Profil. La résiliation prend effet immédiatement et entraîne la suppression des données personnelles conformément à la politique RGPD."
+    },
+    "law": {
+      "title": "12. Droit applicable et litiges",
+      "content": "Les présentes CGV sont soumises au droit français. En cas de litige, une solution amiable sera recherchée avant toute action judiciaire. Conformément aux articles L.611-1 et suivants du Code de la consommation, vous pouvez recourir gratuitement à un médiateur de la consommation. À défaut de résolution amiable, les tribunaux compétents de Paris seront seuls compétents."
+    },
+    "contact": {
+      "title": "13. Contact et réclamations",
+      "content": "Pour toute question relative aux présentes CGV ou pour exercer vos droits : contact@laundrymap.fr."
+    }
+  },
   "terms": {
-    "title": "Conditions d'utilisation",
-    "lastUpdated": "Dernière mise à jour : 1er avril 2026",
+    "title": "Conditions Générales d'Utilisation",
+    "lastUpdated": "Dernière mise à jour : 27 avril 2026",
     "acceptance": {
       "title": "1. Acceptation des conditions",
-      "content": "En accédant et en utilisant Laundry Map, vous acceptez d'être lié par les présentes conditions d'utilisation. Si vous n'acceptez pas ces conditions, veuillez ne pas utiliser notre service."
+      "content": "En accédant à Laundry Map et en utilisant ses services, vous reconnaissez avoir lu, compris et accepté sans réserve les présentes Conditions Générales d'Utilisation (CGU). Ces CGU s'appliquent à tous les utilisateurs, qu'ils soient particuliers ou professionnels. Si vous n'acceptez pas ces conditions, vous devez cesser d'utiliser le service immédiatement."
     },
     "service": {
       "title": "2. Description du service",
-      "content": "Laundry Map est une plateforme permettant de localiser des laveries automatiques, de consulter la disponibilité des machines et de gérer son activité professionnelle de laverie. Le service est fourni \"en l'état\" sans garantie de disponibilité permanente."
+      "content": "Laundry Map est une plateforme web permettant : (i) de localiser des laveries automatiques à proximité ; (ii) de consulter la disponibilité des machines en temps réel ; (iii) pour les professionnels, de gérer et publier les informations de leur établissement. Le service est accessible via navigateur web. Laundry Map se réserve le droit de faire évoluer les fonctionnalités à tout moment."
     },
     "accounts": {
-      "title": "3. Comptes utilisateurs",
-      "content": "Vous êtes responsable de la confidentialité de vos identifiants de connexion et de toutes les activités effectuées sous votre compte. Les comptes professionnels sont soumis à une validation par notre équipe. Vous vous engagez à fournir des informations exactes et à jour."
+      "title": "3. Comptes et inscription",
+      "content": "L'inscription est requise pour accéder à certaines fonctionnalités. Vous devez fournir des informations exactes et les maintenir à jour. Vous êtes seul responsable de la confidentialité de vos identifiants et de toute activité effectuée sous votre compte. Les comptes professionnels sont soumis à une validation manuelle par notre équipe avant activation. Vous ne pouvez pas céder votre compte à un tiers."
+    },
+    "obligations": {
+      "title": "4. Obligations des utilisateurs",
+      "content": "Vous vous engagez à utiliser le service de manière licite et dans le respect des droits des tiers. Il est interdit : d'usurper l'identité d'un tiers ; de publier des informations fausses ou trompeuses ; de tenter d'accéder à des parties non autorisées du service ; d'utiliser le service à des fins commerciales non autorisées par Laundry Map ; de perturber le bon fonctionnement de la plateforme par tout moyen. Toute violation peut entraîner la suspension ou la suppression du compte sans préavis."
+    },
+    "intellectualProperty": {
+      "title": "5. Propriété intellectuelle",
+      "content": "L'ensemble des éléments constituant Laundry Map (marque, logo, interface, code source, base de données) sont protégés par le droit français de la propriété intellectuelle. Toute reproduction, représentation, modification ou exploitation non autorisée est strictement interdite. Les informations publiées par les professionnels (horaires, descriptions) restent leur propriété ; ils accordent à Laundry Map une licence d'utilisation non exclusive et gratuite pour les diffuser sur la plateforme."
     },
     "data": {
-      "title": "4. Données personnelles",
-      "content": "Nous collectons et traitons vos données personnelles conformément au RGPD. Les données collectées incluent votre nom, email, et pour les professionnels, les informations de votre entreprise (SIREN, adresse). Vous pouvez demander la suppression de votre compte et de vos données à tout moment depuis votre profil."
+      "title": "6. Données personnelles et RGPD",
+      "content": "Laundry Map collecte et traite vos données personnelles conformément au Règlement Général sur la Protection des Données (RGPD – UE 2016/679). Les données collectées (nom, email ; pour les professionnels : SIREN, adresse) sont utilisées pour la gestion des comptes et la fourniture du service. Elles ne sont pas revendues à des tiers. Vous disposez d'un droit d'accès, de rectification, d'effacement, de portabilité et d'opposition. Pour exercer ces droits : contact@laundrymap.fr."
+    },
+    "cookies": {
+      "title": "7. Cookies et traceurs",
+      "content": "Laundry Map utilise des cookies strictement nécessaires au fonctionnement du service (authentification, préférences de session). Aucun cookie publicitaire ou de profilage tiers n'est déposé. En utilisant le service, vous acceptez l'utilisation de ces cookies fonctionnels. Vous pouvez configurer votre navigateur pour les bloquer, mais cela peut altérer certaines fonctionnalités."
+    },
+    "availability": {
+      "title": "8. Disponibilité du service",
+      "content": "Laundry Map s'efforce d'assurer la disponibilité du service 24h/24, 7j/7. Toutefois, des interruptions peuvent survenir pour maintenance, mises à jour ou en cas de force majeure. Laundry Map ne garantit pas une disponibilité ininterrompue et ne pourra être tenu responsable des conséquences d'une indisponibilité temporaire."
     },
     "liability": {
-      "title": "5. Limitation de responsabilité",
-      "content": "Laundry Map ne saurait être tenu responsable des informations erronées concernant la disponibilité des machines ou les horaires d'ouverture des laveries. Les informations sont fournies à titre indicatif et peuvent varier."
+      "title": "9. Limitation de responsabilité",
+      "content": "Laundry Map ne saurait être tenu responsable : des informations erronées concernant la disponibilité des machines ou les horaires des laveries (ces données sont fournies par les professionnels) ; des dommages directs ou indirects résultant de l'utilisation ou de l'impossibilité d'utiliser le service ; des interruptions de connexion Internet indépendantes de notre volonté. Les informations sont fournies à titre indicatif."
+    },
+    "modifications": {
+      "title": "10. Modification des CGU",
+      "content": "Laundry Map se réserve le droit de modifier les présentes CGU à tout moment. Les utilisateurs seront informés des modifications substantielles par email ou notification sur la plateforme. La poursuite de l'utilisation du service après notification vaut acceptation des nouvelles conditions. La version en vigueur est celle accessible sur la plateforme à la date de consultation."
+    },
+    "termination": {
+      "title": "11. Résiliation",
+      "content": "Vous pouvez supprimer votre compte à tout moment depuis votre profil. La suppression entraîne l'effacement de vos données personnelles conformément à notre politique RGPD. Laundry Map se réserve le droit de suspendre ou supprimer tout compte en cas de violation des présentes CGU, sans préavis ni indemnité."
+    },
+    "law": {
+      "title": "12. Droit applicable et litiges",
+      "content": "Les présentes CGU sont régies par le droit français. En cas de litige, une solution amiable sera recherchée en priorité. À défaut, les tribunaux compétents de Paris seront seuls compétents, sauf disposition légale impérative contraire. Conformément aux articles L.611-1 et suivants du Code de la consommation, vous pouvez recourir gratuitement à un médiateur de la consommation."
     },
     "contact": {
-      "title": "6. Contact",
-      "content": "Pour toute question concernant ces conditions d'utilisation, vous pouvez nous contacter à l'adresse : contact@laundrymap.fr"
-    }
+      "title": "13. Contact",
+      "content": "Pour toute question, réclamation ou exercice de vos droits, contactez-nous à : contact@laundrymap.fr."
+    },
+    "seeAlso": "Voir aussi :",
+    "saleLink": "Conditions Générales de Vente (CGV)"
   }
 }

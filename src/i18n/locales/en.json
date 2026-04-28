@@ -35,7 +35,12 @@
       "errorDescription": "Something went wrong. Please try again.",
       "googleError": "Google login failed. Please try again.",
       "success": "Login successful",
-      "successDescription": "You can now access your space."
+      "successDescription": "You can now access your space.",
+      "acceptTermsPrefix": "I accept the",
+      "acceptTermsCgu": "Terms of Service",
+      "acceptTermsAnd": "and the",
+      "acceptTermsCgv": "Terms of Sale",
+      "acceptTermsError": "You must accept the Terms of Service and Terms of Sale to continue."
     },
     "forgotPassword": {
       "title": "Forgot password",
@@ -293,32 +298,118 @@
     "becomeProButton": "Become a professional",
     "termsOfService": "Terms of Service"
   },
+  "sale": {
+    "title": "General Terms and Conditions of Sale",
+    "lastUpdated": "Last updated: April 27, 2026",
+    "object": {
+      "title": "1. Purpose and Scope",
+      "content": "These General Terms and Conditions of Sale (GTC) govern the contractual relationship between the Laundry Map platform and any individual or legal entity (hereinafter \"the User\") accessing its services. They apply in particular to professionals who list their establishments on the platform. The GTC supplement the Terms of Service and prevail in case of conflict."
+    },
+    "editor": {
+      "title": "2. Publisher Information",
+      "content": "Laundry Map is an educational project. For any inquiries: contact@laundrymap.fr."
+    },
+    "services": {
+      "title": "3. Services Offered",
+      "content": "Laundry Map provides: (i) access to the laundromat location and search platform, free for individual users; (ii) a professional space allowing the listing and management of one or more laundry establishments. Professional access is currently free, subject to account validation by the Laundry Map team."
+    },
+    "pricing": {
+      "title": "4. Pricing and Tariff Conditions",
+      "content": "The service is currently offered free of charge for both individual and professional accounts. Laundry Map reserves the right to introduce paid offers in the future. Users will be informed via email and platform notification, with a minimum notice period of 30 days. Continued use of the service constitutes acceptance of the new pricing terms."
+    },
+    "registration": {
+      "title": "5. Registration and Acceptance",
+      "content": "To access the services, the User must create an account and accept these GTC and the Terms of Service. Registration constitutes full and unreserved acceptance of these GTC. Professional accounts are subject to a validation process including SIREN number verification."
+    },
+    "withdrawal": {
+      "title": "6. Right of Withdrawal",
+      "content": "In accordance with Article L.221-18 of the French Consumer Code, individual users have a 14-day withdrawal period from the date of registration, without justification. To exercise this right: contact@laundrymap.fr. Account deletion is available at any time from the Profile page, in accordance with Article L.215-1 of the French Consumer Code."
+    },
+    "laundryMapObligations": {
+      "title": "7. Laundry Map's Obligations",
+      "content": "Laundry Map commits to: making the platform available as described; ensuring necessary maintenance and updates; processing personal data in accordance with GDPR; moderating published content and validating professional accounts within a reasonable timeframe."
+    },
+    "professionalObligations": {
+      "title": "8. Professionals' Obligations",
+      "content": "Professionals agree to: provide accurate and up-to-date information about their establishment (hours, machine availability, rates); hold all rights to published content (photos, descriptions); not publish unlawful or misleading content; keep their information current, failing which their listing may be suspended."
+    },
+    "liability": {
+      "title": "9. Liability",
+      "content": "Laundry Map acts as a technical intermediary. Its liability cannot be engaged for: inaccurate information published by professionals; damages arising from use or inability to use the service; service interruptions beyond its control. In any event, Laundry Map's liability is limited to the amounts paid by the User over the previous 12 months."
+    },
+    "forceMajeure": {
+      "title": "10. Force Majeure",
+      "content": "Laundry Map shall not be held liable for non-performance or delays resulting from a force majeure event within the meaning of Article 1218 of the French Civil Code (natural disaster, pandemic, Internet infrastructure failure, cyberattack, etc.)."
+    },
+    "termination": {
+      "title": "11. Duration and Termination",
+      "content": "The contract is concluded for an indefinite term from the date of registration. In accordance with Decree No. 2023-417 and the EU Data Act (in force since September 2025), any user may terminate online at any time, at no cost and without friction, from the Profile page. Termination takes effect immediately and results in the deletion of personal data in accordance with our GDPR policy."
+    },
+    "law": {
+      "title": "12. Governing Law and Disputes",
+      "content": "These GTC are governed by French law. In the event of a dispute, an amicable resolution will be sought before any legal action. In accordance with Articles L.611-1 et seq. of the French Consumer Code, you may refer to a consumer mediator free of charge. Failing an amicable resolution, the competent courts of Paris shall have exclusive jurisdiction."
+    },
+    "contact": {
+      "title": "13. Contact and Complaints",
+      "content": "For any questions regarding these GTC or to exercise your rights: contact@laundrymap.fr."
+    }
+  },
   "terms": {
     "title": "Terms of Service",
-    "lastUpdated": "Last updated: April 1, 2026",
+    "lastUpdated": "Last updated: April 27, 2026",
     "acceptance": {
       "title": "1. Acceptance of Terms",
-      "content": "By accessing and using Laundry Map, you agree to be bound by these terms of service. If you do not accept these terms, please do not use our service."
+      "content": "By accessing Laundry Map and using its services, you acknowledge that you have read, understood, and unconditionally accepted these Terms of Service. These Terms apply to all users, whether individuals or professionals. If you do not accept these terms, you must stop using the service immediately."
     },
     "service": {
       "title": "2. Service Description",
-      "content": "Laundry Map is a platform for locating laundromats, checking machine availability, and managing your professional laundry business. The service is provided \"as is\" without guarantee of permanent availability."
+      "content": "Laundry Map is a web platform that enables: (i) locating nearby laundromats; (ii) checking machine availability in real time; (iii) for professionals, managing and publishing their establishment information. The service is accessible via web browser. Laundry Map reserves the right to update its features at any time."
     },
     "accounts": {
-      "title": "3. User Accounts",
-      "content": "You are responsible for the confidentiality of your login credentials and all activities performed under your account. Professional accounts are subject to validation by our team. You agree to provide accurate and up-to-date information."
+      "title": "3. Accounts and Registration",
+      "content": "Registration is required to access certain features. You must provide accurate information and keep it up to date. You are solely responsible for the confidentiality of your credentials and any activity performed under your account. Professional accounts are subject to manual validation by our team before activation. You may not transfer your account to a third party."
+    },
+    "obligations": {
+      "title": "4. User Obligations",
+      "content": "You agree to use the service lawfully and in respect of third-party rights. The following are prohibited: impersonating a third party; publishing false or misleading information; attempting to access unauthorized parts of the service; using the service for commercial purposes not authorized by Laundry Map; disrupting the platform's operation by any means. Any violation may result in account suspension or deletion without notice."
+    },
+    "intellectualProperty": {
+      "title": "5. Intellectual Property",
+      "content": "All elements of Laundry Map (brand, logo, interface, source code, database) are protected by French intellectual property law. Any unauthorized reproduction, representation, modification, or use is strictly prohibited. Information published by professionals (hours, descriptions) remains their property; they grant Laundry Map a non-exclusive, royalty-free license to display it on the platform."
     },
     "data": {
-      "title": "4. Personal Data",
-      "content": "We collect and process your personal data in accordance with GDPR. Collected data includes your name, email, and for professionals, your company information (SIREN, address). You can request the deletion of your account and data at any time from your profile."
+      "title": "6. Personal Data and GDPR",
+      "content": "Laundry Map collects and processes your personal data in accordance with the General Data Protection Regulation (GDPR – EU 2016/679). Data collected (name, email; for professionals: SIREN, address) is used for account management and service delivery. It is not sold to third parties. You have the right of access, rectification, erasure, portability, and objection. To exercise these rights: contact@laundrymap.fr."
+    },
+    "cookies": {
+      "title": "7. Cookies and Trackers",
+      "content": "Laundry Map uses cookies strictly necessary for the service to function (authentication, session preferences). No advertising or third-party profiling cookies are set. By using the service, you accept the use of these functional cookies. You may configure your browser to block them, but this may affect certain features."
+    },
+    "availability": {
+      "title": "8. Service Availability",
+      "content": "Laundry Map strives to ensure service availability 24/7. However, interruptions may occur for maintenance, updates, or in cases of force majeure. Laundry Map does not guarantee uninterrupted availability and cannot be held liable for the consequences of a temporary outage."
     },
     "liability": {
-      "title": "5. Limitation of Liability",
-      "content": "Laundry Map shall not be held liable for inaccurate information regarding machine availability or laundromat opening hours. Information is provided for indicative purposes and may vary."
+      "title": "9. Limitation of Liability",
+      "content": "Laundry Map shall not be held liable for: inaccurate information regarding machine availability or laundromat opening hours (this data is provided by professionals); direct or indirect damages resulting from use or inability to use the service; Internet connection interruptions beyond our control. Information is provided for indicative purposes only."
+    },
+    "modifications": {
+      "title": "10. Modifications to Terms",
+      "content": "Laundry Map reserves the right to modify these Terms at any time. Users will be notified of material changes by email or platform notification. Continued use of the service after notification constitutes acceptance of the new terms. The version in force is the one available on the platform at the time of consultation."
+    },
+    "termination": {
+      "title": "11. Termination",
+      "content": "You may delete your account at any time from your profile. Deletion results in the erasure of your personal data in accordance with our GDPR policy. Laundry Map reserves the right to suspend or delete any account in the event of a breach of these Terms, without notice or compensation."
+    },
+    "law": {
+      "title": "12. Governing Law and Disputes",
+      "content": "These Terms are governed by French law. In the event of a dispute, an amicable resolution will be sought first. Failing that, the competent courts of Paris shall have exclusive jurisdiction, unless mandatory legal provisions provide otherwise. In accordance with Articles L.611-1 et seq. of the French Consumer Code, you may refer to a consumer mediator free of charge."
     },
     "contact": {
-      "title": "6. Contact",
-      "content": "For any questions regarding these terms of service, you can contact us at: contact@laundrymap.fr"
-    }
+      "title": "13. Contact",
+      "content": "For any questions, complaints, or to exercise your rights, contact us at: contact@laundrymap.fr."
+    },
+    "seeAlso": "See also:",
+    "saleLink": "General Terms and Conditions of Sale (GTC)"
   }
 }
