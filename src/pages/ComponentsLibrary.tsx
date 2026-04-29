@@ -798,7 +798,6 @@ function ComponentsLibrary() {
                             icon={<Heart className="size-6" />}
                             title="Aucun favori pour l'instant"
                             description="Les laveries que vous ajoutez à vos favoris apparaîtront ici."
-                            action={<Button variant="default">Explorer la carte</Button>}
                         />
                     </div>
                     <div className="w-full max-w-md rounded-2xl border border-border bg-card">
