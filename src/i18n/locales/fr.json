@@ -3,6 +3,17 @@
     "title": "Laundry Map",
     "comingSoon": "Bientôt disponible..."
   },
+  "wiline": {
+    "syncButton": "Synchroniser WI-LINE",
+    "serialRequired": "Renseignez un serial WI-LINE.",
+    "replaceConfirm": "Remplacer les machines déjà ajoutées par celles de WI-LINE ?",
+    "syncSuccess": "Machines synchronisées",
+    "syncSuccessDescription": "{{count}} machine(s) importée(s) depuis WI-LINE.",
+    "partialSync": "Synchronisation partielle",
+    "syncError": "Erreur de synchronisation",
+    "syncErrorDescription": "Impossible de récupérer les machines WI-LINE.",
+    "helper": "En saisissant votre code, vos machines seront automatiquement synchronisées pour le suivi en temps réel sur la carte."
+  },
   "home": {
     "title": "Explorer",
     "subtitle": "Trouvez une laverie près de chez vous",
@@ -297,6 +308,7 @@
       "laundromat_not_found": "Laverie introuvable",
       "invalid_day": "Jour invalide",
       "invalid_time_format": "Format d'heure invalide",
+      "wiline_unsupported_machine_category": "Certaines machines ont été ignorées car leur catégorie n'est pas supportée.",
       "unexpected_error": "Une erreur inattendue est survenue. Veuillez réessayer."
     }
   },

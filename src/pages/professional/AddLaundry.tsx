@@ -50,6 +50,7 @@ export default function AddLaundry() {
   const photoInputRef = useRef<HTMLInputElement>(null);
 
   const [isLoading, setIsLoading] = useState(false);
+  const [isSyncingWiLine, setIsSyncingWiLine] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   // Basic fields
@@ -132,6 +133,50 @@ export default function AddLaundry() {
     if (!city.trim()) errs.city = "Ville requise.";
     setErrors(errs);
     return Object.keys(errs).length === 0;
+  };
+
+  const handleSyncWiLine = async () => {
+    const serial = wiLineClientCode.trim();
+    if (!serial) {
+      toast.banner.error(t("wiline.serialRequired"));
+      return;
+    }
+
+    if (machines.length > 0 && !window.confirm(t("wiline.replaceConfirm"))) {
+      return;
+    }
+
+    setIsSyncingWiLine(true);
+    try {
+      const response = await proService.fetchWiLineMachines(serial);
+      const syncedMachines: Machine[] = response.machines.map((machine) => ({
+        uid: newMachineUid(),
+        type: machine.type,
+        capacity: String(machine.capacity),
+        price: machine.price.toFixed(2),
+        duration: String(machine.duration),
+      }));
+
+      setMachines(syncedMachines);
+      setShowMachineForm(false);
+      setMachineError("");
+
+      toast.banner.success(t("wiline.syncSuccess"), {
+        description: t("wiline.syncSuccessDescription", { count: syncedMachines.length }),
+      });
+
+      if (response.warnings.length > 0) {
+        toast.banner.error(t("wiline.partialSync"), {
+          description: t(response.warnings[0]),
+        });
+      }
+    } catch (error) {
+      toast.banner.error(t("wiline.syncError"), {
+        description: error instanceof Error ? error.message : t("wiline.syncErrorDescription"),
+      });
+    } finally {
+      setIsSyncingWiLine(false);
+    }
   };
 
   const handleSubmit = async () => {
@@ -257,12 +302,15 @@ export default function AddLaundry() {
               <span className="text-xs text-primary font-medium">Optionnel</span>
             </div>
             <Input
-              placeholder="WL-XXXX-YYYY"
+              placeholder="17415410EC125A03"
               value={wiLineClientCode}
               onChange={(e) => setWiLineClientCode(e.target.value)}
             />
+            <Button type="button" variant="outline" onClick={handleSyncWiLine} disabled={isSyncingWiLine}>
+              {isSyncingWiLine ? <Spinner className="size-4" /> : t("wiline.syncButton")}
+            </Button>
             <p className="text-xs text-primary/80">
-              En saisissant votre code, vos machines seront automatiquement synchronisées pour le suivi en temps réel sur la carte.
+              {t("wiline.helper")}
             </p>
           </div>
         </section>
