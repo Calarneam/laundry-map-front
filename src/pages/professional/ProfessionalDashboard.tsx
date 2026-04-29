@@ -365,12 +365,6 @@ export default function ProfessionalDashboard() {
             icon={<WashingMachine className="size-6" />}
             title="Aucune laverie"
             description="Ajoutez votre première laverie pour qu'elle apparaisse sur la carte."
-            action={
-              <Button onClick={() => navigate(ROUTES.PROFESSIONAL.LAUNDRIES_NEW)}>
-                <Plus className="size-4" />
-                Ajouter une laverie
-              </Button>
-            }
           />
         ) : (
           <div className="flex flex-col gap-3">
