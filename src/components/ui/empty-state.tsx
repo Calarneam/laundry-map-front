@@ -7,7 +7,6 @@ export interface EmptyStateProps extends React.HTMLAttributes<HTMLDivElement> {
   title: string
   description?: string
   /** Optional CTA button(s) */
-  action?: React.ReactNode
   /** Visual density */
   size?: "sm" | "md" | "lg"
 }
@@ -29,7 +28,6 @@ export function EmptyState({
   icon,
   title,
   description,
-  action,
   size = "md",
   className,
   ...props
@@ -60,7 +58,6 @@ export function EmptyState({
           {description}
         </p>
       )}
-      {action && <div className="mt-5 flex items-center gap-2">{action}</div>}
     </div>
   )
 }
