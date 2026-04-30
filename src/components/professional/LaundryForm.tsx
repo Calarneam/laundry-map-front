@@ -11,7 +11,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
-import { toast } from "@/components/ui/sonner";
 import { proService, type CreateLaundryPayload } from "@/services/pro.service";
 import { cn } from "@/lib/utils";
 
@@ -100,7 +99,9 @@ export function LaundryForm({
   showWiLineHelper = true,
 }: LaundryFormProps) {
   const { t } = useTranslation();
+  const formRef = useRef<HTMLElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
+  const submitErrorRef = useRef<HTMLParagraphElement>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSyncingWiLine, setIsSyncingWiLine] = useState(false);
@@ -124,6 +125,9 @@ export function LaundryForm({
   const [existingPhotos, setExistingPhotos] = useState<ExistingPhoto[]>(initialExistingPhotos);
   const [newPhotos, setNewPhotos] = useState<File[]>([]);
   const [newPhotoPreviews, setNewPhotoPreviews] = useState<string[]>([]);
+  const [photoError, setPhotoError] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [wiLineFeedback, setWiLineFeedback] = useState<null | { type: "success" | "warning" | "error"; message: string }>(null);
 
   useEffect(() => {
     return () => {
@@ -162,7 +166,9 @@ export function LaundryForm({
     const files = Array.from(e.target.files ?? []);
     const valid = files.filter((f) => f.size <= 5 * 1024 * 1024 && ["image/jpeg", "image/png"].includes(f.type));
     if (valid.length !== files.length) {
-      toast.banner.error("Photos invalides", { description: "JPG/PNG uniquement, max 5 Mo par photo." });
+      setPhotoError("JPG/PNG uniquement, max 5 Mo par photo.");
+    } else {
+      setPhotoError("");
     }
     setNewPhotos((prev) => [...prev, ...valid]);
     setNewPhotoPreviews((prev) => [...prev, ...valid.map((f) => URL.createObjectURL(f))]);
@@ -190,20 +196,36 @@ export function LaundryForm({
     return Object.keys(errs).length === 0;
   };
 
+  const scrollToFirstInvalidField = () => {
+    requestAnimationFrame(() => {
+      const firstInvalid = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+      if (!firstInvalid) {
+        return;
+      }
+
+      firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+      if ("focus" in firstInvalid) {
+        firstInvalid.focus();
+      }
+    });
+  };
+
   const handleSyncWiLine = async () => {
     const serial = wiLineClientCode.trim();
     if (!serial) {
-      toast.banner.error(t("wiline.serialRequired"));
+      setWiLineFeedback({ type: "error", message: t("wiline.serialRequired") });
       return;
     }
 
-    if (machines.length > 0 && !window.confirm(t("wiline.replaceConfirm"))) {
-      return;
-    }
-
+    setWiLineFeedback(null);
     setIsSyncingWiLine(true);
     try {
-      const response = await proService.fetchWiLineMachines(serial);
+      const response = await proService.fetchWiLineDetails(serial);
+
+      setEstablishmentName((prev) => prev.trim() || response.details.establishmentName || prev);
+      setStreet((prev) => prev.trim() || response.details.street || prev);
+      setZipCode((prev) => prev.trim() || response.details.zipCode || prev);
+      setCity((prev) => prev.trim() || response.details.city || prev);
       const syncedMachines: Machine[] = response.machines.map((machine) => ({
         uid: newMachineUid(),
         type: machine.type,
@@ -216,18 +238,21 @@ export function LaundryForm({
       setShowMachineForm(false);
       setMachineError("");
 
-      toast.banner.success(t("wiline.syncSuccess"), {
-        description: t("wiline.syncSuccessDescription", { count: syncedMachines.length }),
-      });
-
       if (response.warnings.length > 0) {
-        toast.banner.error(t("wiline.partialSync"), {
-          description: t(response.warnings[0]),
+        setWiLineFeedback({
+          type: "warning",
+          message: `${t("wiline.partialSync")} - ${t(response.warnings[0])}`,
+        });
+      } else {
+        setWiLineFeedback({
+          type: "success",
+          message: t("wiline.syncSuccessDescription", { count: syncedMachines.length }),
         });
       }
     } catch (error) {
-      toast.banner.error(t("wiline.syncError"), {
-        description: error instanceof Error ? error.message : t("wiline.syncErrorDescription"),
+      setWiLineFeedback({
+        type: "error",
+        message: error instanceof Error ? error.message : t("wiline.syncErrorDescription"),
       });
     } finally {
       setIsSyncingWiLine(false);
@@ -235,7 +260,11 @@ export function LaundryForm({
   };
 
   const handleSubmit = async () => {
-    if (!validate()) return;
+    setSubmitError("");
+    if (!validate()) {
+      scrollToFirstInvalidField();
+      return;
+    }
 
     const payload: CreateLaundryPayload = {
       establishmentName: establishmentName.trim(),
@@ -264,8 +293,9 @@ export function LaundryForm({
         keptExistingPhotoIds: existingPhotos.map((photo) => photo.id),
       });
     } catch (error) {
-      toast.banner.error("Erreur", {
-        description: error instanceof Error ? error.message : "Une erreur est survenue.",
+      setSubmitError(error instanceof Error ? error.message : "Une erreur est survenue.");
+      requestAnimationFrame(() => {
+        submitErrorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       });
     } finally {
       setIsSubmitting(false);
@@ -282,7 +312,42 @@ export function LaundryForm({
 
       <TopAppBar showBack onBack={onBack} title={title} />
 
-      <main className="container flex flex-col gap-8 px-4 pb-8">
+      <main ref={formRef} className="container flex flex-col gap-8 px-4 pb-8">
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-bold">Intégration WI-LINE</h2>
+          <div className="rounded-xl border border-border p-4 flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <FieldLabel className="mb-0">Code Client WI-LINE</FieldLabel>
+              <span className="text-xs text-primary font-medium">Optionnel</span>
+            </div>
+            <Input
+              placeholder="17415410EC125A03"
+              value={wiLineClientCode}
+              onChange={(e) => setWiLineClientCode(e.target.value)}
+            />
+            <Button type="button" variant="outline" onClick={handleSyncWiLine} disabled={isSyncingWiLine}>
+              {isSyncingWiLine ? <Spinner className="size-4" /> : t("wiline.syncButton")}
+            </Button>
+            {wiLineFeedback && (
+              <p
+                className={cn(
+                  "text-xs",
+                  wiLineFeedback.type === "error" && "text-destructive",
+                  wiLineFeedback.type === "warning" && "text-amber-600",
+                  wiLineFeedback.type === "success" && "text-emerald-700"
+                )}
+              >
+                {wiLineFeedback.message}
+              </p>
+            )}
+            {showWiLineHelper && (
+              <p className="text-xs text-primary/80">
+                {t("wiline.helper")}
+              </p>
+            )}
+          </div>
+        </section>
+
         <section className="flex flex-col gap-4">
           <h2 className="text-lg font-bold">Informations Générales</h2>
 
@@ -341,29 +406,6 @@ export function LaundryForm({
               />
               <FieldError>{errors.city}</FieldError>
             </Field>
-          </div>
-        </section>
-
-        <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold">Intégration WI-LINE</h2>
-          <div className="rounded-xl border border-border p-4 flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <FieldLabel className="mb-0">Code Client WI-LINE</FieldLabel>
-              <span className="text-xs text-primary font-medium">Optionnel</span>
-            </div>
-            <Input
-              placeholder="17415410EC125A03"
-              value={wiLineClientCode}
-              onChange={(e) => setWiLineClientCode(e.target.value)}
-            />
-            <Button type="button" variant="outline" onClick={handleSyncWiLine} disabled={isSyncingWiLine}>
-              {isSyncingWiLine ? <Spinner className="size-4" /> : t("wiline.syncButton")}
-            </Button>
-            {showWiLineHelper && (
-              <p className="text-xs text-primary/80">
-                {t("wiline.helper")}
-              </p>
-            )}
           </div>
         </section>
 
@@ -548,6 +590,7 @@ export function LaundryForm({
             </button>
           </div>
           <p className="text-xs text-muted-foreground">Formats acceptés : JPG, PNG (max 5 Mo).</p>
+          {photoError && <p className="text-xs text-destructive">{photoError}</p>}
           <input
             ref={photoInputRef}
             type="file"
@@ -557,6 +600,8 @@ export function LaundryForm({
             onChange={handlePhotoAdd}
           />
         </section>
+
+        {submitError && <p ref={submitErrorRef} className="text-sm text-destructive">{submitError}</p>}
 
         <Button size="lg" className="w-full" onClick={handleSubmit} disabled={isSubmitting}>
           {submitLabel}

@@ -55,8 +55,15 @@ export interface CreateLaundryPayload {
   keepPhotoIds?: number[];
 }
 
-export interface WiLineMachinesResponse {
+export interface WiLineDetailsResponse {
   serial: string;
+  details: {
+    establishmentName: string;
+    street: string;
+    zipCode: string;
+    city: string;
+    country: string;
+  };
   machines: { type: "washer" | "dryer"; capacity: number; price: number; duration: number; equipmentReference: number | null }[];
   warnings: string[];
 }
@@ -90,8 +97,8 @@ export const proService = {
   deleteExceptionalClosure: (laundryId: number, closureId: number): Promise<{ message: string }> =>
     apiFetch(`/pro/laundries/${laundryId}/exceptional-closures/${closureId}`, { method: "DELETE" }),
 
-  fetchWiLineMachines: (serial: string): Promise<WiLineMachinesResponse> =>
-    apiFetch(`/pro/laundries/wiline/${encodeURIComponent(serial)}/machines`, { method: "GET" }),
+  fetchWiLineDetails: (serial: string): Promise<WiLineDetailsResponse> =>
+    apiFetch(`/pro/laundries/wiline/${encodeURIComponent(serial)}`, { method: "GET" }),
 
   createLaundry: async (payload: CreateLaundryPayload, photos: File[]): Promise<{ message: string; laundry: ProLaundry }> => {
     if (photos.length === 0) {

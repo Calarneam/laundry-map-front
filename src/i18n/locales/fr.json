@@ -6,7 +6,6 @@
   "wiline": {
     "syncButton": "Synchroniser WI-LINE",
     "serialRequired": "Renseignez un serial WI-LINE.",
-    "replaceConfirm": "Remplacer les machines déjà ajoutées par celles de WI-LINE ?",
     "syncSuccess": "Machines synchronisées",
     "syncSuccessDescription": "{{count}} machine(s) importée(s) depuis WI-LINE.",
     "partialSync": "Synchronisation partielle",
