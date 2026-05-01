@@ -1,14 +1,21 @@
+import type { FavoriteLaundry } from "@/types/laundry";
 import { apiFetch } from "./api";
 
 export const userService = {
   getFavorites: async (
-    latitude: number,
-    longitude: number,
-  ): Promise<unknown> => {
-    const params = new URLSearchParams({
-      latitude: String(latitude),
-      longitude: String(longitude),
-    });
-    return apiFetch(`/user/favorites?${params.toString()}`, { method: "GET" });
+    latitude: number|null,
+    longitude: number|null,
+  ): Promise<FavoriteLaundry[]> => {
+    const params = new URLSearchParams();
+    if (latitude != null && longitude != null) {
+      params.set('latitude', String(latitude));
+      params.set('longitude', String(longitude));
+    }
+    const query = params.toString();
+    const path = query ? `/user/favorites?${query}` : `/user/favorites`;
+    return apiFetch(path, { method: "GET" });
+  },
+  removeFavorite: async (laundromatId: number): Promise<void> => {
+    await apiFetch(`/user/favorites/${laundromatId}`, { method: "DELETE" });
   },
 };

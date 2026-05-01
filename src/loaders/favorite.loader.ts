@@ -5,14 +5,17 @@ function getCurrentPosition(): Promise<GeolocationPosition> {
     navigator.geolocation.getCurrentPosition(resolve, reject);
   });
 }
+
 export async function favoriteLoader() {
   try {
     const position = await getCurrentPosition();
-    return await userService.getFavorites(
-      position.coords.latitude,
-      position.coords.longitude,
+    return (
+      (await userService.getFavorites(
+        position.coords.latitude,
+        position.coords.longitude,
+      )) ?? []
     );
   } catch {
-    return null;
+    return (await userService.getFavorites(null, null)) ?? [];
   }
 }
