@@ -22,6 +22,8 @@ import EditLaundry from './pages/professional/EditLaundry';
 import Profile from './pages/Profile';
 import { requireAuth, requireRole, guestOnly } from './middleware/auth';
 import { profileLoader } from './loaders/profile.loader';
+import Favorite from './pages/Favorite';
+import { favoriteLoader } from './loaders/favorite.loader';
 
 const router = createBrowserRouter([
   {
@@ -29,7 +31,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, Component: Home },
       {
-        loader: guestOnly,
+        middleware: [guestOnly],
         children: [
           { path: ROUTES.LOGIN, Component: Login },
           { path: ROUTES.FORGOT_PASSWORD, Component: ForgotPassword },
@@ -45,9 +47,13 @@ const router = createBrowserRouter([
         ],
       },
       {
-        loader: requireAuth,
+        middleware: [requireAuth],
         children: [
-          { path: ROUTES.FAVORITES },
+          {
+            path: ROUTES.FAVORITES,
+            Component: Favorite,
+            loader: favoriteLoader,
+          },
           {
             path: ROUTES.PROFILE,
             Component: Profile,
@@ -60,7 +66,7 @@ const router = createBrowserRouter([
         ],
       },
       {
-        loader: requireRole("ROLE_PROFESSIONAL"),
+        middleware: [requireRole("ROLE_PROFESSIONAL")],
         children: [
           { path: ROUTES.PROFESSIONAL.DASHBOARD, Component: ProfessionalDashboard },
           { path: ROUTES.PROFESSIONAL.LAUNDRIES_NEW, Component: AddLaundry },
@@ -68,7 +74,7 @@ const router = createBrowserRouter([
         ],
       },
       {
-        loader: requireRole("ROLE_ADMIN"),
+        middleware: [requireRole("ROLE_ADMIN")],
         children: [
           {
             path: ROUTES.ADMIN.PROFESSIONALS,

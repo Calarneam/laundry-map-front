@@ -451,5 +451,9 @@
     },
     "seeAlso": "Voir aussi :",
     "saleLink": "Conditions Générales de Vente (CGV)"
+  },
+  "favorite": {
+    "title": "Mes Favoris",
+    "searchPlaceholder": "Rechercher..."
   }
 }
