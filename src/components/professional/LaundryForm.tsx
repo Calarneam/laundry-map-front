@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
   Wifi, ParkingCircle, ShoppingBag, CreditCard, Accessibility, Shield,
@@ -35,11 +36,12 @@ const DAYS = [
 
 const DEFAULT_HOURS = { startTime: "07:00", endTime: "22:00" };
 
-type Machine = { uid: string; type: "washer" | "dryer"; capacity: string; price: string; duration: string };
+type MachineForm = { type: "washer" | "dryer"; capacity: string; price: string; duration: string };
+type NewMachine = MachineForm & { uid: string };
 type DayHours = { day: string; startTime: string; endTime: string };
 
 const newMachineUid = () => Math.random().toString(36).slice(2);
-const EMPTY_MACHINE = (): Machine => ({ uid: newMachineUid(), type: "washer", capacity: "", price: "", duration: "" });
+const EMPTY_MACHINE = (): NewMachine => ({ uid: newMachineUid(), type: "washer", capacity: "", price: "", duration: "" });
 
 export interface LaundryFormInitialData {
   establishmentName: string;
@@ -49,7 +51,7 @@ export interface LaundryFormInitialData {
   city: string;
   wiLineClientCode: string;
   selectedServices: string[];
-  machines: { type: "washer" | "dryer"; capacity: string; price: string; duration: string }[];
+  machines: MachineForm[];
   isOpenTwentyFourSeven: boolean;
   openingHours: DayHours[];
 }
@@ -64,6 +66,19 @@ export interface LaundryFormSubmitData {
   payload: CreateLaundryPayload;
   newPhotos: File[];
   keptExistingPhotoIds: number[];
+}
+
+interface LaundryFormValues {
+  establishmentName: string;
+  description: string;
+  street: string;
+  zipCode: string;
+  city: string;
+  wiLineClientCode: string;
+  selectedServices: string[];
+  machines: MachineForm[];
+  isOpenTwentyFourSeven: boolean;
+  openingHours: DayHours[];
 }
 
 interface LaundryFormProps {
@@ -99,35 +114,58 @@ export function LaundryForm({
   showWiLineHelper = true,
 }: LaundryFormProps) {
   const { t } = useTranslation();
-  const formRef = useRef<HTMLElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const submitErrorRef = useRef<HTMLParagraphElement>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSyncingWiLine, setIsSyncingWiLine] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-
-  const [establishmentName, setEstablishmentName] = useState(initialData.establishmentName);
-  const [description, setDescription] = useState(initialData.description);
-  const [street, setStreet] = useState(initialData.street);
-  const [zipCode, setZipCode] = useState(initialData.zipCode);
-  const [city, setCity] = useState(initialData.city);
-  const [wiLineClientCode, setWiLineClientCode] = useState(initialData.wiLineClientCode);
-  const [selectedServices, setSelectedServices] = useState<string[]>(initialData.selectedServices);
-  const [machines, setMachines] = useState<Machine[]>(
-    initialData.machines.map((machine) => ({ ...machine, uid: newMachineUid() }))
-  );
   const [showMachineForm, setShowMachineForm] = useState(false);
-  const [newMachine, setNewMachine] = useState<Machine>(() => EMPTY_MACHINE());
+  const [newMachine, setNewMachine] = useState<NewMachine>(() => EMPTY_MACHINE());
   const [machineError, setMachineError] = useState("");
-  const [isOpen24_7, setIsOpen24_7] = useState(initialData.isOpenTwentyFourSeven);
-  const [openingHours, setOpeningHours] = useState<DayHours[]>(initialData.openingHours);
   const [existingPhotos, setExistingPhotos] = useState<ExistingPhoto[]>(initialExistingPhotos);
   const [newPhotos, setNewPhotos] = useState<File[]>([]);
   const [newPhotoPreviews, setNewPhotoPreviews] = useState<string[]>([]);
   const [photoError, setPhotoError] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [wiLineFeedback, setWiLineFeedback] = useState<null | { type: "success" | "warning" | "error"; message: string }>(null);
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    watch,
+    getValues,
+    setValue,
+    formState: { errors },
+  } = useForm<LaundryFormValues>({
+    mode: "onChange",
+    defaultValues: {
+      establishmentName: initialData.establishmentName,
+      description: initialData.description,
+      street: initialData.street,
+      zipCode: initialData.zipCode,
+      city: initialData.city,
+      wiLineClientCode: initialData.wiLineClientCode,
+      selectedServices: initialData.selectedServices,
+      machines: initialData.machines,
+      isOpenTwentyFourSeven: initialData.isOpenTwentyFourSeven,
+      openingHours: initialData.openingHours.length > 0 ? initialData.openingHours : DAYS.map((d) => ({ day: d.value, ...DEFAULT_HOURS })),
+    },
+  });
+
+  const { fields: machineFields, append: appendMachine, remove: removeMachine } = useFieldArray({
+    control,
+    name: "machines",
+  });
+
+  const { fields: openingHourFields } = useFieldArray({
+    control,
+    name: "openingHours",
+  });
+
+  const selectedServices = watch("selectedServices");
+  const isOpen24_7 = watch("isOpenTwentyFourSeven");
 
   useEffect(() => {
     return () => {
@@ -136,15 +174,12 @@ export function LaundryForm({
   }, [newPhotoPreviews]);
 
   const toggleService = (name: string) => {
-    setSelectedServices((prev) =>
-      prev.includes(name) ? prev.filter((s) => s !== name) : [...prev, name]
-    );
-  };
+    const current = getValues("selectedServices") ?? [];
+    const next = current.includes(name)
+      ? current.filter((s) => s !== name)
+      : [...current, name];
 
-  const updateHours = (day: string, field: "startTime" | "endTime", value: string) => {
-    setOpeningHours((prev) =>
-      prev.map((h) => (h.day === day ? { ...h, [field]: value } : h))
-    );
+    setValue("selectedServices", next, { shouldDirty: true, shouldValidate: true });
   };
 
   const addMachine = () => {
@@ -153,13 +188,15 @@ export function LaundryForm({
       setMachineError("Remplissez tous les champs de la machine.");
       return;
     }
-    setMachines((prev) => [...prev, newMachine]);
+
+    appendMachine({
+      type: newMachine.type,
+      capacity: newMachine.capacity,
+      price: newMachine.price,
+      duration: newMachine.duration,
+    });
     setNewMachine(EMPTY_MACHINE());
     setShowMachineForm(false);
-  };
-
-  const removeMachine = (index: number) => {
-    setMachines((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handlePhotoAdd = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -185,33 +222,17 @@ export function LaundryForm({
     setExistingPhotos((prev) => prev.filter((p) => p.id !== id));
   };
 
-  const validate = (): boolean => {
-    const errs: Record<string, string> = {};
-    if (!establishmentName.trim()) errs.establishmentName = "Nom requis.";
-    if (!description.trim()) errs.description = "Description requise.";
-    if (!street.trim()) errs.street = "Adresse requise.";
-    if (!zipCode.trim()) errs.zipCode = "Code postal requis.";
-    if (!city.trim()) errs.city = "Ville requise.";
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
-  };
-
   const scrollToFirstInvalidField = () => {
     requestAnimationFrame(() => {
       const firstInvalid = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
-      if (!firstInvalid) {
-        return;
-      }
-
+      if (!firstInvalid) return;
       firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
-      if ("focus" in firstInvalid) {
-        firstInvalid.focus();
-      }
+      if ("focus" in firstInvalid) firstInvalid.focus();
     });
   };
 
   const handleSyncWiLine = async () => {
-    const serial = wiLineClientCode.trim();
+    const serial = getValues("wiLineClientCode").trim();
     if (!serial) {
       setWiLineFeedback({ type: "error", message: t("wiline.serialRequired") });
       return;
@@ -222,19 +243,26 @@ export function LaundryForm({
     try {
       const response = await proService.fetchWiLineDetails(serial);
 
-      setEstablishmentName((prev) => prev.trim() || response.details.establishmentName || prev);
-      setStreet((prev) => prev.trim() || response.details.street || prev);
-      setZipCode((prev) => prev.trim() || response.details.zipCode || prev);
-      setCity((prev) => prev.trim() || response.details.city || prev);
-      const syncedMachines: Machine[] = response.machines.map((machine) => ({
-        uid: newMachineUid(),
+      const setIfEmpty = (field: "establishmentName" | "street" | "zipCode" | "city", incoming: string) => {
+        if (!incoming) return;
+        if (!getValues(field).trim()) {
+          setValue(field, incoming, { shouldDirty: true, shouldValidate: true });
+        }
+      };
+
+      setIfEmpty("establishmentName", response.details.establishmentName);
+      setIfEmpty("street", response.details.street);
+      setIfEmpty("zipCode", response.details.zipCode);
+      setIfEmpty("city", response.details.city);
+
+      const syncedMachines: MachineForm[] = response.machines.map((machine) => ({
         type: machine.type,
         capacity: String(machine.capacity),
         price: machine.price.toFixed(2),
         duration: String(machine.duration),
       }));
 
-      setMachines(syncedMachines);
+      setValue("machines", syncedMachines, { shouldDirty: true, shouldValidate: true });
       setShowMachineForm(false);
       setMachineError("");
 
@@ -259,30 +287,25 @@ export function LaundryForm({
     }
   };
 
-  const handleSubmit = async () => {
+  const onSubmitForm = async (data: LaundryFormValues) => {
     setSubmitError("");
-    if (!validate()) {
-      scrollToFirstInvalidField();
-      return;
-    }
-
     const payload: CreateLaundryPayload = {
-      establishmentName: establishmentName.trim(),
-      description: description.trim(),
-      street: street.trim(),
-      zipCode: zipCode.trim(),
-      city: city.trim(),
+      establishmentName: data.establishmentName.trim(),
+      description: data.description.trim(),
+      street: data.street.trim(),
+      zipCode: data.zipCode.trim(),
+      city: data.city.trim(),
       country: "France",
-      ...(wiLineClientCode.trim() && { wiLineClientCode: wiLineClientCode.trim() }),
-      services: selectedServices,
-      machines: machines.map((m) => ({
+      ...(data.wiLineClientCode.trim() && { wiLineClientCode: data.wiLineClientCode.trim() }),
+      services: data.selectedServices,
+      machines: data.machines.map((m) => ({
         type: m.type,
-        capacity: parseInt(m.capacity),
+        capacity: parseInt(m.capacity, 10),
         price: parseFloat(m.price),
-        duration: parseInt(m.duration),
+        duration: parseInt(m.duration, 10),
       })),
-      openingHours,
-      isOpenTwentyFourSeven: isOpen24_7,
+      openingHours: data.openingHours,
+      isOpenTwentyFourSeven: data.isOpenTwentyFourSeven,
     };
 
     setIsSubmitting(true);
@@ -312,7 +335,12 @@ export function LaundryForm({
 
       <TopAppBar showBack onBack={onBack} title={title} />
 
-      <main ref={formRef} className="container flex flex-col gap-8 px-4 pb-8">
+      <form
+        ref={formRef}
+        className="container flex flex-col gap-8 px-4 pb-8"
+        onSubmit={handleSubmit(onSubmitForm, scrollToFirstInvalidField)}
+        noValidate
+      >
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-bold">Intégration WI-LINE</h2>
           <div className="rounded-xl border border-border p-4 flex flex-col gap-2">
@@ -320,11 +348,7 @@ export function LaundryForm({
               <FieldLabel className="mb-0">Code Client WI-LINE</FieldLabel>
               <span className="text-xs text-primary font-medium">Optionnel</span>
             </div>
-            <Input
-              placeholder="17415410EC125A03"
-              value={wiLineClientCode}
-              onChange={(e) => setWiLineClientCode(e.target.value)}
-            />
+            <Input placeholder="17415410EC125A03" {...register("wiLineClientCode")} />
             <Button type="button" variant="outline" onClick={handleSyncWiLine} disabled={isSyncingWiLine}>
               {isSyncingWiLine ? <Spinner className="size-4" /> : t("wiline.syncButton")}
             </Button>
@@ -340,11 +364,7 @@ export function LaundryForm({
                 {wiLineFeedback.message}
               </p>
             )}
-            {showWiLineHelper && (
-              <p className="text-xs text-primary/80">
-                {t("wiline.helper")}
-              </p>
-            )}
+            {showWiLineHelper && <p className="text-xs text-primary/80">{t("wiline.helper")}</p>}
           </div>
         </section>
 
@@ -355,34 +375,31 @@ export function LaundryForm({
             <FieldLabel>Nom de l'établissement</FieldLabel>
             <Input
               placeholder="Ex: Laverie du Centre"
-              value={establishmentName}
-              onChange={(e) => setEstablishmentName(e.target.value)}
               aria-invalid={!!errors.establishmentName}
+              {...register("establishmentName", { validate: (v) => v.trim().length > 0 || "Nom requis." })}
             />
-            <FieldError>{errors.establishmentName}</FieldError>
+            <FieldError>{errors.establishmentName?.message}</FieldError>
           </Field>
 
           <Field>
             <FieldLabel>Description</FieldLabel>
             <Textarea
               placeholder="Décrivez votre laverie (ambiance, localisation, atouts)..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
               aria-invalid={!!errors.description}
               className="min-h-24 resize-none bg-white dark:bg-input/30"
+              {...register("description", { validate: (v) => v.trim().length > 0 || "Description requise." })}
             />
-            <FieldError>{errors.description}</FieldError>
+            <FieldError>{errors.description?.message}</FieldError>
           </Field>
 
           <Field>
             <FieldLabel>Numéro et Nom de rue</FieldLabel>
             <Input
               placeholder="123 Rue de la République"
-              value={street}
-              onChange={(e) => setStreet(e.target.value)}
               aria-invalid={!!errors.street}
+              {...register("street", { validate: (v) => v.trim().length > 0 || "Adresse requise." })}
             />
-            <FieldError>{errors.street}</FieldError>
+            <FieldError>{errors.street?.message}</FieldError>
           </Field>
 
           <div className="flex gap-3">
@@ -390,21 +407,19 @@ export function LaundryForm({
               <FieldLabel>Code Postal</FieldLabel>
               <Input
                 placeholder="75001"
-                value={zipCode}
-                onChange={(e) => setZipCode(e.target.value)}
                 aria-invalid={!!errors.zipCode}
+                {...register("zipCode", { validate: (v) => v.trim().length > 0 || "Code postal requis." })}
               />
-              <FieldError>{errors.zipCode}</FieldError>
+              <FieldError>{errors.zipCode?.message}</FieldError>
             </Field>
             <Field className="flex-1">
               <FieldLabel>Ville</FieldLabel>
               <Input
                 placeholder="Paris"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
                 aria-invalid={!!errors.city}
+                {...register("city", { validate: (v) => v.trim().length > 0 || "Ville requise." })}
               />
-              <FieldError>{errors.city}</FieldError>
+              <FieldError>{errors.city?.message}</FieldError>
             </Field>
           </div>
         </section>
@@ -412,10 +427,10 @@ export function LaundryForm({
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-bold">Liste des Machines</h2>
 
-          {machines.length > 0 && (
+          {machineFields.length > 0 && (
             <div className="flex flex-col gap-2">
-              {machines.map((m, i) => (
-                <div key={m.uid} className="flex items-center gap-3 rounded-xl border border-border p-3">
+              {machineFields.map((m, i) => (
+                <div key={m.id} className="flex items-center gap-3 rounded-xl border border-border p-3">
                   <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     {m.type === "washer" ? <WashingMachine className="size-5" /> : <Wind className="size-5" />}
                   </div>
@@ -423,9 +438,7 @@ export function LaundryForm({
                     <p className="text-sm font-medium">
                       {t(m.type === "washer" ? "api.equipment.washer_with_capacity" : "api.equipment.dryer_with_capacity", { capacity: m.capacity })}
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      {m.price}€ • {m.duration} min
-                    </p>
+                    <p className="text-xs text-muted-foreground">{m.price}€ • {m.duration} min</p>
                   </div>
                   <button type="button" onClick={() => removeMachine(i)} className="text-muted-foreground hover:text-destructive transition-colors cursor-pointer">
                     <Trash2 className="size-4" />
@@ -472,8 +485,8 @@ export function LaundryForm({
               {machineError && <p className="text-xs text-destructive">{machineError}</p>}
 
               <div className="flex gap-2">
-                <Button size="sm" onClick={addMachine} className="flex-1">Ajouter</Button>
-                <Button size="sm" variant="outline" onClick={() => { setShowMachineForm(false); setMachineError(""); }} className="flex-1">Annuler</Button>
+                <Button size="sm" type="button" onClick={addMachine} className="flex-1">Ajouter</Button>
+                <Button size="sm" type="button" variant="outline" onClick={() => { setShowMachineForm(false); setMachineError(""); }} className="flex-1">Annuler</Button>
               </div>
             </div>
           )}
@@ -522,30 +535,25 @@ export function LaundryForm({
             <h2 className="text-lg font-bold">Horaires</h2>
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">Ouvert 24/7</span>
-              <Switch checked={isOpen24_7} onCheckedChange={setIsOpen24_7} />
+              <Controller
+                name="isOpenTwentyFourSeven"
+                control={control}
+                render={({ field }) => <Switch checked={field.value} onCheckedChange={field.onChange} />}
+              />
             </div>
           </div>
 
           {!isOpen24_7 && (
             <div className="flex flex-col gap-2">
-              {DAYS.map(({ value, label }) => {
-                const hours = openingHours.find((h) => h.day === value)!;
+              {openingHourFields.map((hours, index) => {
+                const dayLabel = DAYS.find((d) => d.value === hours.day)?.label ?? hours.day;
                 return (
-                  <div key={value} className="flex items-center gap-3">
-                    <span className="w-20 shrink-0 text-sm font-medium">{label}</span>
-                    <Input
-                      type="time"
-                      value={hours.startTime}
-                      onChange={(e) => updateHours(value, "startTime", e.target.value)}
-                      className="flex-1 text-sm"
-                    />
+                  <div key={hours.id} className="flex items-center gap-3">
+                    <input type="hidden" {...register(`openingHours.${index}.day` as const)} />
+                    <span className="w-20 shrink-0 text-sm font-medium">{dayLabel}</span>
+                    <Input type="time" className="flex-1 text-sm" {...register(`openingHours.${index}.startTime` as const)} />
                     <span className="text-muted-foreground">-</span>
-                    <Input
-                      type="time"
-                      value={hours.endTime}
-                      onChange={(e) => updateHours(value, "endTime", e.target.value)}
-                      className="flex-1 text-sm"
-                    />
+                    <Input type="time" className="flex-1 text-sm" {...register(`openingHours.${index}.endTime` as const)} />
                   </div>
                 );
               })}
@@ -603,10 +611,10 @@ export function LaundryForm({
 
         {submitError && <p ref={submitErrorRef} className="text-sm text-destructive">{submitError}</p>}
 
-        <Button size="lg" className="w-full" onClick={handleSubmit} disabled={isSubmitting}>
+        <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
           {submitLabel}
         </Button>
-      </main>
+      </form>
     </>
   );
 }
