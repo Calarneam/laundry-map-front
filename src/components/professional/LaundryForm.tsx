@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
   Wifi, ParkingCircle, ShoppingBag, CreditCard, Accessibility, Shield,
@@ -134,7 +134,6 @@ export function LaundryForm({
     register,
     handleSubmit,
     control,
-    watch,
     getValues,
     setValue,
     formState: { errors },
@@ -164,8 +163,16 @@ export function LaundryForm({
     name: "openingHours",
   });
 
-  const selectedServices = watch("selectedServices");
-  const isOpen24_7 = watch("isOpenTwentyFourSeven");
+  const selectedServices = useWatch({
+    control,
+    name: "selectedServices",
+    defaultValue: initialData.selectedServices,
+  });
+  const isOpen24_7 = useWatch({
+    control,
+    name: "isOpenTwentyFourSeven",
+    defaultValue: initialData.isOpenTwentyFourSeven,
+  });
 
   useEffect(() => {
     return () => {
@@ -185,7 +192,7 @@ export function LaundryForm({
   const addMachine = () => {
     setMachineError("");
     if (!newMachine.capacity || !newMachine.price || !newMachine.duration) {
-      setMachineError("Remplissez tous les champs de la machine.");
+      setMachineError(t("professionalLaundryForm.machine.fillAllFields"));
       return;
     }
 
@@ -203,7 +210,7 @@ export function LaundryForm({
     const files = Array.from(e.target.files ?? []);
     const valid = files.filter((f) => f.size <= 5 * 1024 * 1024 && ["image/jpeg", "image/png"].includes(f.type));
     if (valid.length !== files.length) {
-      setPhotoError("JPG/PNG uniquement, max 5 Mo par photo.");
+      setPhotoError(t("professionalLaundryForm.photos.invalidFormat"));
     } else {
       setPhotoError("");
     }
@@ -316,7 +323,7 @@ export function LaundryForm({
         keptExistingPhotoIds: existingPhotos.map((photo) => photo.id),
       });
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : "Une erreur est survenue.");
+      setSubmitError(error instanceof Error ? error.message : t("professionalLaundryForm.submit.genericError"));
       requestAnimationFrame(() => {
         submitErrorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       });
@@ -376,7 +383,9 @@ export function LaundryForm({
             <Input
               placeholder="Ex: Laverie du Centre"
               aria-invalid={!!errors.establishmentName}
-              {...register("establishmentName", { validate: (v) => v.trim().length > 0 || "Nom requis." })}
+              {...register("establishmentName", {
+                validate: (v) => v.trim().length > 0 || t("professionalLaundryForm.validation.establishmentNameRequired"),
+              })}
             />
             <FieldError>{errors.establishmentName?.message}</FieldError>
           </Field>
@@ -387,7 +396,9 @@ export function LaundryForm({
               placeholder="Décrivez votre laverie (ambiance, localisation, atouts)..."
               aria-invalid={!!errors.description}
               className="min-h-24 resize-none bg-white dark:bg-input/30"
-              {...register("description", { validate: (v) => v.trim().length > 0 || "Description requise." })}
+              {...register("description", {
+                validate: (v) => v.trim().length > 0 || t("professionalLaundryForm.validation.descriptionRequired"),
+              })}
             />
             <FieldError>{errors.description?.message}</FieldError>
           </Field>
@@ -397,7 +408,9 @@ export function LaundryForm({
             <Input
               placeholder="123 Rue de la République"
               aria-invalid={!!errors.street}
-              {...register("street", { validate: (v) => v.trim().length > 0 || "Adresse requise." })}
+              {...register("street", {
+                validate: (v) => v.trim().length > 0 || t("professionalLaundryForm.validation.streetRequired"),
+              })}
             />
             <FieldError>{errors.street?.message}</FieldError>
           </Field>
@@ -408,7 +421,9 @@ export function LaundryForm({
               <Input
                 placeholder="75001"
                 aria-invalid={!!errors.zipCode}
-                {...register("zipCode", { validate: (v) => v.trim().length > 0 || "Code postal requis." })}
+                {...register("zipCode", {
+                  validate: (v) => v.trim().length > 0 || t("professionalLaundryForm.validation.zipCodeRequired"),
+                })}
               />
               <FieldError>{errors.zipCode?.message}</FieldError>
             </Field>
@@ -417,7 +432,9 @@ export function LaundryForm({
               <Input
                 placeholder="Paris"
                 aria-invalid={!!errors.city}
-                {...register("city", { validate: (v) => v.trim().length > 0 || "Ville requise." })}
+                {...register("city", {
+                  validate: (v) => v.trim().length > 0 || t("professionalLaundryForm.validation.cityRequired"),
+                })}
               />
               <FieldError>{errors.city?.message}</FieldError>
             </Field>

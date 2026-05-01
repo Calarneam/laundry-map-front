@@ -13,6 +13,24 @@
     "syncErrorDescription": "Impossible de récupérer les machines WI-LINE.",
     "helper": "En saisissant votre code, vos machines seront automatiquement synchronisées pour le suivi en temps réel sur la carte."
   },
+  "professionalLaundryForm": {
+    "validation": {
+      "establishmentNameRequired": "Nom requis.",
+      "descriptionRequired": "Description requise.",
+      "streetRequired": "Adresse requise.",
+      "zipCodeRequired": "Code postal requis.",
+      "cityRequired": "Ville requise."
+    },
+    "machine": {
+      "fillAllFields": "Remplissez tous les champs de la machine."
+    },
+    "photos": {
+      "invalidFormat": "JPG/PNG uniquement, max 5 Mo par photo."
+    },
+    "submit": {
+      "genericError": "Une erreur est survenue."
+    }
+  },
   "home": {
     "title": "Explorer",
     "subtitle": "Trouvez une laverie près de chez vous",
