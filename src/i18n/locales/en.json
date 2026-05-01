@@ -19,7 +19,9 @@
   "common": {
     "save": "Save",
     "cancel": "Cancel",
-    "delete": "Delete"
+    "delete": "Delete",
+    "machine": "Machine",
+    "dryer": "Dryer"
   },
   "appearance": {
     "label": "Appearance",
@@ -451,5 +453,9 @@
     },
     "seeAlso": "See also:",
     "saleLink": "General Terms and Conditions of Sale (GTC)"
+  },
+  "favorite": {
+    "title": "My Favorites",
+    "searchPlaceholder": "Search by name..."
   }
 }

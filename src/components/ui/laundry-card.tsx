@@ -1,5 +1,6 @@
 import { Heart, Navigation, Accessibility } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useTranslation } from "react-i18next"
 
 export interface LaundryCardProps {
   /** Nom de la laverie */
@@ -36,9 +37,10 @@ export function LaundryCard({
   onClick,
   className,
 }: LaundryCardProps) {
+  const { t } = useTranslation();
   const machineLabel = [
-    machineCount != null ? `${machineCount} Machine${machineCount > 1 ? "s" : ""}` : null,
-    dryerCount   != null ? `${dryerCount} Séchoir${dryerCount > 1 ? "s" : ""}` : null,
+    machineCount != null ? `${machineCount} ${t("common.machine")}${machineCount > 1 ? "s" : ""}` : null,
+    dryerCount   != null ? `${dryerCount} ${t("common.dryer")}${dryerCount > 1 ? "s" : ""}` : null,
   ]
     .filter(Boolean)
     .join(" / ")

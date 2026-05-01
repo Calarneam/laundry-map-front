@@ -19,7 +19,9 @@
   "common": {
     "save": "Enregistrer",
     "cancel": "Annuler",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "machine": "Machine",
+    "dryer": "Séchoir"
   },
   "appearance": {
     "label": "Apparence",
@@ -454,6 +456,6 @@
   },
   "favorite": {
     "title": "Mes Favoris",
-    "searchPlaceholder": "Rechercher..."
+    "searchPlaceholder": "Rechercher par nom..."
   }
 }

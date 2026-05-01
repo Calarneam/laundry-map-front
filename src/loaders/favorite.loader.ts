@@ -1,4 +1,10 @@
 import { userService } from "@/services/user.service";
+import type { FavoriteLaundry } from "@/types/laundry";
+
+export interface FavoriteLoaderData {
+  laundries: FavoriteLaundry[];
+  coords: { latitude: number; longitude: number } | null;
+}
 
 function getCurrentPosition(): Promise<GeolocationPosition> {
   return new Promise((resolve, reject) => {
@@ -6,16 +12,14 @@ function getCurrentPosition(): Promise<GeolocationPosition> {
   });
 }
 
-export async function favoriteLoader() {
+export async function favoriteLoader(): Promise<FavoriteLoaderData> {
   try {
     const position = await getCurrentPosition();
-    return (
-      (await userService.getFavorites(
-        position.coords.latitude,
-        position.coords.longitude,
-      )) ?? []
-    );
+    const { latitude, longitude } = position.coords;
+    const laundries = (await userService.getFavorites(latitude, longitude)) ?? [];
+    return { laundries, coords: { latitude, longitude } };
   } catch {
-    return (await userService.getFavorites(null, null)) ?? [];
+    const laundries = (await userService.getFavorites(null, null)) ?? [];
+    return { laundries, coords: null };
   }
 }
