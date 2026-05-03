@@ -13,7 +13,7 @@ export interface PendingLaundry {
     description: string | null;
     addedDate: string | null;
     updatedAt: string | null;
-    wiLineReference: number | null;
+    wiLineReference: string | null;
     isOpenTwentyFourSeven: boolean;
     address: {
         street: string | null;

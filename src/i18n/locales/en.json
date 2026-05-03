@@ -3,6 +3,34 @@
     "title": "Laundry Map",
     "comingSoon": "Coming soon..."
   },
+  "wiline": {
+    "syncButton": "Sync WI-LINE",
+    "serialRequired": "Please enter a WI-LINE serial.",
+    "syncSuccess": "Machines synchronized",
+    "syncSuccessDescription": "{{count}} machine(s) imported from WI-LINE.",
+    "partialSync": "Partial synchronization",
+    "syncError": "Synchronization error",
+    "syncErrorDescription": "Unable to retrieve WI-LINE machines.",
+    "helper": "By entering your code, your machines will be automatically synchronized for real-time tracking on the map."
+  },
+  "professionalLaundryForm": {
+    "validation": {
+      "establishmentNameRequired": "Name is required.",
+      "descriptionRequired": "Description is required.",
+      "streetRequired": "Street is required.",
+      "zipCodeRequired": "Postal code is required.",
+      "cityRequired": "City is required."
+    },
+    "machine": {
+      "fillAllFields": "Please fill all machine fields."
+    },
+    "photos": {
+      "invalidFormat": "JPG/PNG only, max 5 MB per photo."
+    },
+    "submit": {
+      "genericError": "An error occurred."
+    }
+  },
   "home": {
     "title": "Explore",
     "subtitle": "Find a laundry near you",
@@ -297,6 +325,7 @@
       "laundromat_not_found": "Laundromat not found",
       "invalid_day": "Invalid day",
       "invalid_time_format": "Invalid time format",
+      "wiline_unsupported_machine_category": "Some machines were ignored because their category is not supported.",
       "unexpected_error": "An unexpected error occurred. Please try again."
     }
   },

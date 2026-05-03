@@ -5,7 +5,7 @@ export interface ProLaundry {
   establishmentName: string;
   description: string | null;
   contactEmail: string | null;
-  wiLineReference: number | null;
+  wiLineReference: string | null;
   status: "pending" | "validated" | "refused";
   address: {
     street: string | null;
@@ -55,6 +55,19 @@ export interface CreateLaundryPayload {
   keepPhotoIds?: number[];
 }
 
+export interface WiLineDetailsResponse {
+  serial: string;
+  details: {
+    establishmentName: string;
+    street: string;
+    zipCode: string;
+    city: string;
+    country: string;
+  };
+  machines: { type: "washer" | "dryer"; capacity: number; price: number; duration: number; equipmentReference: number | null }[];
+  warnings: string[];
+}
+
 export interface ExceptionalClosure {
   id: number;
   startDate: string;
@@ -83,6 +96,9 @@ export const proService = {
 
   deleteExceptionalClosure: (laundryId: number, closureId: number): Promise<{ message: string }> =>
     apiFetch(`/pro/laundries/${laundryId}/exceptional-closures/${closureId}`, { method: "DELETE" }),
+
+  fetchWiLineDetails: (serial: string): Promise<WiLineDetailsResponse> =>
+    apiFetch(`/pro/laundries/wiline/${encodeURIComponent(serial)}`, { method: "GET" }),
 
   createLaundry: async (payload: CreateLaundryPayload, photos: File[]): Promise<{ message: string; laundry: ProLaundry }> => {
     if (photos.length === 0) {
