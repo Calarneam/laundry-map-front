@@ -116,53 +116,6 @@ function mapBackendLaundry(b: BackendLaundry): Laundry {
   };
 }
 
-// ── Mock fallback ─────────────────────────────────────────────────────────────
-
-// Fixtures are located in Senlis, France (49.2083, 2.5875)
-const MOCK_LAUNDRIES: Laundry[] = [
-  {
-    id: "1",
-    name: "Laverie Express Paris 13",
-    address: "12 rue de la Soie, 75013 Paris",
-    machineCount: 4,
-    dryerCount: 3,
-    isLive: true,
-    distance: 0.5,
-    isOpen: true,
-    closingTime: "20:00",
-    provider: "WI-LINE",
-    longitude: 2.3772,
-    latitude: 48.8323,
-  },
-  {
-    id: "2",
-    name: "Laverie du Centre",
-    address: "Place de la République, Senlis",
-    machineCount: 8,
-    dryerCount: 4,
-    isLive: true,
-    distance: 0.3,
-    isOpen: true,
-    closingTime: "20:00",
-    provider: "WI-LINE",
-    longitude: 2.5875,
-    latitude: 49.2083,
-  },
-  {
-    id: "3",
-    name: "Laverie de la Gare",
-    address: "Rue de la Gare, Senlis",
-    machineCount: 6,
-    dryerCount: 2,
-    isLive: false,
-    distance: 0.8,
-    isOpen: false,
-    openingTime: "08:00",
-    longitude: 2.5910,
-    latitude: 49.2065,
-  },
-];
-
 // ── Service ───────────────────────────────────────────────────────────────────
 
 function normalizeStr(s: string): string {
@@ -206,43 +159,30 @@ export const laundryService = {
       query = "", services, paymentMethods, openNow,
     } = params;
 
-    let results: Laundry[];
-
     if (latitude == null || longitude == null) {
-      results = clientFilter(MOCK_LAUNDRIES, query);
-    } else {
-      const search = new URLSearchParams({
-        latitude: String(latitude),
-        longitude: String(longitude),
-        radius: String(radius),
-        limit: String(limit),
-      });
-      services?.forEach((s) => search.append("services[]", s));
-      paymentMethods?.forEach((pm) => search.append("paymentMethods[]", pm));
-
-      try {
-        const data: BackendLaundry[] = await apiFetch(
-          `/laundromat/search?${search}`,
-        );
-        const mapped = Array.isArray(data) ? data.map(mapBackendLaundry) : [];
-        results = clientFilter(mapped, query);
-      } catch {
-        results = clientFilter(MOCK_LAUNDRIES, query);
-      }
+      return [];
     }
+
+    const search = new URLSearchParams({
+      latitude: String(latitude),
+      longitude: String(longitude),
+      radius: String(radius),
+      limit: String(limit),
+    });
+    services?.forEach((s) => search.append("services[]", s));
+    paymentMethods?.forEach((pm) => search.append("paymentMethods[]", pm));
+
+    const data: BackendLaundry[] = await apiFetch(`/laundromat/search?${search}`);
+    const mapped = Array.isArray(data) ? data.map(mapBackendLaundry) : [];
+    let results = clientFilter(mapped, query);
 
     if (openNow) results = results.filter((l) => l.isOpen === true);
     return results;
   },
 
   getById: async (id: string | number): Promise<LaundryDetail> => {
-    try {
-      const data: BackendLaundry = await apiFetch(`/laundromat/${id}`);
-      const base = mapBackendLaundry(data);
-      return { ...base, weekSchedule: toWeekSchedule(data.openingHours ?? []) };
-    } catch {
-      const mock = MOCK_LAUNDRIES.find((l) => String(l.id) === String(id));
-      return mock ?? MOCK_LAUNDRIES[0];
-    }
+    const data: BackendLaundry = await apiFetch(`/laundromat/${id}`);
+    const base = mapBackendLaundry(data);
+    return { ...base, weekSchedule: toWeekSchedule(data.openingHours ?? []) };
   },
 };
