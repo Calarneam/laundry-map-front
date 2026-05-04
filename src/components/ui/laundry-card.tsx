@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Heart, Star, Wifi, ArrowRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -68,6 +69,7 @@ export function LaundryCard({
   onDetailsClick,
   className,
 }: LaundryCardProps) {
+  const { t } = useTranslation()
   const [imgError, setImgError] = useState(false)
 
   return (
@@ -89,23 +91,25 @@ export function LaundryCard({
         ) : (
           <span />
         )}
-        <button
-          type="button"
-          aria-label={isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
-          onClick={(e) => {
-            e.stopPropagation()
-            onFavoriteToggle?.()
-          }}
-          className="-m-1 rounded-full p-1 transition-colors hover:bg-muted"
-        >
-          <Heart
-            className={cn(
-              "size-5 transition-colors",
-              isFavorite ? "fill-primary text-primary" : "text-primary",
-            )}
-            strokeWidth={isFavorite ? 0 : 2}
-          />
-        </button>
+        {onFavoriteToggle && (
+          <button
+            type="button"
+            aria-label={isFavorite ? t("laundryCard.removeFavorite") : t("laundryCard.addFavorite")}
+            onClick={(e) => {
+              e.stopPropagation()
+              onFavoriteToggle()
+            }}
+            className="-m-1 rounded-full p-1 transition-colors hover:bg-muted"
+          >
+            <Heart
+              className={cn(
+                "size-5 transition-colors",
+                isFavorite ? "fill-primary text-primary" : "text-primary",
+              )}
+              strokeWidth={isFavorite ? 0 : 2}
+            />
+          </button>
+        )}
       </div>
 
       {/* Title + photo */}
@@ -145,7 +149,7 @@ export function LaundryCard({
                   isOpen ? "text-emerald-600" : "text-destructive",
                 )}
               >
-                {isOpen ? "Ouvert" : "Fermé"}
+                {isOpen ? t("laundryCard.open") : t("laundryCard.closed")}
               </span>
               {isOpen && closingTime && (
                 <>
@@ -153,7 +157,7 @@ export function LaundryCard({
                     •
                   </span>
                   <span className="text-muted-foreground">
-                    Ferme à {closingTime}
+                    {t("laundryCard.closesAt", { time: closingTime })}
                   </span>
                 </>
               )}
@@ -163,7 +167,7 @@ export function LaundryCard({
                     •
                   </span>
                   <span className="text-muted-foreground">
-                    Ouvre à {openingTime}
+                    {t("laundryCard.opensAt", { time: openingTime })}
                   </span>
                 </>
               )}
@@ -198,10 +202,10 @@ export function LaundryCard({
       {(machineCount != null || dryerCount != null || onDetailsClick) && (
         <div className="mt-3 flex items-stretch gap-2">
           {machineCount != null && (
-            <Stat value={machineCount} label="Machines" />
+            <Stat value={machineCount} label={t("laundryCard.machines")} />
           )}
           {dryerCount != null && (
-            <Stat value={dryerCount} label="Séchoirs" />
+            <Stat value={dryerCount} label={t("laundryCard.dryers")} />
           )}
           <Button
             type="button"
@@ -211,7 +215,7 @@ export function LaundryCard({
               ;(onDetailsClick ?? onClick)?.()
             }}
           >
-            Détails
+            {t("laundryCard.details")}
             <ArrowRight className="size-4" />
           </Button>
         </div>

@@ -155,7 +155,7 @@ export function LaundryList({
   }, [openNow, selectedServices, selectedPayments, onFiltersChange]);
 
   function toggleSet(
-    set: Set<string>,
+    _set: Set<string>,
     setFn: React.Dispatch<React.SetStateAction<Set<string>>>,
     value: string,
     on: boolean,

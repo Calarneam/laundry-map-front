@@ -40,6 +40,7 @@
     "favorites": "Favorites",
     "lists": "Lists",
     "login": "Log in",
+    "main": "Navigation",
     "mainAriaLabel": "Main navigation",
     "profile": "Profile",
     "requests": "Requests"
@@ -498,6 +499,17 @@
     "results_one": "{{count}} result found",
     "results_other": "{{count}} results found",
     "closePanel": "Close panel"
+  },
+  "laundryCard": {
+    "open": "Open",
+    "closed": "Closed",
+    "closesAt": "Closes at {{time}}",
+    "opensAt": "Opens at {{time}}",
+    "machines": "Machines",
+    "dryers": "Dryers",
+    "details": "Details",
+    "addFavorite": "Add to favorites",
+    "removeFavorite": "Remove from favorites"
   },
   "location": {
     "deniedTitle": "Location required",
