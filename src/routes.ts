@@ -26,6 +26,7 @@ export const ROUTES = {
     PROFESSIONALS: '/admin/professionals',
     LAUNDRIES: '/admin/laundries',
   },
+  LAUNDRY_DETAIL: '/laundry/:id',
   TERMS_OF_SERVICE: '/terms',
   TERMS_OF_SALE: '/cgv',
   COMPONENTS_LIBRARY: '/components-library',

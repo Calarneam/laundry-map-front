@@ -1,7 +1,8 @@
 {
   "app": {
     "title": "Laundry Map",
-    "comingSoon": "Coming soon..."
+    "comingSoon": "Coming soon...",
+    "subtitle": "Find local laundromats"
   },
   "home": {
     "title": "Explore",
@@ -10,7 +11,13 @@
     "nearbyTitle": "Nearby laundries",
     "nearbyEmpty": "No laundry found nearby.",
     "mapComingSoon": "The interactive map is coming soon.",
-    "cta": "Soon, find and track your machines in real time."
+    "cta": "Soon, find and track your machines in real time.",
+    "nearbyLaundries": "Nearby laundries",
+    "laundryList": "Laundry list",
+    "backToList": "← Back to list",
+    "locating": "Locating you…",
+    "results_one": "{{count}} result",
+    "results_other": "{{count}} results"
   },
   "accessibility": {
     "videoBackground": "Background video showing an automatic laundry facility",
@@ -36,6 +43,11 @@
     "mainAriaLabel": "Main navigation",
     "profile": "Profile",
     "requests": "Requests"
+  },
+  "sidebar": {
+    "collapse": "Collapse",
+    "expand": "Expand",
+    "toggle": "Toggle Sidebar"
   },
   "auth": {
     "login": {
@@ -461,5 +473,37 @@
     },
     "seeAlso": "See also:",
     "saleLink": "General Terms and Conditions of Sale (GTC)"
+  },
+  "laundryList": {
+    "sortDistance": "Distance",
+    "sortRating": "Best rating",
+    "sortOpen": "Open now",
+    "filtersButton": "Filters",
+    "filtersAriaLabel": "Show filters",
+    "resetFilters": "Reset filters",
+    "openNow": "Open now",
+    "availabilitySection": "Availability",
+    "servicesSection": "Services",
+    "paymentsSection": "Payments",
+    "serviceWifi": "Wi-Fi",
+    "serviceParking": "Parking",
+    "serviceLessive": "Detergent",
+    "paymentCard": "Card",
+    "paymentCash": "Cash",
+    "paymentCoins": "Coins",
+    "empty": "No laundry found",
+    "loadError": "Unable to load laundries",
+    "retry": "Retry",
+    "nearbyTitle": "Nearby laundries",
+    "results_one": "{{count}} result found",
+    "results_other": "{{count}} results found",
+    "closePanel": "Close panel"
+  },
+  "location": {
+    "deniedTitle": "Location required",
+    "deniedDescription": "Geolocation was denied. Enter your city or postcode to find nearby laundries.",
+    "inputPlaceholder": "London, E1 6AN…",
+    "noResults": "No results. Try another city or postcode.",
+    "networkError": "Search failed. Check your connection."
   }
 }

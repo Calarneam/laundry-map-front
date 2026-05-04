@@ -1,7 +1,8 @@
 {
   "app": {
     "title": "Laundry Map",
-    "comingSoon": "Bientôt disponible..."
+    "comingSoon": "Bientôt disponible...",
+    "subtitle": "Trouvez des laveries à proximité"
   },
   "home": {
     "title": "Explorer",
@@ -10,7 +11,13 @@
     "nearbyTitle": "Laveries à proximité",
     "nearbyEmpty": "Aucune laverie trouvée à proximité.",
     "mapComingSoon": "La carte interactive arrive bientôt.",
-    "cta": "Bientôt, trouvez et suivez vos machines en temps réel."
+    "cta": "Bientôt, trouvez et suivez vos machines en temps réel.",
+    "nearbyLaundries": "Laveries à proximité",
+    "laundryList": "Liste des laveries",
+    "backToList": "← Retour à la liste",
+    "locating": "Récupération de votre position…",
+    "results_one": "{{count}} résultat",
+    "results_other": "{{count}} résultats"
   },
   "accessibility": {
     "videoBackground": "Vidéo d'arrière-plan montrant une laverie automatique",
@@ -461,5 +468,37 @@
     },
     "seeAlso": "Voir aussi :",
     "saleLink": "Conditions Générales de Vente (CGV)"
+  },
+  "laundryList": {
+    "sortDistance": "Distance",
+    "sortRating": "Meilleure note",
+    "sortOpen": "Ouvert maintenant",
+    "filtersButton": "Filtres",
+    "filtersAriaLabel": "Afficher les filtres",
+    "resetFilters": "Réinitialiser les filtres",
+    "openNow": "Ouvert maintenant",
+    "availabilitySection": "Disponibilité",
+    "servicesSection": "Services",
+    "paymentsSection": "Paiements",
+    "serviceWifi": "Wi-Fi",
+    "serviceParking": "Parking",
+    "serviceLessive": "Lessive",
+    "paymentCard": "Carte",
+    "paymentCash": "Espèces",
+    "paymentCoins": "Pièces",
+    "empty": "Aucune laverie trouvée",
+    "loadError": "Impossible de charger les laveries",
+    "retry": "Réessayer",
+    "nearbyTitle": "Laveries à proximité",
+    "results_one": "{{count}} résultat trouvé",
+    "results_other": "{{count}} résultats trouvés",
+    "closePanel": "Fermer le panneau"
+  },
+  "location": {
+    "deniedTitle": "Localisation requise",
+    "deniedDescription": "La géolocalisation a été refusée. Entrez votre ville ou code postal pour trouver les laveries proches.",
+    "inputPlaceholder": "Paris, 75001…",
+    "noResults": "Aucun résultat. Essayez un autre nom ou code postal.",
+    "networkError": "Impossible de rechercher. Vérifiez votre connexion."
   }
 }

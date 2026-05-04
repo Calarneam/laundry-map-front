@@ -139,8 +139,26 @@
   body {
     @apply font-sans bg-background text-foreground px-4 lg:px-0;
   }
+
+  /* Page-specific override: remove body padding & background when toggled */
+  body.no-body-padding {
+    padding-inline: 0 !important;
+    background-color: transparent !important;
+  }
+  /* Disable global vertical scrolling for pages that want a fullscreen map */
+  body.no-body-scroll {
+    overflow: hidden !important;
+    height: 100vh !important;
+    touch-action: none;
+  }
   html {
     @apply font-sans;
+  }
+  .maplibregl-popup-content {
+    @apply bg-transparent! shadow-none! p-0! rounded-none!;
+  }
+  .maplibregl-popup-tip {
+    @apply hidden!;
   }
 }
 
@@ -169,4 +187,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   [data-slot="skeleton"] { animation: none; }
+}
+
+@layer utilities {
+  .pt-safe { padding-top: max(env(safe-area-inset-top), 0px); }
+  .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+  .top-safe-4    { top: calc(env(safe-area-inset-top) + 1rem); }
+  .bottom-safe-4 { bottom: calc(env(safe-area-inset-bottom) + 1rem); }
 }

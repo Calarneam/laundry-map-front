@@ -21,7 +21,7 @@ export function Footer({ className }: { className?: string }) {
   return (
     <footer
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 pb-[env(safe-area-inset-bottom,0px)]",
+        "fixed inset-x-0 bottom-0 z-[60] bg-background pb-[env(safe-area-inset-bottom,0px)]",
         className
       )}
       role="contentinfo"
