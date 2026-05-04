@@ -1,39 +1,552 @@
 import { useTranslation } from "react-i18next";
-import { MapPin } from "lucide-react";
-import { TopAppBar } from "@/components/ui/top-app-bar";
 import { SearchInput } from "@/components/ui/search-input";
-import { EmptyState } from "@/components/ui/empty-state";
+import type { SearchSuggestion } from "@/components/ui/search-input";
+import {
+  Map as MapView,
+  MapClusterLayer,
+  MapControls,
+  MapPopup,
+  MapMarker,
+  MarkerContent,
+  useMap,
+} from "@/components/ui/map";
+import type { MapRef } from "@/components/ui/map";
+import { Button } from "@/components/ui/button";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useNavigate } from "react-router-dom";
+import { useSidebar } from "@/components/ui/sidebar";
+import { LaundryList } from "@/components/ui/laundry-list";
+import { LaundryCard } from "@/components/ui/laundry-card";
+import { LaundryListPanel } from "@/components/ui/laundry-list-panel";
+import { useNearbyLaundries } from "@/hooks/useNearbyLaundries";
+import { useGeolocation } from "@/hooks/useGeolocation";
+import { LocationFallbackDialog } from "@/components/ui/location-fallback-dialog";
+import type { LaundryActiveFilters } from "@/types/laundry";
+import { cn } from "@/lib/utils";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { List } from "lucide-react";
+import type { Laundry } from "@/types/laundry";
+
+// ── Constants ──────────────────────────────────────────────────────────────
+
+const SNAP_POINTS = [0.18, 0.5, 0.95] as const;
+
+// Custom map pin icon for laundries (washing machine inside a pin shape)
+const LAUNDRY_PIN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 42" width="64" height="84">
+  <path d="M16 1C8.268 1 2 7.268 2 15c0 3.8 1.422 7.266 3.75 9.9L16 41l10.25-16.1C28.578 22.266 30 18.8 30 15 30 7.268 23.732 1 16 1z" fill="#13B6EC" stroke="white" stroke-width="1.5"/>
+  <rect x="8.5" y="6.5" width="15" height="15" rx="2.5" fill="none" stroke="white" stroke-width="1.5"/>
+  <circle cx="16" cy="14" r="4" fill="none" stroke="white" stroke-width="1.5"/>
+  <circle cx="11" cy="10" r="1" fill="white"/>
+  <circle cx="13.5" cy="10" r="1" fill="white"/>
+</svg>`;
+type SnapValue = number | string | null;
+
+const PARIS: [number, number] = [2.3522, 48.8566];
+
+// Haversine distance in meters between two LngLat points
+function haversineMeters(
+  a: { lng: number; lat: number },
+  b: { lng: number; lat: number },
+) {
+  const R = 6_371_000;
+  const toRad = (v: number) => (v * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const sinLat = Math.sin(dLat / 2);
+  const sinLng = Math.sin(dLng / 2);
+  const aa =
+    sinLat * sinLat +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * sinLng * sinLng;
+  return R * 2 * Math.asin(Math.sqrt(aa));
+}
+
+// ── ViewportTracker — fires search params when map stops moving ────────────
+
+interface ViewportCoords {
+  longitude: number;
+  latitude: number;
+  radius: number;
+}
+
+function ViewportTracker({
+  onViewport,
+}: {
+  onViewport: (c: ViewportCoords) => void;
+}) {
+  const { map, isLoaded } = useMap();
+  const cb = useRef(onViewport);
+  cb.current = onViewport;
+
+  useEffect(() => {
+    if (!map || !isLoaded) return;
+
+    function fire() {
+      if (!map) return;
+      const center = map.getCenter();
+      const bounds = map.getBounds();
+      const ne = bounds.getNorthEast();
+      const radius = Math.round(haversineMeters(center, ne));
+      cb.current({ longitude: center.lng, latitude: center.lat, radius });
+    }
+
+    fire(); // initial fire
+    map.on("moveend", fire);
+    return () => { map.off("moveend", fire); };
+  }, [map, isLoaded]);
+
+  return null;
+}
+
+// ── User location pulsing dot ─────────────────────────────────────────────
+
+function UserLocationMarker({
+  longitude,
+  latitude,
+}: {
+  longitude: number;
+  latitude: number;
+}) {
+  return (
+    <MapMarker longitude={longitude} latitude={latitude} anchor="center">
+      <MarkerContent>
+        <div className="relative flex h-5 w-5 items-center justify-center">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-40" />
+          <span className="relative inline-flex h-3 w-3 rounded-full bg-primary ring-2 ring-white shadow-md" />
+        </div>
+      </MarkerContent>
+    </MapMarker>
+  );
+}
+
+// ── MapPopup card for desktop click ──────────────────────────────────────
+
+function SelectedPopup({
+  laundry,
+  onClose,
+  onNavigate,
+}: {
+  laundry: Laundry;
+  onClose: () => void;
+  onNavigate: (l: Laundry) => void;
+}) {
+  if (laundry.longitude == null || laundry.latitude == null) return null;
+  return (
+    <MapPopup
+      longitude={laundry.longitude}
+      latitude={laundry.latitude}
+      closeButton
+      onClose={onClose}
+      maxWidth="320px"
+      className="!p-0 !max-w-[320px]"
+    >
+      <LaundryCard
+        name={laundry.name}
+        imageSrc={laundry.imageSrc}
+        provider={laundry.provider}
+        machineCount={laundry.machineCount}
+        dryerCount={laundry.dryerCount}
+        isLive={laundry.isLive}
+        distance={laundry.distance}
+        rating={laundry.rating}
+        ratingCount={laundry.ratingCount}
+        isOpen={laundry.isOpen}
+        closingTime={laundry.closingTime}
+        openingTime={laundry.openingTime}
+        onDetailsClick={() => onNavigate(laundry)}
+        className="border-0 shadow-none"
+      />
+    </MapPopup>
+  );
+}
+
+// ── Home ───────────────────────────────────────────────────────────────────
 
 function Home() {
   const { t } = useTranslation();
+  const isMobile = useIsMobile();
+  const navigate = useNavigate();
+  const { state: sidebarState } = useSidebar();
+  const sidebarExpanded = sidebarState === "expanded";
+
+  const mapRef = useRef<MapRef>(null);
+
+  const [laundryPanelOpen, setLaundryPanelOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeFilters, setActiveFilters] = useState<LaundryActiveFilters>({});
+  const [snap, setSnap] = useState<SnapValue>(SNAP_POINTS[0]);
+  const [selectedLaundry, setSelectedLaundry] = useState<Laundry | null>(null);
+
+  // Viewport-driven search coords (updated by ViewportTracker on moveend)
+  const [viewportCoords, setViewportCoords] = useState<{
+    longitude?: number;
+    latitude?: number;
+    radius?: number;
+  }>({});
+
+  const { laundries, loading, error, refetch } = useNearbyLaundries({
+    ...viewportCoords,
+    query: searchQuery,
+    ...activeFilters,
+  });
+
+  // ── Geolocation ───────────────────────────────────────────────────────────
+
+  const { status: geoStatus, coords: geoCoords } = useGeolocation();
+
+  // User's confirmed location (browser geo OR manual dialog input)
+  const [userCoords, setUserCoords] = useState<{
+    longitude: number;
+    latitude: number;
+  } | null>(null);
+
+  // Map center: user location if available, else Paris
+  const [mapCenter, setMapCenter] = useState<[number, number]>(PARIS);
+  const [mapZoom] = useState(13);
+
+  // When browser geolocation grants, fly map to user
+  useEffect(() => {
+    if (!geoCoords) return;
+    setUserCoords(geoCoords);
+    setMapCenter([geoCoords.longitude, geoCoords.latitude]);
+    mapRef.current?.flyTo({
+      center: [geoCoords.longitude, geoCoords.latitude],
+      zoom: 14,
+      duration: 800,
+    });
+  }, [geoCoords]);
+
+  // Handle manual location from fallback dialog
+  function handleManualLocation(lng: number, lat: number) {
+    setUserCoords({ longitude: lng, latitude: lat });
+    setMapCenter([lng, lat]);
+    mapRef.current?.flyTo({ center: [lng, lat], zoom: 14, duration: 800 });
+  }
+
+  // ── UI helpers ────────────────────────────────────────────────────────────
+
+  useEffect(() => {
+    document.body.classList.add("no-body-padding", "no-body-scroll");
+    return () => {
+      document.body.classList.remove("no-body-padding", "no-body-scroll");
+    };
+  }, []);
+
+  // Auto-expand panel/drawer when user starts typing
+  useEffect(() => {
+    if (!searchQuery.trim()) return;
+    if (isMobile) {
+      if (snap === SNAP_POINTS[0] || snap === null) setSnap(SNAP_POINTS[1]);
+    } else {
+      setLaundryPanelOpen(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery, isMobile]);
+
+  const snapFraction = typeof snap === "number" ? snap : SNAP_POINTS[0];
+  const isPeek = snap === SNAP_POINTS[0];
+  const isFull = snap === SNAP_POINTS[2];
+  const NAV_OFFSET = "calc(4.75rem + env(safe-area-inset-bottom, 0px))";
+
+  // GeoJSON for MapClusterLayer
+  const geoJSON = useMemo(
+    (): GeoJSON.FeatureCollection<GeoJSON.Point, { id: string }> => ({
+      type: "FeatureCollection",
+      features: laundries
+        .filter((l) => l.longitude != null && l.latitude != null)
+        .map((l) => ({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [l.longitude!, l.latitude!] },
+          properties: { id: String(l.id) },
+        })),
+    }),
+    [laundries],
+  );
+
+  const laundriesById = useMemo(
+    () => new Map(laundries.map((l) => [String(l.id), l])),
+    [laundries],
+  );
+
+  // Fly to laundry + set selected
+  const selectLaundry = useCallback(
+    (laundry: Laundry) => {
+      setSelectedLaundry(laundry);
+      if (laundry.longitude != null && laundry.latitude != null) {
+        mapRef.current?.flyTo({
+          center: [laundry.longitude, laundry.latitude],
+          zoom: 15,
+          duration: 700,
+        });
+      }
+      if (isMobile) setSnap(SNAP_POINTS[1]);
+    },
+    [isMobile],
+  );
+
+  const handlePointClick = useCallback(
+    (feature: GeoJSON.Feature<GeoJSON.Point, { id: string }>) => {
+      const laundry = laundriesById.get(feature.properties.id);
+      if (laundry) selectLaundry(laundry);
+    },
+    [laundriesById, selectLaundry],
+  );
+
+  // Autocomplete suggestions from current laundry results
+  const suggestions = useMemo((): SearchSuggestion[] => {
+    if (!searchQuery.trim() || searchQuery.length < 2) return [];
+    return laundries.slice(0, 6).map((l) => ({
+      id: String(l.id),
+      label: l.name,
+      sublabel: l.address ?? undefined,
+    }));
+  }, [laundries, searchQuery]);
+
+  const handleSuggestionSelect = useCallback(
+    (s: SearchSuggestion) => {
+      const laundry = laundriesById.get(s.id);
+      if (laundry) {
+        setSearchQuery(laundry.name);
+        selectLaundry(laundry);
+      }
+    },
+    [laundriesById, selectLaundry],
+  );
+
+  // True while geolocation is still pending (no coords yet and not denied)
+  const geoPending = geoStatus === "pending";
 
   return (
-    <>
-      <TopAppBar title={t("home.title")} />
+    <main className="fixed inset-0 overflow-hidden">
+      {/* Fallback dialog when geolocation is denied or unavailable */}
+      <LocationFallbackDialog
+        open={geoStatus === "denied" || geoStatus === "unavailable"}
+        onLocationSet={handleManualLocation}
+      />
 
-      <main className="flex flex-col gap-6">
-        <div className="flex flex-col gap-1">
-          <p className="text-muted-foreground">{t("home.subtitle")}</p>
-        </div>
+      <div className="absolute inset-0 z-0">
+        <MapView
+          ref={mapRef}
+          center={mapCenter}
+          zoom={mapZoom}
+          className="h-full w-full"
+        >
+          <ViewportTracker onViewport={setViewportCoords} />
 
-        <SearchInput placeholder={t("home.searchPlaceholder")} disabled />
+          <MapClusterLayer<{ id: string }>
+            data={geoJSON}
+            clusterColors={["#13B6EC", "#0ea5d6", "#0284c7"]}
+            clusterThresholds={[10, 30]}
+            pointColor="#13B6EC"
+            pointSymbolSvg={LAUNDRY_PIN_SVG}
+            onPointClick={handlePointClick}
+          />
 
-        <section className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold text-foreground">
-            {t("home.nearbyTitle")}
-          </h2>
-
-          <div className="rounded-2xl border border-dashed border-border bg-muted/30 p-6">
-            <EmptyState
-              icon={<MapPin className="size-6" />}
-              title={t("home.mapComingSoon")}
-              description={t("home.cta")}
-              size="sm"
+          {/* User location pulsing dot */}
+          {userCoords && (
+            <UserLocationMarker
+              longitude={userCoords.longitude}
+              latitude={userCoords.latitude}
             />
+          )}
+
+          {/* Desktop popup on selected marker */}
+          {!isMobile && selectedLaundry && (
+            <SelectedPopup
+              laundry={selectedLaundry}
+              onClose={() => setSelectedLaundry(null)}
+              onNavigate={(l) => navigate(`/laundry/${l.id}`, { state: { laundry: l } })}
+            />
+          )}
+
+          <MapControls
+            position="bottom-right"
+            showLocate
+            onLocate={(coords) => {
+              setUserCoords(coords);
+              setMapCenter([coords.longitude, coords.latitude]);
+            }}
+            style={
+              isMobile
+                ? {
+                    bottom: `calc(${snapFraction * 90}vh + ${NAV_OFFSET} + 12px)`,
+                    right: "0.75rem",
+                  }
+                : undefined
+            }
+          />
+        </MapView>
+      </div>
+
+      {/* Search Input */}
+      <div
+        className={
+          isMobile
+            ? cn(
+                "top-safe-4 absolute inset-x-3 z-30 transition-opacity duration-200",
+                isFull && "pointer-events-none opacity-0",
+              )
+            : `absolute top-5 z-50 w-full max-w-sm transition-all duration-200 ${
+                sidebarExpanded
+                  ? "left-[calc(2%+var(--sidebar-width)/2)] translate-x-1/2"
+                  : "left-30"
+              }`
+        }
+      >
+        {/* Skeleton placeholder while geolocation is resolving */}
+        {geoPending && !searchQuery ? (
+          <div className="flex h-11 items-center gap-3 rounded-lg border border-border/80 bg-background/60 px-4 backdrop-blur-sm">
+            <Skeleton className="h-5 w-5 shrink-0 rounded-full" />
+            <Skeleton className="h-3 w-40 rounded-full" />
           </div>
-        </section>
-      </main>
-    </>
+        ) : (
+          <SearchInput
+            placeholder={t("home.searchPlaceholder")}
+            value={searchQuery}
+            onChange={(e) =>
+              setSearchQuery((e.target as HTMLInputElement).value)
+            }
+            suggestions={suggestions}
+            onSuggestionSelect={handleSuggestionSelect}
+            className={
+              isMobile ? "h-12 rounded-2xl border-border/50" : undefined
+            }
+          />
+        )}
+      </div>
+
+      {/* Mobile bottom drawer */}
+      {isMobile && (
+        <Drawer
+          open
+          modal={false}
+          dismissible={false}
+          snapPoints={[...SNAP_POINTS]}
+          activeSnapPoint={snap}
+          setActiveSnapPoint={(s) => {
+            setSnap(s);
+            if (s === SNAP_POINTS[0]) setSelectedLaundry(null);
+          }}
+        >
+          <DrawerContent
+            hideOverlay={isPeek}
+            className="!mt-0 h-[90vh] !max-h-[90vh] rounded-t-2xl border-t bg-background"
+            style={{ bottom: NAV_OFFSET }}
+          >
+            <DrawerHeader className="!gap-1 !p-4 !pt-2 !text-left">
+              <DrawerTitle className="!text-left text-base font-semibold">
+                {selectedLaundry
+                  ? selectedLaundry.name
+                  : t("home.nearbyLaundries")}
+              </DrawerTitle>
+              {!selectedLaundry && (
+                geoPending ? (
+                  <Skeleton className="h-3 w-28 rounded-full" />
+                ) : (
+                  <p className="text-left text-xs text-muted-foreground">
+                    {t("home.results", { count: laundries.length })}
+                  </p>
+                )
+              )}
+            </DrawerHeader>
+
+            {selectedLaundry ? (
+              <div className="flex flex-col overflow-y-auto px-3 pb-safe">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="mb-2 self-start text-xs text-muted-foreground"
+                  onClick={() => setSelectedLaundry(null)}
+                >
+                  {t("home.backToList")}
+                </Button>
+                <LaundryCard
+                  name={selectedLaundry.name}
+                  imageSrc={selectedLaundry.imageSrc}
+                  provider={selectedLaundry.provider}
+                  machineCount={selectedLaundry.machineCount}
+                  dryerCount={selectedLaundry.dryerCount}
+                  isLive={selectedLaundry.isLive}
+                  distance={selectedLaundry.distance}
+                  rating={selectedLaundry.rating}
+                  ratingCount={selectedLaundry.ratingCount}
+                  isOpen={selectedLaundry.isOpen}
+                  closingTime={selectedLaundry.closingTime}
+                  openingTime={selectedLaundry.openingTime}
+                  onDetailsClick={() => navigate(`/laundry/${selectedLaundry.id}`, { state: { laundry: selectedLaundry } })}
+                />
+              </div>
+            ) : (
+              <LaundryList
+                onDetails={(l) => navigate(`/laundry/${l.id}`, { state: { laundry: l } })}
+                laundries={laundries}
+                loading={geoPending || loading}
+                error={error}
+                onRetry={refetch}
+                hideFilters={isPeek}
+                onSelect={selectLaundry}
+                onFiltersChange={setActiveFilters}
+                headerExtra={
+                  isFull ? (
+                    <div className="px-4 pb-3">
+                      <SearchInput
+                        placeholder={t("home.searchPlaceholder")}
+                        value={searchQuery}
+                        onChange={(e) =>
+                          setSearchQuery(
+                            (e.target as HTMLInputElement).value,
+                          )
+                        }
+                        suggestions={suggestions}
+                        onSuggestionSelect={handleSuggestionSelect}
+                        className="h-11 rounded-xl"
+                      />
+                    </div>
+                  ) : null
+                }
+              />
+            )}
+          </DrawerContent>
+        </Drawer>
+      )}
+
+      {/* Desktop List Panel */}
+      {!isMobile && (
+        <>
+          <Button
+            onClick={() => setLaundryPanelOpen(true)}
+            className="fixed bottom-20 left-1/2 z-40 -translate-x-1/2 gap-2 shadow-lg"
+            size="lg"
+          >
+            <List className="h-5 w-5" />
+            {t("home.laundryList")}
+          </Button>
+          <LaundryListPanel
+            isOpen={laundryPanelOpen}
+            onClose={() => setLaundryPanelOpen(false)}
+            laundries={laundries}
+            loading={geoPending || loading}
+            error={error}
+            onRetry={refetch}
+            onSelect={selectLaundry}
+            onDetails={(l) => navigate(`/laundry/${l.id}`, { state: { laundry: l } })}
+            onFiltersChange={setActiveFilters}
+          />
+        </>
+      )}
+    </main>
   );
 }
 

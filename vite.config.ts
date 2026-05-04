@@ -11,4 +11,12 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  server: {
+    // enable LAN access: listen on all addresses (0.0.0.0)
+    host: true,
+    // default Vite port; change if needed
+    port: 5173,
+    // do not fail if the port is already in use
+    strictPort: false,
+  },
 })
