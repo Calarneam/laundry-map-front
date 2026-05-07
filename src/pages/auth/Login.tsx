@@ -103,7 +103,6 @@ function Login() {
                   <Button type="submit" size="lg" className="w-full mt-2" disabled={!isValid || isLoading}>
                     {isLoading ? <Spinner className="size-4" /> : t('auth.form.submitLogin')}
                   </Button>
-
                 </form>
 
                 <div className="flex flex-col items-center justify-center w-full">
