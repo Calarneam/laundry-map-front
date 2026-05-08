@@ -81,7 +81,7 @@ export const playlistsRouter = router({
 
   removeTrack: protectedProcedure
     .input(z.object({ playlistId: z.string().uuid(), trackId: z.string().uuid() }))
-    .mutation(async ({ ctx, input }) => {
+    .mutation(async ({ input }) => {
       await sql`
         DELETE FROM playlist_tracks WHERE playlist_id = ${input.playlistId} AND track_id = ${input.trackId}
       `

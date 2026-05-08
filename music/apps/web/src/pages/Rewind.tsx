@@ -35,7 +35,7 @@ export function RewindPage() {
       <div>
         <h2 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider mb-3">Listening by month</h2>
         <div className="flex items-end gap-1.5 h-24">
-          {data.monthlyMs.map((ms, i) => {
+          {data.monthlyMs.map((ms: number, i: number) => {
             const max = Math.max(...data.monthlyMs, 1)
             const months = ['J','F','M','A','M','J','J','A','S','O','N','D']
             return (

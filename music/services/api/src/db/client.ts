@@ -1,5 +1,5 @@
 import postgres from 'postgres'
-import Redis from 'ioredis'
+import { Redis } from 'ioredis'
 
 const DATABASE_URL = process.env.DATABASE_URL
 if (!DATABASE_URL) throw new Error('DATABASE_URL is required')

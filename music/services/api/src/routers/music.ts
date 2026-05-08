@@ -32,7 +32,7 @@ export const musicRouter = router({
 
   trackInfo: protectedProcedure
     .input(z.object({ ytId: z.string() }))
-    .query(async ({ input }) => {
+    .mutation(async ({ input }) => {
       const [track] = await sql`SELECT * FROM tracks WHERE yt_id = ${input.ytId}`
       if (track) return track
 

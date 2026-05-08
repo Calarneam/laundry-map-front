@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Search as SearchIcon, Play, Plus } from 'lucide-react'
 import { trpc } from '@/lib/trpc'
 import { usePlayerStore } from '@/store/player'
-import type { SearchResult } from '@music/types'
+import type { SearchResult, Track } from '@music/types'
 
 function fmt(ms: number) {
   const s = Math.floor(ms / 1000)
@@ -14,16 +14,16 @@ export function SearchPage() {
   const [submitted, setSubmitted] = useState('')
   const { data, isFetching } = trpc.music.search.useQuery(
     { q: submitted },
-    { enabled: submitted.length > 0 }
+    { enabled: submitted.length > 0 },
   )
   const play = usePlayerStore((s) => s.play)
   const addToQueue = usePlayerStore((s) => s.addToQueue)
   const trackInfo = trpc.music.trackInfo.useMutation()
 
-  async function playTrack(result: SearchResult, allResults: SearchResult[], idx: number) {
+  async function playTrack(_result: SearchResult, allResults: SearchResult[], idx: number) {
     const items = await Promise.all(
       allResults.map(async (r) => {
-        const track = await trackInfo.mutateAsync({ ytId: r.ytId })
+        const track = await trackInfo.mutateAsync({ ytId: r.ytId }) as unknown as Track
         return { track, source: 'search' as const }
       })
     )
