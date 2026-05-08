@@ -1,0 +1,31 @@
+{
+  "name": "@music/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "migrate": "node --import tsx/esm src/db/migrate.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.14.0",
+    "@hono/trpc-server": "^0.3.4",
+    "@music/types": "workspace:*",
+    "@trpc/server": "^11.1.2",
+    "bcryptjs": "^3.0.2",
+    "hono": "^4.7.11",
+    "ioredis": "^5.6.1",
+    "jose": "^5.10.0",
+    "postgres": "^3.4.5",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.9.3"
+  }
+}
