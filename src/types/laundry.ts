@@ -1,5 +1,5 @@
 export interface Laundry {
-  id: string | number;
+  id: number;
   name: string;
   address?: string;
   imageSrc?: string;

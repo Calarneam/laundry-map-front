@@ -27,7 +27,7 @@ export function LocationFallbackDialog({
   open,
   onLocationSet,
 }: LocationFallbackDialogProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<NominatimResult[]>([]);
   const [loading, setLoading] = useState(false);
@@ -39,10 +39,12 @@ export function LocationFallbackDialog({
     setLoading(true);
     setError(null);
     setResults([]);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 5000);
     try {
       const resp = await fetch(
         `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=5&countrycodes=fr`,
-        { headers: { "Accept-Language": "fr" } },
+        { headers: { "Accept-Language": i18n.language }, signal: controller.signal },
       );
       if (!resp.ok) throw new Error();
       const data: NominatimResult[] = await resp.json();
@@ -51,6 +53,7 @@ export function LocationFallbackDialog({
     } catch {
       setError(t("location.networkError"));
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
     }
   }

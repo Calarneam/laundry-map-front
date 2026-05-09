@@ -69,7 +69,7 @@ export function LaundryCard({
   onDetailsClick,
   className,
 }: LaundryCardProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [imgError, setImgError] = useState(false)
 
   return (
@@ -136,7 +136,7 @@ export function LaundryCard({
               </span>
             )}
             {distance != null && (
-              <span>{distance.toLocaleString("fr-FR")} km</span>
+              <span>{distance.toLocaleString(i18n.language)} km</span>
             )}
           </div>
 

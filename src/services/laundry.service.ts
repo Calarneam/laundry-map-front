@@ -17,6 +17,7 @@ export interface NearbyParams {
   paymentMethods?: string[];
   /** Client-side filter: only return laundries currently open */
   openNow?: boolean;
+  signal?: AbortSignal;
 }
 
 // ── Backend shape ────────────────────────────────────────────────────────────
@@ -156,7 +157,7 @@ export const laundryService = {
   getNearby: async (params: NearbyParams = {}): Promise<Laundry[]> => {
     const {
       latitude, longitude, radius = 5000, limit = 50,
-      query = "", services, paymentMethods, openNow,
+      query = "", services, paymentMethods, openNow, signal,
     } = params;
 
     if (latitude == null || longitude == null) {
@@ -172,7 +173,7 @@ export const laundryService = {
     services?.forEach((s) => search.append("services[]", s));
     paymentMethods?.forEach((pm) => search.append("paymentMethods[]", pm));
 
-    const data: BackendLaundry[] = await apiFetch(`/laundromat/search?${search}`);
+    const data: BackendLaundry[] = await apiFetch(`/laundromat/search?${search}`, { signal });
     const mapped = Array.isArray(data) ? data.map(mapBackendLaundry) : [];
     let results = clientFilter(mapped, query);
 
@@ -180,7 +181,7 @@ export const laundryService = {
     return results;
   },
 
-  getById: async (id: string | number): Promise<LaundryDetail> => {
+  getById: async (id: number): Promise<LaundryDetail> => {
     const data: BackendLaundry = await apiFetch(`/laundromat/${id}`);
     const base = mapBackendLaundry(data);
     return { ...base, weekSchedule: toWeekSchedule(data.openingHours ?? []) };
