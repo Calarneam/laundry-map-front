@@ -19,20 +19,30 @@ export function useNearbyLaundries(
 
   const { latitude, longitude, radius, limit, query, services, paymentMethods, openNow } = params;
 
+  // Sort arrays for stable dependency comparison — different order same values must not re-fetch
+  const servicesDep = [...(services ?? [])].sort().join(",");
+  const paymentMethodsDep = [...(paymentMethods ?? [])].sort().join(",");
+
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
     setLoading(true);
     setError(null);
 
     laundryService
-      .getNearby({ latitude, longitude, radius, limit, query, services, paymentMethods, openNow })
-      .then((data) => { if (!cancelled) setLaundries(data); })
-      .catch((err: Error) => { if (!cancelled) setError(err.message); })
-      .finally(() => { if (!cancelled) setLoading(false); });
+      .getNearby({
+        latitude, longitude, radius, limit, query,
+        services, paymentMethods, openNow,
+        signal: controller.signal,
+      })
+      .then((data) => { setLaundries(data); })
+      .catch((err: Error) => {
+        if (err.name !== "AbortError") setError(err.message);
+      })
+      .finally(() => { setLoading(false); });
 
-    return () => { cancelled = true; };
+    return () => { controller.abort(); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [latitude, longitude, radius, limit, query, services?.join(","), paymentMethods?.join(","), openNow, tick]);
+  }, [latitude, longitude, radius, limit, query, servicesDep, paymentMethodsDep, openNow, tick]);
 
   return { laundries, loading, error, refetch: () => setTick((t) => t + 1) };
 }
