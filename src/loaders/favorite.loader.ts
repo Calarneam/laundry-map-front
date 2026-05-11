@@ -8,7 +8,9 @@ export interface FavoriteLoaderData {
 
 function getCurrentPosition(): Promise<GeolocationPosition> {
   return new Promise((resolve, reject) => {
-    navigator.geolocation.getCurrentPosition(resolve, reject);
+    navigator.geolocation.getCurrentPosition(resolve, reject, {
+      timeout: 5000,
+    });
   });
 }
 
