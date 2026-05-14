@@ -47,7 +47,9 @@
   "common": {
     "save": "Enregistrer",
     "cancel": "Annuler",
-    "delete": "Supprimer"
+    "delete": "Supprimer",
+    "machine": "Machine",
+    "dryer": "Séchoir"
   },
   "appearance": {
     "label": "Apparence",
@@ -490,5 +492,9 @@
     },
     "seeAlso": "Voir aussi :",
     "saleLink": "Conditions Générales de Vente (CGV)"
+  },
+  "favorite": {
+    "title": "Mes Favoris",
+    "searchPlaceholder": "Rechercher par nom..."
   }
 }

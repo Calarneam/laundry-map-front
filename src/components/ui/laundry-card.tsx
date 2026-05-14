@@ -1,5 +1,6 @@
 import { Heart, Navigation, Accessibility } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useTranslation } from "react-i18next"
 
 export interface LaundryCardProps {
   /** Nom de la laverie */
@@ -36,9 +37,10 @@ export function LaundryCard({
   onClick,
   className,
 }: LaundryCardProps) {
+  const { t } = useTranslation();
   const machineLabel = [
-    machineCount != null ? `${machineCount} Machine${machineCount > 1 ? "s" : ""}` : null,
-    dryerCount   != null ? `${dryerCount} Séchoir${dryerCount > 1 ? "s" : ""}` : null,
+    machineCount != null ? `${machineCount} ${t("common.machine")}${machineCount > 1 ? "s" : ""}` : null,
+    dryerCount   != null ? `${dryerCount} ${t("common.dryer")}${dryerCount > 1 ? "s" : ""}` : null,
   ]
     .filter(Boolean)
     .join(" / ")
@@ -47,7 +49,7 @@ export function LaundryCard({
     <article
       className={cn(
         "flex items-center gap-4 rounded-2xl bg-card p-3 shadow-sm",
-        onClick && "cursor-pointer hover:bg-muted/50 transition-colors",
+        onClick && "cursor-pointer transition-colors",
         className
       )}
     >
@@ -55,7 +57,7 @@ export function LaundryCard({
       <button
         type="button"
         onClick={onClick}
-        className="flex min-w-0 flex-1 items-center gap-4 text-left"
+        className="flex min-w-0 flex-1 items-center gap-4 text-left cursor-pointer"
         aria-label={`Ouvrir ${name}`}
       >
       <div className="shrink-0 h-20 w-20 rounded-xl overflow-hidden  bg-muted">
@@ -123,14 +125,16 @@ export function LaundryCard({
         type="button"
         aria-label={isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
         onClick={onFavoriteToggle}
-        className="shrink-0 self-start p-1 -mt-0.5 rounded-full transition-colors hover:bg-muted"
+        className="group shrink-0 self-start p-1 -mt-0.5 rounded-full transition-colors"
       >
         <Heart
           className={cn(
-            "size-5 *:fill-current transition-colors",
-            isFavorite ? "text-primary" : "text-muted-foreground/30"
+            "size-5 transition-colors",
+            isFavorite
+              ? "fill-primary stroke-primary group-hover:fill-none group-hover:stroke-primary cursor-pointer"
+              : "fill-muted-foreground/30 stroke-transparent group-hover:fill-none group-hover:stroke-primary cursor-pointer"
           )}
-          strokeWidth={0}
+          strokeWidth={1.75}
         />
       </button>
     </article>
