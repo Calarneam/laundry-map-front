@@ -425,13 +425,9 @@ function MapMarker({
     // eslint-disable-next-line react-hooks/refs
     markerInstance.getElement()?.addEventListener("click", handleClick);
     // eslint-disable-next-line react-hooks/refs
-    markerInstance
-      .getElement()
-      ?.addEventListener("mouseenter", handleMouseEnter);
+    markerInstance.getElement()?.addEventListener("mouseenter", handleMouseEnter);
     // eslint-disable-next-line react-hooks/refs
-    markerInstance
-      .getElement()
-      ?.addEventListener("mouseleave", handleMouseLeave);
+    markerInstance.getElement()?.addEventListener("mouseleave", handleMouseLeave);
 
     const handleDragStart = () => {
       const lngLat = markerInstance.getLngLat();
