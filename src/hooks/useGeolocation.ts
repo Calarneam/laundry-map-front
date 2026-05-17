@@ -8,22 +8,29 @@ export interface UserCoords {
 }
 
 export function useGeolocation(): { status: GeoStatus; coords: UserCoords | null } {
-  const [status, setStatus] = useState<GeoStatus>("pending");
+  const [status, setStatus] = useState<GeoStatus>(
+    () => ("geolocation" in navigator ? "pending" : "unavailable"),
+  );
   const [coords, setCoords] = useState<UserCoords | null>(null);
 
   useEffect(() => {
-    if (!("geolocation" in navigator)) {
-      setStatus("unavailable");
-      return;
-    }
+    if (!("geolocation" in navigator)) return;
+    let mounted = true;
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setCoords({ longitude: pos.coords.longitude, latitude: pos.coords.latitude });
-        setStatus("granted");
+        if (mounted) {
+          setCoords({ longitude: pos.coords.longitude, latitude: pos.coords.latitude });
+          setStatus("granted");
+        }
       },
-      () => setStatus("denied"),
+      () => {
+        if (mounted) setStatus("denied");
+      },
       { timeout: 8000 },
     );
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   return { status, coords };

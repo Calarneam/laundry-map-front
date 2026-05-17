@@ -96,8 +96,8 @@ export function LocationFallbackDialog({
 
         {results.length > 0 && (
           <ul className="-mx-1 flex flex-col gap-0.5">
-            {results.map((r, i) => (
-              <li key={i}>
+            {results.map((r) => (
+              <li key={`${r.lat}-${r.lon}`}>
                 <button
                   type="button"
                   onClick={() =>

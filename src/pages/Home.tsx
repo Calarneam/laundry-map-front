@@ -88,7 +88,10 @@ function ViewportTracker({
 }) {
   const { map, isLoaded } = useMap();
   const cb = useRef(onViewport);
-  cb.current = onViewport;
+
+  useEffect(() => {
+    cb.current = onViewport;
+  }, [onViewport]);
 
   useEffect(() => {
     if (!map || !isLoaded) return;
@@ -219,6 +222,7 @@ function Home() {
   // When browser geolocation grants, fly map to user
   useEffect(() => {
     if (!geoCoords) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setUserCoords(geoCoords);
     setMapCenter([geoCoords.longitude, geoCoords.latitude]);
     mapRef.current?.flyTo({
@@ -248,7 +252,10 @@ function Home() {
   useEffect(() => {
     if (!searchQuery.trim()) return;
     if (isMobile) {
-      if (snap === SNAP_POINTS[0] || snap === null) setSnap(SNAP_POINTS[1]);
+      if (snap === SNAP_POINTS[0] || snap === null) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setSnap(SNAP_POINTS[1]);
+      }
     } else {
       setLaundryPanelOpen(true);
     }

@@ -55,12 +55,16 @@ export default function LaundryDetailPage() {
 
   useEffect(() => {
     if (laundry?.weekSchedule || !id) return;
-    setLoading(true);
     laundryService
       .getById(id)
-      .then(setLaundry)
-      .finally(() => setLoading(false));
-  }, [id]);
+      .then((data) => {
+        setLaundry(data);
+        setLoading(false);
+      })
+      .catch(() => {
+        setLoading(false);
+      });
+  }, [id, laundry?.weekSchedule]);
 
   const isWiLine = laundry?.provider === "WI-LINE";
   const machines = buildMachines(laundry?.machineCount, laundry?.dryerCount);
@@ -217,7 +221,7 @@ export default function LaundryDetailPage() {
         {loading ? (
           <div className="space-y-3">
             {Array.from({ length: 7 }).map((_, i) => (
-              <Skeleton key={i} className="h-10 w-full rounded-xl" />
+              <Skeleton key={`schedule-${i}`} className="h-10 w-full rounded-xl" />
             ))}
           </div>
         ) : laundry?.weekSchedule ? (

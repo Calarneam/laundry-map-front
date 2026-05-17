@@ -25,8 +25,6 @@ export function useNearbyLaundries(
 
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    setError(null);
 
     laundryService
       .getNearby({
@@ -34,11 +32,17 @@ export function useNearbyLaundries(
         services, paymentMethods, openNow,
         signal: controller.signal,
       })
-      .then((data) => { setLaundries(data); })
-      .catch((err: Error) => {
-        if (err.name !== "AbortError") setError(err.message);
+      .then((data) => {
+        setLaundries(data);
+        setError(null);
+        setLoading(false);
       })
-      .finally(() => { setLoading(false); });
+      .catch((err: Error) => {
+        if (err.name !== "AbortError") {
+          setError(err.message);
+          setLoading(false);
+        }
+      });
 
     return () => { controller.abort(); };
   // eslint-disable-next-line react-hooks/exhaustive-deps

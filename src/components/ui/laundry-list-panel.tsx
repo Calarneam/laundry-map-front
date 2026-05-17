@@ -37,6 +37,11 @@ export function LaundryListPanel({
         <div
           className="fixed inset-0 z-40 animate-in bg-black/40 fade-in"
           onClick={onClose}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") onClose();
+          }}
+          role="button"
+          tabIndex={0}
         />
       )}
 

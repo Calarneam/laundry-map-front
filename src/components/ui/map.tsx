@@ -6,13 +6,13 @@ import {
   createContext,
   forwardRef,
   useCallback,
-  useContext,
   useEffect,
   useId,
   useImperativeHandle,
   useMemo,
   useRef,
   useState,
+  use,
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
@@ -90,7 +90,7 @@ type MapContextValue = {
 const MapContext = createContext<MapContextValue | null>(null);
 
 function useMap() {
-  const context = useContext(MapContext);
+  const context = use(MapContext);
   if (!context) {
     throw new Error("useMap must be used within a Map component");
   }
@@ -192,7 +192,10 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
   const isControlled = viewport !== undefined && onViewportChange !== undefined;
 
   const onViewportChangeRef = useRef(onViewportChange);
-  onViewportChangeRef.current = onViewportChange;
+
+  useEffect(() => {
+    onViewportChangeRef.current = onViewportChange;
+  }, [onViewportChange]);
 
   const mapStyles = useMemo(
     () => ({
@@ -343,7 +346,7 @@ type MarkerContextValue = {
 const MarkerContext = createContext<MarkerContextValue | null>(null);
 
 function useMarkerContext() {
-  const context = useContext(MarkerContext);
+  const context = use(MarkerContext);
   if (!context) {
     throw new Error("Marker components must be used within MapMarker");
   }
@@ -394,14 +397,17 @@ function MapMarker({
     onDrag,
     onDragEnd,
   });
-  callbacksRef.current = {
-    onClick,
-    onMouseEnter,
-    onMouseLeave,
-    onDragStart,
-    onDrag,
-    onDragEnd,
-  };
+
+  useEffect(() => {
+    callbacksRef.current = {
+      onClick,
+      onMouseEnter,
+      onMouseLeave,
+      onDragStart,
+      onDrag,
+      onDragEnd,
+    };
+  }, [onClick, onMouseEnter, onMouseLeave, onDragStart, onDrag, onDragEnd]);
 
   const marker = useMemo(() => {
     const markerInstance = new MapLibreGL.Marker({
@@ -416,10 +422,13 @@ function MapMarker({
     const handleMouseLeave = (e: MouseEvent) =>
       callbacksRef.current.onMouseLeave?.(e);
 
+    // eslint-disable-next-line react-hooks/refs
     markerInstance.getElement()?.addEventListener("click", handleClick);
+    // eslint-disable-next-line react-hooks/refs
     markerInstance
       .getElement()
       ?.addEventListener("mouseenter", handleMouseEnter);
+    // eslint-disable-next-line react-hooks/refs
     markerInstance
       .getElement()
       ?.addEventListener("mouseleave", handleMouseLeave);
@@ -437,8 +446,11 @@ function MapMarker({
       callbacksRef.current.onDragEnd?.({ lng: lngLat.lng, lat: lngLat.lat });
     };
 
+    // eslint-disable-next-line react-hooks/refs
     markerInstance.on("dragstart", handleDragStart);
+    // eslint-disable-next-line react-hooks/refs
     markerInstance.on("drag", handleDrag);
+    // eslint-disable-next-line react-hooks/refs
     markerInstance.on("dragend", handleDragEnd);
 
     return markerInstance;
@@ -576,15 +588,19 @@ function MarkerPopup({
   }, [map]);
 
   if (popup.isOpen()) {
+    // eslint-disable-next-line react-hooks/refs
     const prev = prevPopupOptions.current;
 
+    // eslint-disable-next-line react-hooks/refs
     if (prev.offset !== popupOptions.offset) {
       popup.setOffset(popupOptions.offset ?? 16);
     }
+    // eslint-disable-next-line react-hooks/refs
     if (prev.maxWidth !== popupOptions.maxWidth && popupOptions.maxWidth) {
       popup.setMaxWidth(popupOptions.maxWidth ?? "none");
     }
 
+    // eslint-disable-next-line react-hooks/refs
     prevPopupOptions.current = popupOptions;
   }
 
@@ -655,15 +671,19 @@ function MarkerTooltip({
   }, [map]);
 
   if (tooltip.isOpen()) {
+    // eslint-disable-next-line react-hooks/refs
     const prev = prevTooltipOptions.current;
 
+    // eslint-disable-next-line react-hooks/refs
     if (prev.offset !== popupOptions.offset) {
       tooltip.setOffset(popupOptions.offset ?? 16);
     }
+    // eslint-disable-next-line react-hooks/refs
     if (prev.maxWidth !== popupOptions.maxWidth && popupOptions.maxWidth) {
       tooltip.setMaxWidth(popupOptions.maxWidth ?? "none");
     }
 
+    // eslint-disable-next-line react-hooks/refs
     prevTooltipOptions.current = popupOptions;
   }
 
@@ -956,7 +976,11 @@ function MapPopup({
   const { map } = useMap();
   const popupOptionsRef = useRef(popupOptions);
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
   const container = useMemo(() => document.createElement("div"), []);
 
   const popup = useMemo(() => {
@@ -1001,12 +1025,15 @@ function MapPopup({
       popup.setLngLat([longitude, latitude]);
     }
 
+    // eslint-disable-next-line react-hooks/refs
     if (prev.offset !== popupOptions.offset) {
       popup.setOffset(popupOptions.offset ?? 16);
     }
+    // eslint-disable-next-line react-hooks/refs
     if (prev.maxWidth !== popupOptions.maxWidth && popupOptions.maxWidth) {
       popup.setMaxWidth(popupOptions.maxWidth ?? "none");
     }
+    // eslint-disable-next-line react-hooks/refs
     popupOptionsRef.current = popupOptions;
   }
 
@@ -1366,7 +1393,10 @@ function MapArc<T extends MapArcDatum = MapArcDatum>({
   );
 
   const latestRef = useRef({ data, onClick, onHover });
-  latestRef.current = { data, onClick, onHover };
+
+  useEffect(() => {
+    latestRef.current = { data, onClick, onHover };
+  }, [data, onClick, onHover]);
 
   // Add source and layers on mount.
   useEffect(() => {

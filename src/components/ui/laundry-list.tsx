@@ -130,8 +130,8 @@ export function LaundryList({
 
   // Active filter state (lifted to API via onFiltersChange)
   const [openNow, setOpenNow] = React.useState(false);
-  const [selectedServices, setSelectedServices] = React.useState<Set<string>>(new Set());
-  const [selectedPayments, setSelectedPayments] = React.useState<Set<string>>(new Set());
+  const [selectedServices, setSelectedServices] = React.useState<Set<string>>(() => new Set());
+  const [selectedPayments, setSelectedPayments] = React.useState<Set<string>>(() => new Set());
 
   const activeCount =
     (openNow ? 1 : 0) + selectedServices.size + selectedPayments.size;
@@ -162,7 +162,8 @@ export function LaundryList({
   ) {
     setFn((prev) => {
       const next = new Set(prev);
-      on ? next.add(value) : next.delete(value);
+      if (on) next.add(value);
+      else next.delete(value);
       return next;
     });
   }
@@ -328,7 +329,7 @@ export function LaundryList({
         ) : loading && laundries.length === 0 ? (
           <>
             {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-24 w-full rounded-2xl" />
+              <Skeleton key={`skeleton-${i}`} className="h-24 w-full rounded-2xl" />
             ))}
           </>
         ) : visible.length === 0 ? (

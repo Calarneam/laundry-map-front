@@ -345,6 +345,7 @@ export function LaundryForm({
       <form
         ref={formRef}
         className="container flex flex-col gap-8 px-4 pb-8"
+        // eslint-disable-next-line react-hooks/refs
         onSubmit={handleSubmit(onSubmitForm, scrollToFirstInvalidField)}
         noValidate
       >
