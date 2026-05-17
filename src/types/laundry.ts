@@ -17,6 +17,7 @@ export interface Laundry {
   services?: string[];
   paymentMethods?: string[];
   provider?: string;
+  phone?: string;
   rating?: number;
   ratingCount?: number;
   isLive?: boolean;
@@ -26,7 +27,7 @@ export interface LaundryDetail extends Laundry {
   weekSchedule?: WeekSchedule;
 }
 
-export type LaundrySort = "distance" | "name" | "rating";
+export type LaundrySort = "distance" | "name" | "rating" | "open";
 
 export interface LaundryActiveFilters {
   openNow?: boolean;
