@@ -3,24 +3,23 @@ import { cn } from "@/lib/utils"
 import { useTranslation } from "react-i18next"
 
 export interface LaundryCardProps {
-  /** Nom de la laverie */
   name: string
-  /** URL de la photo */
   imageSrc?: string
-  /** Nombre de machines disponibles */
+  provider?: string
   machineCount?: number
-  /** Nombre de séchoirs disponibles */
   dryerCount?: number
-  /** Statut temps-réel (affiche le point vert animé) */
   isLive?: boolean
-  /** Distance en km */
   distance?: number
-  /** Accessibilité PMR */
+  rating?: number
+  ratingCount?: number
+  isOpen?: boolean
+  closingTime?: string
+  openingTime?: string
   accessible?: boolean
-  /** Favori */
   isFavorite?: boolean
   onFavoriteToggle?: () => void
   onClick?: () => void
+  onDetailsClick?: () => void
   className?: string
 }
 

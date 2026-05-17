@@ -3,12 +3,20 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 import { Search } from "lucide-react"
 
+export interface SearchSuggestion {
+  id: string
+  label: string
+  sublabel?: string
+}
+
 type SearchInputProps = React.InputHTMLAttributes<HTMLInputElement> & {
   icon?: React.ReactNode
   ref?: React.Ref<HTMLInputElement>
+  suggestions?: SearchSuggestion[]
+  onSuggestionSelect?: (s: SearchSuggestion) => void
 }
 
-function SearchInput({ className, icon, placeholder = "Ville ou Code Postal", ref, ...props }: SearchInputProps) {
+function SearchInput({ className, icon, placeholder = "Ville ou Code Postal", ref, suggestions, onSuggestionSelect, ...props }: SearchInputProps) {
   return (
     <div className={cn("relative w-full", className)}>
       <div
@@ -27,6 +35,22 @@ function SearchInput({ className, icon, placeholder = "Ville ou Code Postal", re
         )}
         {...props}
       />
+      {suggestions && suggestions.length > 0 && onSuggestionSelect && (
+        <ul className="absolute top-full z-50 mt-1 w-full overflow-hidden rounded-xl border border-border bg-background shadow-md">
+          {suggestions.map((s) => (
+            <li key={s.id}>
+              <button
+                type="button"
+                className="flex w-full flex-col px-4 py-2 text-left text-sm hover:bg-accent"
+                onMouseDown={(e) => { e.preventDefault(); onSuggestionSelect(s); }}
+              >
+                <span className="font-medium">{s.label}</span>
+                {s.sublabel && <span className="text-xs text-muted-foreground">{s.sublabel}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }

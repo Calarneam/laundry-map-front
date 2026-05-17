@@ -56,7 +56,7 @@ export default function LaundryDetailPage() {
   useEffect(() => {
     if (laundry?.weekSchedule || !id) return;
     laundryService
-      .getById(id)
+      .getById(Number(id))
       .then((data) => {
         setLaundry(data);
         setLoading(false);
