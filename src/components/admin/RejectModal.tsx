@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-    AlertDialog,
-    AlertDialogContent,
-    AlertDialogHeader,
-} from '@/components/ui/alert-dialog';
+    Dialog,
+    DialogContent,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Trash2 } from 'lucide-react';
@@ -42,9 +41,8 @@ export function RejectModal({ isOpen, isLoading, onConfirm, onCancel }: RejectMo
     };
 
     return (
-        <AlertDialog open={isOpen} onOpenChange={handleCancel}>
-            <AlertDialogContent className="max-w-sm sm:max-w-md p-6">
-                <AlertDialogHeader />
+        <Dialog open={isOpen} onOpenChange={handleCancel}>
+            <DialogContent className="max-w-sm sm:max-w-md p-6" showDragHandle={false} showCloseButton={false}>
                 <div className="flex flex-col items-center gap-5">
                     <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50">
                         <Trash2 className="size-8 text-red-500" strokeWidth={1.5} />
@@ -97,7 +95,7 @@ export function RejectModal({ isOpen, isLoading, onConfirm, onCancel }: RejectMo
                         </Button>
                     </div>
                 </div>
-            </AlertDialogContent>
-        </AlertDialog>
+            </DialogContent>
+        </Dialog>
     );
 }

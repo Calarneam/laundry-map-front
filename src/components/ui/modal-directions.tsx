@@ -1,9 +1,9 @@
 import * as React from "react"
 import { MapPin, Copy, Map, Car, Compass, ChevronRight } from "lucide-react"
 import {
-  Sheet,
-  SheetContent,
-} from "@/components/ui/sheet"
+  Dialog,
+  DialogContent,
+} from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 
 /* ------------------------------------------------------------------ */
@@ -81,10 +81,10 @@ export function ModalDirections({
   }
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="bottom"
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
         showCloseButton={false}
+        showDragHandle={false}
         className="rounded-t-3xl bg-muted/60 px-5 pb-8 pt-3 flex flex-col gap-5 border-0"
       >
         {/* Drag handle */}
@@ -154,7 +154,7 @@ export function ModalDirections({
         >
           Retour
         </button>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   )
 }
