@@ -44,6 +44,13 @@
     "mapComingSoon": "The interactive map is coming soon.",
     "cta": "Soon, find and track your machines in real time."
   },
+  "location": {
+    "deniedTitle": "Location denied",
+    "deniedDescription": "Access to your location was denied. Enter an address to continue.",
+    "inputPlaceholder": "Enter an address...",
+    "networkError": "Unable to search for this address.",
+    "noResults": "No results found."
+  },
   "laundryList": {
     "nearbyTitle": "Nearby laundries",
     "results": "{{count}} result(s)",

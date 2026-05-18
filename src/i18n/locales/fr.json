@@ -44,6 +44,13 @@
     "mapComingSoon": "La carte interactive arrive bientôt.",
     "cta": "Bientôt, trouvez et suivez vos machines en temps réel."
   },
+  "location": {
+    "deniedTitle": "Localisation refusée",
+    "deniedDescription": "L'accès à votre position a été refusé. Entrez une adresse pour continuer.",
+    "inputPlaceholder": "Entrez une adresse...",
+    "networkError": "Impossible de rechercher cette adresse.",
+    "noResults": "Aucun résultat trouvé."
+  },
   "laundryList": {
     "nearbyTitle": "Laveries à proximité",
     "results": "{{count}} résultat(s)",
