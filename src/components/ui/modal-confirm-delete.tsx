@@ -1,11 +1,10 @@
 import * as React from "react"
 import { Trash2 } from "lucide-react"
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogCancel,
-  AlertDialogAction,
-} from "@/components/ui/alert-dialog"
+  Dialog,
+  DialogContent,
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
 
 export type DeleteTarget = "comment" | "account" | (string & {})
 
@@ -61,8 +60,8 @@ export function ModalConfirmDelete({
   const resolvedDescription = description ?? preset.description
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="max-w-sm w-[92vw] p-6 flex flex-col gap-5">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-sm w-[92vw] p-6 flex flex-col gap-5" showDragHandle={false} showCloseButton={false}>
         {/* Header : icône gauche + titre droite */}
         <div className="flex flex-col items-center gap-4">
           <span className="shrink-0 flex h-14 w-14 items-center justify-center rounded-full bg-destructive/10">
@@ -80,17 +79,21 @@ export function ModalConfirmDelete({
 
         {/* Boutons */}
         <div className="flex flex-col gap-2">
-          <AlertDialogAction
+          <Button
             className="w-full bg-destructive text-white hover:bg-destructive/90 h-12 rounded-xl font-semibold"
             onClick={onConfirm}
           >
             {confirmLabel}
-          </AlertDialogAction>
-          <AlertDialogCancel className="w-full h-12 rounded-xl font-semibold">
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full h-12 rounded-xl font-semibold"
+            onClick={() => onOpenChange?.(false)}
+          >
             {cancelLabel}
-          </AlertDialogCancel>
+          </Button>
         </div>
-      </AlertDialogContent>
-    </AlertDialog>
+      </DialogContent>
+    </Dialog>
   )
 }

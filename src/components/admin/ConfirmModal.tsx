@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-    AlertDialog,
-    AlertDialogContent,
-    AlertDialogHeader,
-} from '@/components/ui/alert-dialog';
+    Dialog,
+    DialogContent,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { CheckCircle } from 'lucide-react';
@@ -42,9 +41,8 @@ export function ConfirmModal({ isOpen, isLoading, onConfirm, onCancel }: Confirm
     };
 
     return (
-        <AlertDialog open={isOpen} onOpenChange={handleCancel}>
-            <AlertDialogContent className="max-w-sm sm:max-w-md p-6">
-                <AlertDialogHeader />
+        <Dialog open={isOpen} onOpenChange={handleCancel}>
+            <DialogContent className="max-w-sm sm:max-w-md p-6" showDragHandle={false} showCloseButton={false}>
                 <div className="flex flex-col items-center gap-5">
                     <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-sky-50">
                         <CheckCircle className="size-8 text-primary" strokeWidth={1.5} />
@@ -97,7 +95,7 @@ export function ConfirmModal({ isOpen, isLoading, onConfirm, onCancel }: Confirm
                         </Button>
                     </div>
                 </div>
-            </AlertDialogContent>
-        </AlertDialog>
+            </DialogContent>
+        </Dialog>
     );
 }

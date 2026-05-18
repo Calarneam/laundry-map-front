@@ -339,7 +339,7 @@ function Home() {
     <main className="fixed inset-0 overflow-hidden">
       {/* Fallback dialog when geolocation is denied or unavailable */}
       <LocationFallbackDialog
-        open={geoStatus === "denied" || geoStatus === "unavailable"}
+        open={!userCoords && (geoStatus === "denied" || geoStatus === "unavailable")}
         onLocationSet={handleManualLocation}
       />
 
