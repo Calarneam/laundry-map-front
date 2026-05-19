@@ -34,23 +34,18 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       {/* Header */}
       <SidebarHeader className="border-b py-4 transition-all duration-200">
-        <div className="flex items-center justify-center gap-3 px-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/80 shadow-sm transition-transform duration-200 group-data-[state=collapsed]:scale-90">
+        <div className={`flex items-center gap-3 px-2 ${!isExpanded ? "justify-center" : ""}`}>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/80 shadow-sm transition-transform duration-200 group-data-[state=collapsed]:scale-90">
             <WashingMachine
               className="size-5 text-primary-foreground"
               strokeWidth={1.5}
             />
           </div>
-          {isExpanded && (
-            <div className="min-w-0 flex-1 animate-in fade-in slide-in-from-left-2">
-              <div className="font-display text-sm leading-tight font-bold">
-                {t("app.title", { defaultValue: "LaundryMap" })}
-              </div>
-              <div className="text-xs leading-tight text-muted-foreground">
-                {t("app.subtitle", { defaultValue: "Find local laundromats" })}
-              </div>
+          <div className={`min-w-0 flex-1 overflow-hidden transition-all duration-200 ${isExpanded ? "opacity-100 w-auto" : "opacity-0 w-0"}`}>
+            <div className="font-display text-sm leading-tight font-bold whitespace-nowrap">
+              {t("app.title", { defaultValue: "LaundryMap" })}
             </div>
-          )}
+          </div>
         </div>
       </SidebarHeader>
 
