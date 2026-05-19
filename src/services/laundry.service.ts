@@ -3,33 +3,32 @@ import type { Laundry, LaundryDetail } from "@/types/laundry";
 import type { WeekSchedule } from "@/components/ui/opening-hours";
 
 export interface NearbyParams {
-  longitude?: number;
-  latitude?: number;
-  /** Search radius in meters (default: 5000) */
-  radius?: number;
+  swLat?: number;
+  swLng?: number;
+  neLat?: number;
+  neLng?: number;
   /** Max results (default: 50) */
   limit?: number;
-  /** Client-side fuzzy text filter */
+  /** Text search sent to backend */
   query?: string;
-  /** Filter by service names sent to API (e.g. "Wi-Fi", "Parking", "Lessive") */
+  /** Filter by service names sent to API */
   services?: string[];
   /** Filter by payment method names sent to API */
   paymentMethods?: string[];
-  /** Client-side filter: only return laundries currently open */
+  /** Backend filter: only return laundries currently open */
   openNow?: boolean;
   signal?: AbortSignal;
 }
 
 // ── Backend shape ────────────────────────────────────────────────────────────
 
-// Backend sends day as lowercase English name ("monday", "tuesday", etc.)
 const DAY_NAME_TO_JS: Record<string, number> = {
   sunday: 0, monday: 1, tuesday: 2, wednesday: 3,
   thursday: 4, friday: 5, saturday: 6,
 };
 
 interface BackendOpeningHour {
-  day: string;       // "monday" | "tuesday" | …
+  day: string;
   startTime: string; // "HH:mm"
   endTime: string;   // "HH:mm"
 }
@@ -39,7 +38,7 @@ interface BackendLaundry {
   name: string;
   machineCount: number;
   openingHours: BackendOpeningHour[];
-  position: GeoJSON.Point; // coordinates: [lng, lat]
+  position: GeoJSON.Point;
   address: string;
   image?: string;
   distanceMeters?: number;
@@ -119,66 +118,31 @@ function mapBackendLaundry(b: BackendLaundry): Laundry {
 
 // ── Service ───────────────────────────────────────────────────────────────────
 
-function normalizeStr(s: string): string {
-  return s
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "");
-}
-
-function fuzzyScore(haystack: string, needle: string): number {
-  const h = normalizeStr(haystack);
-  const n = normalizeStr(needle);
-  if (h.includes(n)) return 1;
-  // Subsequence scoring: tolerant to missing/transposed chars
-  let matches = 0;
-  let hi = 0;
-  for (const c of n) {
-    const idx = h.indexOf(c, hi);
-    if (idx !== -1) { matches++; hi = idx + 1; }
-  }
-  return matches / n.length;
-}
-
-function clientFilter(laundries: Laundry[], query: string): Laundry[] {
-  const q = query.trim();
-  if (!q) return laundries;
-  return laundries
-    .map((l) => ({
-      l,
-      score: Math.max(fuzzyScore(l.name, q), fuzzyScore(l.address ?? "", q)),
-    }))
-    .filter(({ score }) => score >= 0.6)
-    .sort((a, b) => b.score - a.score)
-    .map(({ l }) => l);
-}
-
 export const laundryService = {
   getNearby: async (params: NearbyParams = {}): Promise<Laundry[]> => {
     const {
-      latitude, longitude, radius = 5000, limit = 50,
-      query = "", services, paymentMethods, openNow, signal,
+      swLat, swLng, neLat, neLng, limit = 50,
+      query, services, paymentMethods, openNow, signal,
     } = params;
 
-    if (latitude == null || longitude == null) {
+    if (swLat == null || swLng == null || neLat == null || neLng == null) {
       return [];
     }
 
     const search = new URLSearchParams({
-      latitude: String(latitude),
-      longitude: String(longitude),
-      radius: String(radius),
+      swLat: String(swLat),
+      swLng: String(swLng),
+      neLat: String(neLat),
+      neLng: String(neLng),
       limit: String(limit),
     });
+    if (query?.trim()) search.set("query", query.trim());
+    if (openNow) search.set("openNow", "1");
     services?.forEach((s) => search.append("services[]", s));
     paymentMethods?.forEach((pm) => search.append("paymentMethods[]", pm));
 
     const data: BackendLaundry[] = await apiFetch(`/laundromat/search?${search}`, { signal });
-    const mapped = Array.isArray(data) ? data.map(mapBackendLaundry) : [];
-    let results = clientFilter(mapped, query);
-
-    if (openNow) results = results.filter((l) => l.isOpen === true);
-    return results;
+    return Array.isArray(data) ? data.map(mapBackendLaundry) : [];
   },
 
   getById: async (id: number): Promise<LaundryDetail> => {

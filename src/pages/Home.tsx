@@ -56,29 +56,13 @@ type SnapValue = number | string | null;
 
 const PARIS: [number, number] = [2.3522, 48.8566];
 
-// Haversine distance in meters between two LngLat points
-function haversineMeters(
-  a: { lng: number; lat: number },
-  b: { lng: number; lat: number },
-) {
-  const R = 6_371_000;
-  const toRad = (v: number) => (v * Math.PI) / 180;
-  const dLat = toRad(b.lat - a.lat);
-  const dLng = toRad(b.lng - a.lng);
-  const sinLat = Math.sin(dLat / 2);
-  const sinLng = Math.sin(dLng / 2);
-  const aa =
-    sinLat * sinLat +
-    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * sinLng * sinLng;
-  return R * 2 * Math.asin(Math.sqrt(aa));
-}
-
-// ── ViewportTracker — fires search params when map stops moving ────────────
+// ── ViewportTracker — fires bbox when map stops moving ───────────────────
 
 interface ViewportCoords {
-  longitude: number;
-  latitude: number;
-  radius: number;
+  swLat: number;
+  swLng: number;
+  neLat: number;
+  neLng: number;
 }
 
 function ViewportTracker({
@@ -98,14 +82,13 @@ function ViewportTracker({
 
     function fire() {
       if (!map) return;
-      const center = map.getCenter();
       const bounds = map.getBounds();
+      const sw = bounds.getSouthWest();
       const ne = bounds.getNorthEast();
-      const radius = Math.round(haversineMeters(center, ne));
-      cb.current({ longitude: center.lng, latitude: center.lat, radius });
+      cb.current({ swLat: sw.lat, swLng: sw.lng, neLat: ne.lat, neLng: ne.lng });
     }
 
-    fire(); // initial fire
+    fire();
     map.on("moveend", fire);
     return () => { map.off("moveend", fire); };
   }, [map, isLoaded]);
@@ -192,11 +175,12 @@ function Home() {
   const [snap, setSnap] = useState<SnapValue>(SNAP_POINTS[0]);
   const [selectedLaundry, setSelectedLaundry] = useState<Laundry | null>(null);
 
-  // Viewport-driven search coords (updated by ViewportTracker on moveend)
+  // Viewport-driven search bbox (updated by ViewportTracker on moveend)
   const [viewportCoords, setViewportCoords] = useState<{
-    longitude?: number;
-    latitude?: number;
-    radius?: number;
+    swLat?: number;
+    swLng?: number;
+    neLat?: number;
+    neLng?: number;
   }>({});
 
   const { laundries, loading, error, refetch } = useNearbyLaundries({
