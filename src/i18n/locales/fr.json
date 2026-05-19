@@ -27,6 +27,18 @@
     "photos": {
       "invalidFormat": "JPG/PNG uniquement, max 5 Mo par photo."
     },
+    "address": {
+      "fullAddressLabel": "Adresse complète",
+      "fullAddressPlaceholder": "123 Rue de la République, 75001 Paris",
+      "streetLabel": "Numéro et nom de rue",
+      "zipCodeLabel": "Code postal",
+      "cityLabel": "Ville",
+      "autoFilledHint": "Les champs rue, code postal et ville sont remplis automatiquement depuis la suggestion.",
+      "loading": "Recherche d'adresses...",
+      "geocodeNoMatch": "Impossible de géolocaliser cette adresse. Merci de sélectionner une suggestion d'adresse.",
+      "geocodeNetworkError": "Impossible de récupérer les coordonnées GPS pour cette adresse.",
+      "incomplete": "Adresse incomplète. Merci de sélectionner une suggestion d'adresse."
+    },
     "submit": {
       "genericError": "Une erreur est survenue."
     }

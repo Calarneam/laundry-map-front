@@ -47,6 +47,7 @@ const EMPTY_MACHINE = (): NewMachine => ({ uid: newMachineUid(), type: "washer",
 export interface LaundryFormInitialData {
   establishmentName: string;
   description: string;
+  fullAddressInput?: string;
   street: string;
   zipCode: string;
   city: string;
@@ -72,6 +73,7 @@ export interface LaundryFormSubmitData {
 interface LaundryFormValues {
   establishmentName: string;
   description: string;
+  fullAddressInput: string;
   street: string;
   zipCode: string;
   city: string;
@@ -95,6 +97,7 @@ interface LaundryFormProps {
 const DEFAULT_INITIAL_DATA: LaundryFormInitialData = {
   establishmentName: "",
   description: "",
+  fullAddressInput: "",
   street: "",
   zipCode: "",
   city: "",
@@ -114,11 +117,12 @@ export function LaundryForm({
   initialExistingPhotos = [],
   showWiLineHelper = true,
 }: LaundryFormProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const formRef = useRef<HTMLFormElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const submitErrorRef = useRef<HTMLParagraphElement>(null);
   const isApplyingSuggestionRef = useRef(false);
+  const addressBlurTimeoutRef = useRef<number | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSyncingWiLine, setIsSyncingWiLine] = useState(false);
@@ -132,6 +136,7 @@ export function LaundryForm({
   const [submitError, setSubmitError] = useState("");
   const [wiLineFeedback, setWiLineFeedback] = useState<null | { type: "success" | "warning" | "error"; message: string }>(null);
   const [addressSuggestions, setAddressSuggestions] = useState<GeocodingSuggestion[]>([]);
+  const [activeAddressSuggestionIndex, setActiveAddressSuggestionIndex] = useState(-1);
   const [addressLoading, setAddressLoading] = useState(false);
   const [addressError, setAddressError] = useState("");
   const [selectedCoordinates, setSelectedCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
@@ -148,6 +153,7 @@ export function LaundryForm({
     defaultValues: {
       establishmentName: initialData.establishmentName,
       description: initialData.description,
+      fullAddressInput: initialData.fullAddressInput ?? [initialData.street, initialData.zipCode, initialData.city].filter(Boolean).join(", "),
       street: initialData.street,
       zipCode: initialData.zipCode,
       city: initialData.city,
@@ -180,6 +186,12 @@ export function LaundryForm({
     defaultValue: initialData.isOpenTwentyFourSeven,
   });
 
+  const watchedFullAddressInput = useWatch({
+    control,
+    name: "fullAddressInput",
+    defaultValue: initialData.fullAddressInput ?? [initialData.street, initialData.zipCode, initialData.city].filter(Boolean).join(", "),
+  });
+
   const watchedStreet = useWatch({
     control,
     name: "street",
@@ -201,8 +213,25 @@ export function LaundryForm({
   useEffect(() => {
     return () => {
       newPhotoPreviews.forEach((url) => URL.revokeObjectURL(url));
+      if (addressBlurTimeoutRef.current !== null) {
+        window.clearTimeout(addressBlurTimeoutRef.current);
+      }
     };
   }, [newPhotoPreviews]);
+
+  useEffect(() => {
+    if (addressSuggestions.length === 0) {
+      setActiveAddressSuggestionIndex(-1);
+      return;
+    }
+
+    setActiveAddressSuggestionIndex((currentIndex) => {
+      if (currentIndex < 0 || currentIndex >= addressSuggestions.length) {
+        return 0;
+      }
+      return currentIndex;
+    });
+  }, [addressSuggestions]);
 
   useEffect(() => {
     if (isApplyingSuggestionRef.current) {
@@ -210,68 +239,126 @@ export function LaundryForm({
       return;
     }
     setSelectedCoordinates(null);
-  }, [watchedStreet, watchedZipCode, watchedCity]);
+  }, [watchedFullAddressInput, watchedStreet, watchedZipCode, watchedCity]);
 
   useEffect(() => {
-    const street = watchedStreet.trim();
-    if (street.length < 3) {
+    const fullAddress = watchedFullAddressInput.trim();
+    if (fullAddress.length < 3) {
       setAddressSuggestions([]);
+      setAddressLoading(false);
       setAddressError("");
       return;
     }
 
-    const query = [street, watchedZipCode.trim(), watchedCity.trim(), "France"]
+    const query = [fullAddress, "France"]
       .filter(Boolean)
       .join(" ");
 
     let isCancelled = false;
-    const controller = new AbortController();
+    let controller: AbortController | null = null;
 
-    setAddressLoading(true);
     setAddressError("");
 
-    const timeoutId = setTimeout(() => controller.abort(), 6000);
+    const debounceId = setTimeout(() => {
+      if (isCancelled) return;
 
-    geocodingService
-      .autocompleteAddress(query, controller.signal)
-      .then((suggestions) => {
-        if (isCancelled) return;
-        setAddressSuggestions(suggestions);
-      })
-      .catch(() => {
-        if (isCancelled || controller.signal.aborted) return;
-        setAddressSuggestions([]);
-        setAddressError(t("location.networkError"));
-      })
-      .finally(() => {
-        clearTimeout(timeoutId);
-        if (!isCancelled) {
-          setAddressLoading(false);
-        }
-      });
+      controller = new AbortController();
+      setAddressLoading(true);
+
+      const timeoutId = setTimeout(() => controller?.abort(), 6000);
+
+      geocodingService
+        .autocompleteAddress(query, controller.signal, i18n.language)
+        .then((suggestions) => {
+          if (isCancelled) return;
+          setAddressSuggestions(suggestions);
+        })
+        .catch(() => {
+          if (isCancelled || controller?.signal.aborted) return;
+          setAddressSuggestions([]);
+          setAddressError(t("location.networkError"));
+        })
+        .finally(() => {
+          clearTimeout(timeoutId);
+          if (!isCancelled) {
+            setAddressLoading(false);
+          }
+        });
+    }, 350);
 
     return () => {
       isCancelled = true;
-      clearTimeout(timeoutId);
-      controller.abort();
+      clearTimeout(debounceId);
+      controller?.abort();
     };
-  }, [watchedStreet, watchedZipCode, watchedCity, t]);
+  }, [watchedFullAddressInput, i18n.language, t]);
 
-  const applyAddressSuggestion = (suggestion: GeocodingSuggestion) => {
+  const applyAddressSuggestion = (suggestion: GeocodingSuggestion, shouldDirty = true) => {
     isApplyingSuggestionRef.current = true;
+    setValue("fullAddressInput", suggestion.displayName, { shouldDirty, shouldValidate: true });
     if (suggestion.street) {
-      setValue("street", suggestion.street, { shouldDirty: true, shouldValidate: true });
+      setValue("street", suggestion.street, { shouldDirty, shouldValidate: true });
     }
     if (suggestion.zipCode) {
-      setValue("zipCode", suggestion.zipCode, { shouldDirty: true, shouldValidate: true });
+      setValue("zipCode", suggestion.zipCode, { shouldDirty, shouldValidate: true });
     }
     if (suggestion.city) {
-      setValue("city", suggestion.city, { shouldDirty: true, shouldValidate: true });
+      setValue("city", suggestion.city, { shouldDirty, shouldValidate: true });
     }
 
     setSelectedCoordinates({ latitude: suggestion.latitude, longitude: suggestion.longitude });
     setAddressSuggestions([]);
+    setActiveAddressSuggestionIndex(-1);
     setAddressError("");
+  };
+
+  const clearAddressSuggestionsWithDelay = () => {
+    if (addressBlurTimeoutRef.current !== null) {
+      window.clearTimeout(addressBlurTimeoutRef.current);
+    }
+
+    addressBlurTimeoutRef.current = window.setTimeout(() => {
+      setAddressSuggestions([]);
+      setActiveAddressSuggestionIndex(-1);
+      addressBlurTimeoutRef.current = null;
+    }, 120);
+  };
+
+  const cancelAddressSuggestionsClear = () => {
+    if (addressBlurTimeoutRef.current !== null) {
+      window.clearTimeout(addressBlurTimeoutRef.current);
+      addressBlurTimeoutRef.current = null;
+    }
+  };
+
+  const handleAddressInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (addressSuggestions.length === 0) return;
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActiveAddressSuggestionIndex((index) => (index + 1) % addressSuggestions.length);
+      return;
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveAddressSuggestionIndex((index) => (index <= 0 ? addressSuggestions.length - 1 : index - 1));
+      return;
+    }
+
+    if (event.key === "Enter" && activeAddressSuggestionIndex >= 0) {
+      event.preventDefault();
+      const suggestion = addressSuggestions[activeAddressSuggestionIndex];
+      if (suggestion) {
+        applyAddressSuggestion(suggestion);
+      }
+      return;
+    }
+
+    if (event.key === "Escape") {
+      setAddressSuggestions([]);
+      setActiveAddressSuggestionIndex(-1);
+    }
   };
 
   const toggleService = (name: string) => {
@@ -356,6 +443,26 @@ export function LaundryForm({
       setIfEmpty("zipCode", response.details.zipCode);
       setIfEmpty("city", response.details.city);
 
+      const wiLineAddressQuery = [
+        response.details.street,
+        response.details.zipCode,
+        response.details.city,
+        response.details.country || "France",
+      ]
+        .filter((value) => Boolean(value?.trim()))
+        .join(" ");
+
+      if (wiLineAddressQuery.trim()) {
+        try {
+          const wiLineSuggestion = await geocodingService.geocodeAddress(wiLineAddressQuery, undefined, i18n.language);
+          if (wiLineSuggestion) {
+            applyAddressSuggestion(wiLineSuggestion);
+          }
+        } catch {
+          // keep WI-LINE data even if geocoding fails
+        }
+      }
+
       const syncedMachines: MachineForm[] = response.machines.map((machine) => ({
         type: machine.type,
         capacity: String(machine.capacity),
@@ -391,10 +498,12 @@ export function LaundryForm({
   const onSubmitForm = async (data: LaundryFormValues) => {
     setSubmitError("");
 
+    const initialStreet = getValues("street").trim();
+    const initialZipCode = getValues("zipCode").trim();
+    const initialCity = getValues("city").trim();
+
     const fullAddress = [
-      data.street.trim(),
-      data.zipCode.trim(),
-      data.city.trim(),
+      data.fullAddressInput.trim() || [initialStreet, initialZipCode, initialCity].filter(Boolean).join(" "),
       "France",
     ]
       .filter(Boolean)
@@ -403,28 +512,38 @@ export function LaundryForm({
     let coordinates = selectedCoordinates;
     if (!coordinates) {
       try {
-        const geocodedAddress = await geocodingService.geocodeAddress(fullAddress);
+        const geocodedAddress = await geocodingService.geocodeAddress(fullAddress, undefined, i18n.language);
         if (!geocodedAddress) {
-          setSubmitError("Impossible de géolocaliser cette adresse. Merci de sélectionner une suggestion d'adresse.");
+          setSubmitError(t("professionalLaundryForm.address.geocodeNoMatch"));
           return;
         }
+        applyAddressSuggestion(geocodedAddress);
         coordinates = {
           latitude: geocodedAddress.latitude,
           longitude: geocodedAddress.longitude,
         };
         setSelectedCoordinates(coordinates);
       } catch {
-        setSubmitError("Impossible de récupérer les coordonnées GPS pour cette adresse.");
+        setSubmitError(t("professionalLaundryForm.address.geocodeNetworkError"));
         return;
       }
+    }
+
+    const street = getValues("street").trim();
+    const zipCode = getValues("zipCode").trim();
+    const city = getValues("city").trim();
+
+    if (!street || !zipCode || !city) {
+      setSubmitError(t("professionalLaundryForm.address.incomplete"));
+      return;
     }
 
     const payload: CreateLaundryPayload = {
       establishmentName: data.establishmentName.trim(),
       description: data.description.trim(),
-      street: data.street.trim(),
-      zipCode: data.zipCode.trim(),
-      city: data.city.trim(),
+      street,
+      zipCode,
+      city,
       latitude: coordinates.latitude,
       longitude: coordinates.longitude,
       country: "France",
@@ -456,6 +575,10 @@ export function LaundryForm({
       setIsSubmitting(false);
     }
   };
+
+  const fullAddressInputRegistration = register("fullAddressInput", {
+    validate: (v) => v.trim().length > 0 || t("professionalLaundryForm.validation.streetRequired"),
+  });
 
   return (
     <>
@@ -530,25 +653,33 @@ export function LaundryForm({
           </Field>
 
           <Field>
-            <FieldLabel>Numéro et Nom de rue</FieldLabel>
+            <FieldLabel>{t("professionalLaundryForm.address.fullAddressLabel")}</FieldLabel>
             <Input
-              placeholder="123 Rue de la République"
-              aria-invalid={!!errors.street}
-              {...register("street", {
-                validate: (v) => v.trim().length > 0 || t("professionalLaundryForm.validation.streetRequired"),
-              })}
+              placeholder={t("professionalLaundryForm.address.fullAddressPlaceholder")}
+              aria-invalid={!!errors.fullAddressInput}
+              {...fullAddressInputRegistration}
+              onFocus={cancelAddressSuggestionsClear}
+              onBlur={(event) => {
+                fullAddressInputRegistration.onBlur(event);
+                clearAddressSuggestionsWithDelay();
+              }}
+              onKeyDown={handleAddressInputKeyDown}
             />
-            <FieldError>{errors.street?.message}</FieldError>
+            <FieldError>{errors.fullAddressInput?.message}</FieldError>
 
-            {addressLoading && <p className="text-xs text-muted-foreground mt-1">Recherche d'adresses...</p>}
+            {addressLoading && <p className="text-xs text-muted-foreground mt-1">{t("professionalLaundryForm.address.loading")}</p>}
             {addressError && <p className="text-xs text-destructive mt-1">{addressError}</p>}
             {addressSuggestions.length > 0 && (
               <ul className="mt-2 rounded-lg border border-border bg-background max-h-48 overflow-auto">
-                {addressSuggestions.map((suggestion) => (
+                {addressSuggestions.map((suggestion, index) => (
                   <li key={`${suggestion.latitude}-${suggestion.longitude}-${suggestion.displayName}`}>
                     <button
                       type="button"
-                      className="w-full px-3 py-2 text-left text-sm hover:bg-muted transition-colors"
+                      className={cn(
+                        "w-full px-3 py-2 text-left text-sm transition-colors",
+                        activeAddressSuggestionIndex === index ? "bg-muted" : "hover:bg-muted"
+                      )}
+                      onMouseDown={(event) => event.preventDefault()}
                       onClick={() => applyAddressSuggestion(suggestion)}
                     >
                       {suggestion.displayName}
@@ -557,32 +688,36 @@ export function LaundryForm({
                 ))}
               </ul>
             )}
+            <p className="text-xs text-muted-foreground mt-1">{t("professionalLaundryForm.address.autoFilledHint")}</p>
           </Field>
 
           <div className="flex gap-3">
             <Field className="w-28 shrink-0">
-              <FieldLabel>Code Postal</FieldLabel>
+              <FieldLabel>{t("professionalLaundryForm.address.zipCodeLabel")}</FieldLabel>
               <Input
                 placeholder="75001"
-                aria-invalid={!!errors.zipCode}
-                {...register("zipCode", {
-                  validate: (v) => v.trim().length > 0 || t("professionalLaundryForm.validation.zipCodeRequired"),
-                })}
+                disabled
+                {...register("zipCode")}
               />
-              <FieldError>{errors.zipCode?.message}</FieldError>
             </Field>
             <Field className="flex-1">
-              <FieldLabel>Ville</FieldLabel>
+              <FieldLabel>{t("professionalLaundryForm.address.cityLabel")}</FieldLabel>
               <Input
                 placeholder="Paris"
-                aria-invalid={!!errors.city}
-                {...register("city", {
-                  validate: (v) => v.trim().length > 0 || t("professionalLaundryForm.validation.cityRequired"),
-                })}
+                disabled
+                {...register("city")}
               />
-              <FieldError>{errors.city?.message}</FieldError>
             </Field>
           </div>
+
+          <Field>
+            <FieldLabel>{t("professionalLaundryForm.address.streetLabel")}</FieldLabel>
+            <Input
+              placeholder="123 Rue de la République"
+              disabled
+              {...register("street")}
+            />
+          </Field>
         </section>
 
         <section className="flex flex-col gap-3">

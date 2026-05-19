@@ -22,7 +22,7 @@ interface NominatimResult {
   };
 }
 
-const NOMINATIM_BASE_URL = "https://nominatim.openstreetmap.org/search";
+const NOMINATIM_BASE_URL = import.meta.env.VITE_GEOCODING_BASE_URL ?? "https://nominatim.openstreetmap.org/search";
 
 function mapResult(result: NominatimResult): GeocodingSuggestion | null {
   const latitude = Number.parseFloat(result.lat);
@@ -55,17 +55,24 @@ function mapResult(result: NominatimResult): GeocodingSuggestion | null {
   };
 }
 
-async function fetchSuggestions(query: string, signal?: AbortSignal): Promise<GeocodingSuggestion[]> {
+interface FetchSuggestionsOptions {
+  signal?: AbortSignal;
+  limit?: number;
+  language?: string;
+}
+
+async function fetchSuggestions(query: string, options: FetchSuggestionsOptions = {}): Promise<GeocodingSuggestion[]> {
+  const { signal, limit = 5, language = "fr" } = options;
   const search = new URLSearchParams({
     q: query,
     format: "json",
-    limit: "5",
+    limit: String(limit),
     addressdetails: "1",
     countrycodes: "fr",
   });
 
   const response = await fetch(`${NOMINATIM_BASE_URL}?${search.toString()}`, {
-    headers: { "Accept-Language": "fr" },
+    headers: { "Accept-Language": language },
     signal,
   });
 
@@ -80,14 +87,20 @@ async function fetchSuggestions(query: string, signal?: AbortSignal): Promise<Ge
 }
 
 export const geocodingService = {
-  autocompleteAddress: async (query: string, signal?: AbortSignal): Promise<GeocodingSuggestion[]> => {
+  autocompleteAddress: async (query: string, signal?: AbortSignal, language = "fr"): Promise<GeocodingSuggestion[]> => {
     const cleanedQuery = query.trim();
     if (!cleanedQuery) return [];
-    return fetchSuggestions(cleanedQuery, signal);
+    return fetchSuggestions(cleanedQuery, { signal, language });
   },
 
-  geocodeAddress: async (fullAddress: string, signal?: AbortSignal): Promise<GeocodingSuggestion | null> => {
-    const results = await fetchSuggestions(fullAddress.trim(), signal);
+  geocodeAddress: async (fullAddress: string, signal?: AbortSignal, language = "fr"): Promise<GeocodingSuggestion | null> => {
+    const results = await fetchSuggestions(fullAddress.trim(), { signal, limit: 1, language });
     return results[0] ?? null;
+  },
+
+  searchAddress: async (query: string, options: FetchSuggestionsOptions = {}): Promise<GeocodingSuggestion[]> => {
+    const cleanedQuery = query.trim();
+    if (!cleanedQuery) return [];
+    return fetchSuggestions(cleanedQuery, options);
   },
 };

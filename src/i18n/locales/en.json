@@ -27,6 +27,18 @@
     "photos": {
       "invalidFormat": "JPG/PNG only, max 5 MB per photo."
     },
+    "address": {
+      "fullAddressLabel": "Full address",
+      "fullAddressPlaceholder": "123 Rue de la Republique, 75001 Paris",
+      "streetLabel": "Street",
+      "zipCodeLabel": "Postal code",
+      "cityLabel": "City",
+      "autoFilledHint": "Street, postal code, and city are automatically filled from the selected suggestion.",
+      "loading": "Searching addresses...",
+      "geocodeNoMatch": "Unable to locate this address. Please select an address suggestion.",
+      "geocodeNetworkError": "Unable to retrieve GPS coordinates for this address.",
+      "incomplete": "Incomplete address. Please select an address suggestion."
+    },
     "submit": {
       "genericError": "An error occurred."
     }
