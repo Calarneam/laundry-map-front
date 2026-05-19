@@ -21,8 +21,8 @@ import { X, Minus, Plus, Locate, Maximize, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const defaultStyles = {
-  dark: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
-  light: "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
+  dark: "https://api.maptiler.com/maps/streets-v2-dark/style.json?key=MHvgc2200VcDdin3IHAM",
+  light: "https://api.maptiler.com/maps/019e3f43-ddb1-76c9-8911-aa81785d88ff/style.json?key=MHvgc2200VcDdin3IHAM",
 };
 
 type Theme = "light" | "dark";
