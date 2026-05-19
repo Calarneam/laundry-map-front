@@ -13,6 +13,7 @@ import { Field, FieldLabel, FieldError } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { proService, type CreateLaundryPayload } from "@/services/pro.service";
+import { geocodingService, type GeocodingSuggestion } from "@/services/geocoding.service";
 import { cn } from "@/lib/utils";
 
 const SERVICES_CONFIG = [
@@ -117,6 +118,7 @@ export function LaundryForm({
   const formRef = useRef<HTMLFormElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const submitErrorRef = useRef<HTMLParagraphElement>(null);
+  const isApplyingSuggestionRef = useRef(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSyncingWiLine, setIsSyncingWiLine] = useState(false);
@@ -129,6 +131,10 @@ export function LaundryForm({
   const [photoError, setPhotoError] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [wiLineFeedback, setWiLineFeedback] = useState<null | { type: "success" | "warning" | "error"; message: string }>(null);
+  const [addressSuggestions, setAddressSuggestions] = useState<GeocodingSuggestion[]>([]);
+  const [addressLoading, setAddressLoading] = useState(false);
+  const [addressError, setAddressError] = useState("");
+  const [selectedCoordinates, setSelectedCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
 
   const {
     register,
@@ -174,11 +180,99 @@ export function LaundryForm({
     defaultValue: initialData.isOpenTwentyFourSeven,
   });
 
+  const watchedStreet = useWatch({
+    control,
+    name: "street",
+    defaultValue: initialData.street,
+  });
+
+  const watchedZipCode = useWatch({
+    control,
+    name: "zipCode",
+    defaultValue: initialData.zipCode,
+  });
+
+  const watchedCity = useWatch({
+    control,
+    name: "city",
+    defaultValue: initialData.city,
+  });
+
   useEffect(() => {
     return () => {
       newPhotoPreviews.forEach((url) => URL.revokeObjectURL(url));
     };
   }, [newPhotoPreviews]);
+
+  useEffect(() => {
+    if (isApplyingSuggestionRef.current) {
+      isApplyingSuggestionRef.current = false;
+      return;
+    }
+    setSelectedCoordinates(null);
+  }, [watchedStreet, watchedZipCode, watchedCity]);
+
+  useEffect(() => {
+    const street = watchedStreet.trim();
+    if (street.length < 3) {
+      setAddressSuggestions([]);
+      setAddressError("");
+      return;
+    }
+
+    const query = [street, watchedZipCode.trim(), watchedCity.trim(), "France"]
+      .filter(Boolean)
+      .join(" ");
+
+    let isCancelled = false;
+    const controller = new AbortController();
+
+    setAddressLoading(true);
+    setAddressError("");
+
+    const timeoutId = setTimeout(() => controller.abort(), 6000);
+
+    geocodingService
+      .autocompleteAddress(query, controller.signal)
+      .then((suggestions) => {
+        if (isCancelled) return;
+        setAddressSuggestions(suggestions);
+      })
+      .catch(() => {
+        if (isCancelled || controller.signal.aborted) return;
+        setAddressSuggestions([]);
+        setAddressError(t("location.networkError"));
+      })
+      .finally(() => {
+        clearTimeout(timeoutId);
+        if (!isCancelled) {
+          setAddressLoading(false);
+        }
+      });
+
+    return () => {
+      isCancelled = true;
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, [watchedStreet, watchedZipCode, watchedCity, t]);
+
+  const applyAddressSuggestion = (suggestion: GeocodingSuggestion) => {
+    isApplyingSuggestionRef.current = true;
+    if (suggestion.street) {
+      setValue("street", suggestion.street, { shouldDirty: true, shouldValidate: true });
+    }
+    if (suggestion.zipCode) {
+      setValue("zipCode", suggestion.zipCode, { shouldDirty: true, shouldValidate: true });
+    }
+    if (suggestion.city) {
+      setValue("city", suggestion.city, { shouldDirty: true, shouldValidate: true });
+    }
+
+    setSelectedCoordinates({ latitude: suggestion.latitude, longitude: suggestion.longitude });
+    setAddressSuggestions([]);
+    setAddressError("");
+  };
 
   const toggleService = (name: string) => {
     const current = getValues("selectedServices") ?? [];
@@ -296,12 +390,43 @@ export function LaundryForm({
 
   const onSubmitForm = async (data: LaundryFormValues) => {
     setSubmitError("");
+
+    const fullAddress = [
+      data.street.trim(),
+      data.zipCode.trim(),
+      data.city.trim(),
+      "France",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    let coordinates = selectedCoordinates;
+    if (!coordinates) {
+      try {
+        const geocodedAddress = await geocodingService.geocodeAddress(fullAddress);
+        if (!geocodedAddress) {
+          setSubmitError("Impossible de géolocaliser cette adresse. Merci de sélectionner une suggestion d'adresse.");
+          return;
+        }
+        coordinates = {
+          latitude: geocodedAddress.latitude,
+          longitude: geocodedAddress.longitude,
+        };
+        setSelectedCoordinates(coordinates);
+      } catch {
+        setSubmitError("Impossible de récupérer les coordonnées GPS pour cette adresse.");
+        return;
+      }
+    }
+
     const payload: CreateLaundryPayload = {
       establishmentName: data.establishmentName.trim(),
       description: data.description.trim(),
       street: data.street.trim(),
       zipCode: data.zipCode.trim(),
       city: data.city.trim(),
+      latitude: coordinates.latitude,
+      longitude: coordinates.longitude,
       country: "France",
       ...(data.wiLineClientCode.trim() && { wiLineClientCode: data.wiLineClientCode.trim() }),
       services: data.selectedServices,
@@ -414,6 +539,24 @@ export function LaundryForm({
               })}
             />
             <FieldError>{errors.street?.message}</FieldError>
+
+            {addressLoading && <p className="text-xs text-muted-foreground mt-1">Recherche d'adresses...</p>}
+            {addressError && <p className="text-xs text-destructive mt-1">{addressError}</p>}
+            {addressSuggestions.length > 0 && (
+              <ul className="mt-2 rounded-lg border border-border bg-background max-h-48 overflow-auto">
+                {addressSuggestions.map((suggestion) => (
+                  <li key={`${suggestion.latitude}-${suggestion.longitude}-${suggestion.displayName}`}>
+                    <button
+                      type="button"
+                      className="w-full px-3 py-2 text-left text-sm hover:bg-muted transition-colors"
+                      onClick={() => applyAddressSuggestion(suggestion)}
+                    >
+                      {suggestion.displayName}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </Field>
 
           <div className="flex gap-3">

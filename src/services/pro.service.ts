@@ -45,6 +45,8 @@ export interface CreateLaundryPayload {
   street: string;
   zipCode: string;
   city: string;
+  latitude?: number;
+  longitude?: number;
   country?: string;
   contactEmail?: string;
   wiLineClientCode?: string;
