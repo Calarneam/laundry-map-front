@@ -26,13 +26,13 @@ const SERVICES_CONFIG = [
 ];
 
 const DAYS = [
-  { value: "monday", label: "Lundi" },
-  { value: "tuesday", label: "Mardi" },
-  { value: "wednesday", label: "Mercredi" },
-  { value: "thursday", label: "Jeudi" },
-  { value: "friday", label: "Vendredi" },
-  { value: "saturday", label: "Samedi" },
-  { value: "sunday", label: "Dimanche" },
+  { value: "monday" },
+  { value: "tuesday" },
+  { value: "wednesday" },
+  { value: "thursday" },
+  { value: "friday" },
+  { value: "saturday" },
+  { value: "sunday" },
 ];
 
 const DEFAULT_HOURS = { startTime: "07:00", endTime: "22:00" };
@@ -140,6 +140,7 @@ export function LaundryForm({
   const [addressLoading, setAddressLoading] = useState(false);
   const [addressError, setAddressError] = useState("");
   const [selectedCoordinates, setSelectedCoordinates] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [scheduleErrorIndexes, setScheduleErrorIndexes] = useState<number[]>([]);
 
   const {
     register,
@@ -170,7 +171,11 @@ export function LaundryForm({
     name: "machines",
   });
 
-  const { fields: openingHourFields } = useFieldArray({
+  const {
+    fields: openingHourFields,
+    append: appendOpeningHour,
+    remove: removeOpeningHour,
+  } = useFieldArray({
     control,
     name: "openingHours",
   });
@@ -370,6 +375,91 @@ export function LaundryForm({
     setValue("selectedServices", next, { shouldDirty: true, shouldValidate: true });
   };
 
+  const addOpeningHourForDay = (day: string) => {
+    appendOpeningHour({ day, ...DEFAULT_HOURS });
+  };
+
+  const removeOpeningHourForDay = (index: number) => {
+    removeOpeningHour(index);
+    setScheduleErrorIndexes((previous) => previous.filter((item) => item !== index).map((item) => (item > index ? item - 1 : item)));
+  };
+
+  const toMinutes = (value: string) => {
+    const [hours, minutes] = value.split(":").map((chunk) => Number.parseInt(chunk, 10));
+    if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return null;
+    return hours * 60 + minutes;
+  };
+
+  const validateSchedule = (openingHours: DayHours[]) => {
+    const invalidIndexes = new Set<number>();
+    const normalized = openingHours
+      .map((hours, index) => ({
+        index,
+        day: hours.day,
+        startTime: hours.startTime.trim(),
+        endTime: hours.endTime.trim(),
+      }))
+      .filter((hours) => hours.day && hours.startTime && hours.endTime);
+
+    if (normalized.length === 0) {
+      return {
+        cleanedOpeningHours: normalized,
+        errorKey: "professionalLaundryForm.schedule.atLeastOneSlot",
+        errorIndexes: [] as number[],
+      };
+    }
+
+    for (const slot of normalized) {
+      const startMinutes = toMinutes(slot.startTime);
+      const endMinutes = toMinutes(slot.endTime);
+      if (startMinutes === null || endMinutes === null || startMinutes >= endMinutes) {
+        invalidIndexes.add(slot.index);
+      }
+    }
+
+    if (invalidIndexes.size > 0) {
+      return {
+        cleanedOpeningHours: normalized,
+        errorKey: "professionalLaundryForm.schedule.invalidSlot",
+        errorIndexes: [...invalidIndexes],
+      };
+    }
+
+    for (const day of DAYS.map((entry) => entry.value)) {
+      const daySlots = normalized
+        .filter((hours) => hours.day === day)
+        .map((hours) => ({
+          ...hours,
+          startMinutes: toMinutes(hours.startTime) ?? 0,
+          endMinutes: toMinutes(hours.endTime) ?? 0,
+        }))
+        .sort((a, b) => a.startMinutes - b.startMinutes);
+
+      for (let index = 1; index < daySlots.length; index += 1) {
+        const previousSlot = daySlots[index - 1];
+        const currentSlot = daySlots[index];
+        if (currentSlot.startMinutes < previousSlot.endMinutes) {
+          invalidIndexes.add(previousSlot.index);
+          invalidIndexes.add(currentSlot.index);
+        }
+      }
+    }
+
+    if (invalidIndexes.size > 0) {
+      return {
+        cleanedOpeningHours: normalized,
+        errorKey: "professionalLaundryForm.schedule.overlap",
+        errorIndexes: [...invalidIndexes],
+      };
+    }
+
+    return {
+      cleanedOpeningHours: normalized,
+      errorKey: null,
+      errorIndexes: [] as number[],
+    };
+  };
+
   const addMachine = () => {
     setMachineError("");
     if (!newMachine.capacity || !newMachine.price || !newMachine.duration) {
@@ -538,6 +628,25 @@ export function LaundryForm({
       return;
     }
 
+    if (!data.isOpenTwentyFourSeven) {
+      const scheduleValidation = validateSchedule(data.openingHours);
+      if (scheduleValidation.errorKey) {
+        setScheduleErrorIndexes(scheduleValidation.errorIndexes);
+        setSubmitError(t(scheduleValidation.errorKey));
+        return;
+      }
+
+      setScheduleErrorIndexes([]);
+    }
+
+    const openingHoursPayload = data.isOpenTwentyFourSeven
+      ? data.openingHours
+      : validateSchedule(data.openingHours).cleanedOpeningHours.map((hours) => ({
+        day: hours.day,
+        startTime: hours.startTime,
+        endTime: hours.endTime,
+      }));
+
     const payload: CreateLaundryPayload = {
       establishmentName: data.establishmentName.trim(),
       description: data.description.trim(),
@@ -555,7 +664,7 @@ export function LaundryForm({
         price: parseFloat(m.price),
         duration: parseInt(m.duration, 10),
       })),
-      openingHours: data.openingHours,
+      openingHours: openingHoursPayload,
       isOpenTwentyFourSeven: data.isOpenTwentyFourSeven,
     };
 
@@ -598,7 +707,7 @@ export function LaundryForm({
         noValidate
       >
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold">Intégration WI-LINE</h2>
+          <h2 className="text-lg font-bold">{t("professionalLaundryForm.sections.wiline")}</h2>
           <div className="rounded-xl border border-border p-4 flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <FieldLabel className="mb-0">Code Client WI-LINE</FieldLabel>
@@ -625,7 +734,7 @@ export function LaundryForm({
         </section>
 
         <section className="flex flex-col gap-4">
-          <h2 className="text-lg font-bold">Informations Générales</h2>
+          <h2 className="text-lg font-bold">{t("professionalLaundryForm.sections.general")}</h2>
 
           <Field>
             <FieldLabel>Nom de l'établissement</FieldLabel>
@@ -721,7 +830,7 @@ export function LaundryForm({
         </section>
 
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold">Liste des Machines</h2>
+          <h2 className="text-lg font-bold">{t("professionalLaundryForm.sections.machines")}</h2>
 
           {machineFields.length > 0 && (
             <div className="flex flex-col gap-2">
@@ -799,7 +908,7 @@ export function LaundryForm({
         </section>
 
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold">Services</h2>
+          <h2 className="text-lg font-bold">{t("professionalLaundryForm.sections.services")}</h2>
           <div className="grid grid-cols-2 gap-2">
             {SERVICES_CONFIG.map(({ name, Icon }) => {
               const active = selectedServices.includes(name);
@@ -828,28 +937,71 @@ export function LaundryForm({
 
         <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold">Horaires</h2>
+            <h2 className="text-lg font-bold">{t("professionalLaundryForm.sections.schedule")}</h2>
             <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">Ouvert 24/7</span>
+              <span className="text-sm text-muted-foreground">{t("professionalLaundryForm.schedule.open247")}</span>
               <Controller
                 name="isOpenTwentyFourSeven"
                 control={control}
-                render={({ field }) => <Switch checked={field.value} onCheckedChange={field.onChange} />}
+                render={({ field }) => <Switch checked={field.value} onCheckedChange={(checked) => { setScheduleErrorIndexes([]); field.onChange(checked); }} />}
               />
             </div>
           </div>
 
           {!isOpen24_7 && (
             <div className="flex flex-col gap-2">
-              {openingHourFields.map((hours, index) => {
-                const dayLabel = DAYS.find((d) => d.value === hours.day)?.label ?? hours.day;
+              {DAYS.map((day) => {
+                const dayLabel = t(`professionalLaundryForm.schedule.days.${day.value}`);
+                const daySlots = openingHourFields
+                  .map((hours, index) => ({ hours, index }))
+                  .filter(({ hours }) => hours.day === day.value);
+
                 return (
-                  <div key={hours.id} className="flex items-center gap-3">
-                    <input type="hidden" {...register(`openingHours.${index}.day` as const)} />
-                    <span className="w-20 shrink-0 text-sm font-medium">{dayLabel}</span>
-                    <Input type="time" className="flex-1 text-sm" {...register(`openingHours.${index}.startTime` as const)} />
-                    <span className="text-muted-foreground">-</span>
-                    <Input type="time" className="flex-1 text-sm" {...register(`openingHours.${index}.endTime` as const)} />
+                  <div key={day.value} className="rounded-xl border border-border p-3 flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-medium">{dayLabel}</span>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => addOpeningHourForDay(day.value)}
+                      >
+                        <Plus className="size-4" /> {t("professionalLaundryForm.schedule.addSlot")}
+                      </Button>
+                    </div>
+
+                    {daySlots.length === 0 && (
+                      <p className="text-xs text-muted-foreground">{t("professionalLaundryForm.schedule.closedDay")}</p>
+                    )}
+
+                    {daySlots.map(({ hours, index }) => (
+                      <div key={hours.id} className="flex items-center gap-3">
+                        <input type="hidden" {...register(`openingHours.${index}.day` as const)} />
+                        <Input
+                          type="time"
+                          className={cn("flex-1 text-sm", scheduleErrorIndexes.includes(index) && "border-destructive focus-visible:ring-destructive/40")}
+                          {...register(`openingHours.${index}.startTime` as const, {
+                            onChange: () => setScheduleErrorIndexes((previous) => previous.filter((item) => item !== index)),
+                          })}
+                        />
+                        <span className="text-muted-foreground">-</span>
+                        <Input
+                          type="time"
+                          className={cn("flex-1 text-sm", scheduleErrorIndexes.includes(index) && "border-destructive focus-visible:ring-destructive/40")}
+                          {...register(`openingHours.${index}.endTime` as const, {
+                            onChange: () => setScheduleErrorIndexes((previous) => previous.filter((item) => item !== index)),
+                          })}
+                        />
+                        <button
+                          type="button"
+                          className="text-muted-foreground hover:text-destructive transition-colors"
+                          onClick={() => removeOpeningHourForDay(index)}
+                          aria-label={t("professionalLaundryForm.schedule.removeSlot")}
+                        >
+                          <Trash2 className="size-4" />
+                        </button>
+                      </div>
+                    ))}
                   </div>
                 );
               })}
@@ -858,7 +1010,7 @@ export function LaundryForm({
         </section>
 
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold">Photos</h2>
+          <h2 className="text-lg font-bold">{t("professionalLaundryForm.sections.photos")}</h2>
           <div className="grid grid-cols-3 gap-2">
             {existingPhotos.map((photo) => (
               <div key={photo.id} className="relative aspect-square rounded-xl overflow-hidden bg-muted">
@@ -893,7 +1045,7 @@ export function LaundryForm({
               <span className="text-xs">Ajouter</span>
             </button>
           </div>
-          <p className="text-xs text-muted-foreground">Formats acceptés : JPG, PNG (max 5 Mo).</p>
+          <p className="text-xs text-muted-foreground">{t("professionalLaundryForm.photos.acceptedFormats")}</p>
           {photoError && <p className="text-xs text-destructive">{photoError}</p>}
           <input
             ref={photoInputRef}
