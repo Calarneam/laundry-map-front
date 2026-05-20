@@ -3,7 +3,7 @@ import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
   Wifi, ParkingCircle, ShoppingBag, CreditCard, Accessibility, Shield,
-  Trash2, Plus, WashingMachine, Wind, ImagePlus, X,
+  Trash2, Plus, WashingMachine, Wind, ImagePlus, X, Pencil,
 } from "lucide-react";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 import { Button } from "@/components/ui/button";
@@ -127,6 +127,7 @@ export function LaundryForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSyncingWiLine, setIsSyncingWiLine] = useState(false);
   const [showMachineForm, setShowMachineForm] = useState(false);
+  const [editingMachineIndex, setEditingMachineIndex] = useState<number | null>(null);
   const [newMachine, setNewMachine] = useState<NewMachine>(() => EMPTY_MACHINE());
   const [machineError, setMachineError] = useState("");
   const [existingPhotos, setExistingPhotos] = useState<ExistingPhoto[]>(initialExistingPhotos);
@@ -166,7 +167,7 @@ export function LaundryForm({
     },
   });
 
-  const { fields: machineFields, append: appendMachine, remove: removeMachine } = useFieldArray({
+  const { fields: machineFields, append: appendMachine, remove: removeMachine, update: updateMachine } = useFieldArray({
     control,
     name: "machines",
   });
@@ -467,14 +468,45 @@ export function LaundryForm({
       return;
     }
 
-    appendMachine({
+    const payload = {
       type: newMachine.type,
       capacity: newMachine.capacity,
       price: newMachine.price,
       duration: newMachine.duration,
-    });
+    };
+
+    if (editingMachineIndex !== null) {
+      updateMachine(editingMachineIndex, payload);
+    } else {
+      appendMachine(payload);
+    }
+
     setNewMachine(EMPTY_MACHINE());
     setShowMachineForm(false);
+    setEditingMachineIndex(null);
+  };
+
+  const startEditMachine = (index: number) => {
+    const machine = getValues(`machines.${index}` as const);
+    if (!machine) return;
+
+    setNewMachine({
+      uid: newMachineUid(),
+      type: machine.type,
+      capacity: String(machine.capacity),
+      price: String(machine.price),
+      duration: String(machine.duration),
+    });
+    setMachineError("");
+    setEditingMachineIndex(index);
+    setShowMachineForm(true);
+  };
+
+  const cancelMachineForm = () => {
+    setShowMachineForm(false);
+    setMachineError("");
+    setNewMachine(EMPTY_MACHINE());
+    setEditingMachineIndex(null);
   };
 
   const handlePhotoAdd = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -689,6 +721,49 @@ export function LaundryForm({
     validate: (v) => v.trim().length > 0 || t("professionalLaundryForm.validation.streetRequired"),
   });
 
+  const renderMachineForm = () => (
+    <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 flex flex-col gap-3">
+      <div className="flex gap-3">
+        <button
+          type="button"
+          onClick={() => setNewMachine((m) => ({ ...m, type: "washer" }))}
+          className={cn("flex-1 flex items-center justify-center gap-2 rounded-lg border p-2.5 text-sm font-medium transition-colors cursor-pointer", newMachine.type === "washer" ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground")}
+        >
+          <WashingMachine className="size-4" /> {t("api.equipment.washer")}
+        </button>
+        <button
+          type="button"
+          onClick={() => setNewMachine((m) => ({ ...m, type: "dryer" }))}
+          className={cn("flex-1 flex items-center justify-center gap-2 rounded-lg border p-2.5 text-sm font-medium transition-colors cursor-pointer", newMachine.type === "dryer" ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground")}
+        >
+          <Wind className="size-4" /> {t("api.equipment.dryer")}
+        </button>
+      </div>
+
+      <div className="flex gap-3">
+        <Field className="flex-1">
+          <FieldLabel>Capacité (kg)</FieldLabel>
+          <Input type="number" min="1" placeholder="8" value={newMachine.capacity} onChange={(e) => setNewMachine((m) => ({ ...m, capacity: e.target.value }))} />
+        </Field>
+        <Field className="flex-1">
+          <FieldLabel>Prix (€)</FieldLabel>
+          <Input type="number" min="0" step="0.01" placeholder="5.00" value={newMachine.price} onChange={(e) => setNewMachine((m) => ({ ...m, price: e.target.value }))} />
+        </Field>
+        <Field className="flex-1">
+          <FieldLabel>Durée (min)</FieldLabel>
+          <Input type="number" min="1" placeholder="45" value={newMachine.duration} onChange={(e) => setNewMachine((m) => ({ ...m, duration: e.target.value }))} />
+        </Field>
+      </div>
+
+      {machineError && <p className="text-xs text-destructive">{machineError}</p>}
+
+      <div className="flex gap-2">
+        <Button size="sm" type="button" onClick={addMachine} className="flex-1">{editingMachineIndex !== null ? "Enregistrer" : "Ajouter"}</Button>
+        <Button size="sm" type="button" variant="outline" onClick={cancelMachineForm} className="flex-1">Annuler</Button>
+      </div>
+    </div>
+  );
+
   return (
     <>
       {isSubmitting && (
@@ -835,71 +910,46 @@ export function LaundryForm({
           {machineFields.length > 0 && (
             <div className="flex flex-col gap-2">
               {machineFields.map((m, i) => (
-                <div key={m.id} className="flex items-center gap-3 rounded-xl border border-border p-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    {m.type === "washer" ? <WashingMachine className="size-5" /> : <Wind className="size-5" />}
+                <div key={m.id} className="flex flex-col gap-2">
+                  <div className="flex items-center gap-3 rounded-xl border border-border p-3">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                      {m.type === "washer" ? <WashingMachine className="size-5" /> : <Wind className="size-5" />}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium">
+                        {t(m.type === "washer" ? "api.equipment.washer_with_capacity" : "api.equipment.dryer_with_capacity", { capacity: m.capacity })}
+                      </p>
+                      <p className="text-xs text-muted-foreground">{m.price}€ • {m.duration} min</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => startEditMachine(i)}
+                      className="text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+                      aria-label="Modifier la machine"
+                    >
+                      <Pencil className="size-4" />
+                    </button>
+                    <button type="button" onClick={() => removeMachine(i)} className="text-muted-foreground hover:text-destructive transition-colors cursor-pointer">
+                      <Trash2 className="size-4" />
+                    </button>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium">
-                      {t(m.type === "washer" ? "api.equipment.washer_with_capacity" : "api.equipment.dryer_with_capacity", { capacity: m.capacity })}
-                    </p>
-                    <p className="text-xs text-muted-foreground">{m.price}€ • {m.duration} min</p>
-                  </div>
-                  <button type="button" onClick={() => removeMachine(i)} className="text-muted-foreground hover:text-destructive transition-colors cursor-pointer">
-                    <Trash2 className="size-4" />
-                  </button>
+                  {showMachineForm && editingMachineIndex === i && renderMachineForm()}
                 </div>
               ))}
             </div>
           )}
 
-          {showMachineForm && (
-            <div className="rounded-xl border border-primary/30 bg-primary/5 p-4 flex flex-col gap-3">
-              <div className="flex gap-3">
-                <button
-                  type="button"
-                  onClick={() => setNewMachine((m) => ({ ...m, type: "washer" }))}
-                  className={cn("flex-1 flex items-center justify-center gap-2 rounded-lg border p-2.5 text-sm font-medium transition-colors cursor-pointer", newMachine.type === "washer" ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground")}
-                >
-                  <WashingMachine className="size-4" /> {t("api.equipment.washer")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setNewMachine((m) => ({ ...m, type: "dryer" }))}
-                  className={cn("flex-1 flex items-center justify-center gap-2 rounded-lg border p-2.5 text-sm font-medium transition-colors cursor-pointer", newMachine.type === "dryer" ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground")}
-                >
-                  <Wind className="size-4" /> {t("api.equipment.dryer")}
-                </button>
-              </div>
-
-              <div className="flex gap-3">
-                <Field className="flex-1">
-                  <FieldLabel>Capacité (kg)</FieldLabel>
-                  <Input type="number" min="1" placeholder="8" value={newMachine.capacity} onChange={(e) => setNewMachine((m) => ({ ...m, capacity: e.target.value }))} />
-                </Field>
-                <Field className="flex-1">
-                  <FieldLabel>Prix (€)</FieldLabel>
-                  <Input type="number" min="0" step="0.01" placeholder="5.00" value={newMachine.price} onChange={(e) => setNewMachine((m) => ({ ...m, price: e.target.value }))} />
-                </Field>
-                <Field className="flex-1">
-                  <FieldLabel>Durée (min)</FieldLabel>
-                  <Input type="number" min="1" placeholder="45" value={newMachine.duration} onChange={(e) => setNewMachine((m) => ({ ...m, duration: e.target.value }))} />
-                </Field>
-              </div>
-
-              {machineError && <p className="text-xs text-destructive">{machineError}</p>}
-
-              <div className="flex gap-2">
-                <Button size="sm" type="button" onClick={addMachine} className="flex-1">Ajouter</Button>
-                <Button size="sm" type="button" variant="outline" onClick={() => { setShowMachineForm(false); setMachineError(""); }} className="flex-1">Annuler</Button>
-              </div>
-            </div>
-          )}
+          {showMachineForm && editingMachineIndex === null && renderMachineForm()}
 
           {!showMachineForm && (
             <button
               type="button"
-              onClick={() => setShowMachineForm(true)}
+              onClick={() => {
+                setEditingMachineIndex(null);
+                setNewMachine(EMPTY_MACHINE());
+                setShowMachineForm(true);
+                setMachineError("");
+              }}
               className="flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary/40 py-3 text-sm font-medium text-primary hover:bg-primary/5 transition-colors cursor-pointer"
             >
               <Plus className="size-4" /> Ajouter une machine
