@@ -2,21 +2,22 @@ import { useLocation, useNavigate } from "react-router-dom"
 import { BottomNavBar } from "./bottom-nav-bar"
 import { cn } from "@/lib/utils"
 
-const HREF_TO_TAB: Record<string, string> = {
-  "/":                       "explore",
-  "/favorites":              "favorites",
-  "/profile":                "profile",
-  "/login":                  "login",
-  "/professional/dashboard": "dashboard",
-  "/admin/dashboard":        "dashboard",
-  "/admin/lists":            "lists",
-  "/admin/requests":         "requests",
+function resolveActiveTab(pathname: string): string | undefined {
+  if (pathname === "/") return "explore"
+  if (pathname.startsWith("/favorites")) return "favorites"
+  if (pathname.startsWith("/profile")) return "profile"
+  if (pathname.startsWith("/login")) return "login"
+  if (pathname.startsWith("/professional/dashboard")) return "dashboard"
+  if (pathname.startsWith("/admin/dashboard")) return "dashboard"
+  if (pathname.startsWith("/admin/lists")) return "lists"
+  if (pathname.startsWith("/admin/requests")) return "requests"
+  return undefined
 }
 
 export function Footer({ className }: { className?: string }) {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const activeTab = HREF_TO_TAB[pathname]
+  const activeTab = resolveActiveTab(pathname)
 
   return (
     <footer

@@ -25,6 +25,7 @@ import { requireAuth, requireRole, guestOnly } from './middleware/auth';
 import { profileLoader } from './loaders/profile.loader';
 import Favorite from './pages/Favorite';
 import { favoriteLoader } from './loaders/favorite.loader';
+import { Navigate } from 'react-router-dom';
 
 const router = createBrowserRouter([
   {
@@ -77,14 +78,18 @@ const router = createBrowserRouter([
       {
         middleware: [requireRole("ROLE_ADMIN")],
         children: [
+          { path: ROUTES.ADMIN.REQUESTS, element: <Navigate to={ROUTES.ADMIN.REQUESTS_PROFESSIONALS} replace /> },
           {
-            path: ROUTES.ADMIN.PROFESSIONALS,
+            path: ROUTES.ADMIN.REQUESTS_PROFESSIONALS,
             Component: AdminProfessionalValidationPage,
           },
           {
-            path: ROUTES.ADMIN.LAUNDRIES,
+            path: ROUTES.ADMIN.REQUESTS_LAUNDRIES,
             Component: AdminLaundriesPage,
           },
+          // Backward-compatible redirects for old admin URLs
+          { path: '/admin/professionals', element: <Navigate to={ROUTES.ADMIN.REQUESTS_PROFESSIONALS} replace /> },
+          { path: '/admin/laundries', element: <Navigate to={ROUTES.ADMIN.REQUESTS_LAUNDRIES} replace /> },
         ],
       },
       { path: ROUTES.LAUNDRY_DETAIL, Component: LaundryDetail },

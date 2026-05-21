@@ -125,7 +125,7 @@ export function AdminProfessionalValidationPage() {
 
     return (
         <AdminLayout activeTab="professionals">
-            <div className="flex items-center justify-between px-5 py-4 bg-[#eef2f6]">
+            <div className="flex items-center justify-between border-b bg-muted/40 px-4 py-4 sm:px-5">
                 <h2 className="text-xl font-bold text-foreground">
                     {t('admin.professionals.title')}
                 </h2>
@@ -134,9 +134,9 @@ export function AdminProfessionalValidationPage() {
                 </Button>
             </div>
 
-            <div className="px-4 py-4 space-y-4">
+            <div className="space-y-4 px-4 py-4 sm:px-5">
                 {professionals.length === 0 ? (
-                    <div className="rounded-2xl bg-white p-8 text-center">
+                    <div className="rounded-2xl border bg-card p-8 text-center">
                         <p className="text-muted-foreground">
                             {t('admin.professionals.empty')}
                         </p>
@@ -147,49 +147,49 @@ export function AdminProfessionalValidationPage() {
                         return (
                             <div
                                 key={professional.id}
-                                className="rounded-2xl bg-white p-5 space-y-3"
+                                className="space-y-3 rounded-2xl border bg-card p-5"
                             >
                                 <div className="flex items-center gap-2">
                                     <Badge className={`rounded-full text-[11px] font-semibold ${statusBadge.className}`}>
                                         {statusBadge.label}
                                     </Badge>
-                                    <span className="text-xs text-gray-400">
+                                    <span className="text-xs text-muted-foreground">
                                         {getTimeAgo(professional.createdAt)}
                                     </span>
                                 </div>
 
                                 <div className="flex items-center justify-between">
-                                    <div>
-                                        <h3 className="text-[15px] font-bold text-foreground leading-tight">
-                                            {professional.firstName || 'N/A'} {professional.lastName || 'N/A'}
-                                        </h3>
-                                        <p className="text-[13px] text-gray-400 mt-0.5">
-                                            {t('admin.professionals.siret')}: {professional.siren}
-                                        </p>
-                                    </div>
-                                    <Avatar size="lg" className="size-12 ml-3">
-                                        <AvatarFallback className="bg-gray-100">
-                                            <UserRound className="size-6 text-gray-400" strokeWidth={1.5} />
-                                        </AvatarFallback>
-                                    </Avatar>
-                                </div>
+                                     <div>
+                                         <h3 className="text-[15px] font-bold text-foreground leading-tight">
+                                             {professional.firstName || 'N/A'} {professional.lastName || 'N/A'}
+                                         </h3>
+                                         <p className="mt-0.5 text-[13px] text-muted-foreground">
+                                             {t('admin.professionals.siret')}: {professional.siren}
+                                         </p>
+                                     </div>
+                                     <Avatar size="lg" className="size-12 ml-3">
+                                         <AvatarFallback className="bg-muted">
+                                             <UserRound className="size-6 text-muted-foreground" strokeWidth={1.5} />
+                                         </AvatarFallback>
+                                     </Avatar>
+                                 </div>
 
-                                <div className="space-y-2">
-                                    <div className="flex items-center gap-2.5">
-                                        <Building className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
-                                        <span className="text-[13px] text-gray-500">{professional.companyName}</span>
-                                    </div>
-                                    <div className="flex items-center gap-2.5">
-                                        <Calendar className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
-                                        <span className="text-[13px] text-gray-500">
-                                            {t('admin.professionals.registeredOn')} {formatDate(professional.createdAt)}
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center gap-2.5">
-                                        <Mail className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
-                                        <span className="text-[13px] text-gray-500">{professional.email}</span>
-                                    </div>
-                                </div>
+                                 <div className="space-y-2">
+                                     <div className="flex items-center gap-2.5">
+                                         <Building className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                                         <span className="text-[13px] text-muted-foreground">{professional.companyName}</span>
+                                     </div>
+                                     <div className="flex items-center gap-2.5">
+                                         <Calendar className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                                         <span className="text-[13px] text-muted-foreground">
+                                             {t('admin.professionals.registeredOn')} {formatDate(professional.createdAt)}
+                                         </span>
+                                     </div>
+                                     <div className="flex items-center gap-2.5">
+                                         <Mail className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                                         <span className="text-[13px] text-muted-foreground">{professional.email}</span>
+                                     </div>
+                                 </div>
 
                                 <div className="flex gap-3 pt-2">
                                     <Button

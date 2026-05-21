@@ -23,7 +23,7 @@ function AuthCallback() {
     } else {
       const roles = getUserRolesFromCookie();
       if (roles.includes("ROLE_ADMIN")) {
-        navigate(ROUTES.ADMIN.PROFESSIONALS, { replace: true });
+        navigate(ROUTES.ADMIN.REQUESTS_PROFESSIONALS, { replace: true });
       } else if (roles.includes("ROLE_PROFESSIONAL")) {
         authService.me().then((me) => {
           navigate(me.companyName ? ROUTES.HOME : ROUTES.PROFESSIONAL_ONBOARDING, { replace: true });

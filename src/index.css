@@ -145,6 +145,11 @@
     padding-inline: 0 !important;
     background-color: transparent !important;
   }
+
+  /* Page-specific override: remove only body padding (keep background) */
+  body.no-body-padding-x {
+    padding-inline: 0 !important;
+  }
   /* Disable global vertical scrolling for pages that want a fullscreen map */
   body.no-body-scroll {
     overflow: hidden !important;

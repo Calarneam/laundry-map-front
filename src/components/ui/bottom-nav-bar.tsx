@@ -43,7 +43,7 @@ const NAV_ITEMS_PROFESSIONAL: NavItem[] = [
 const NAV_ITEMS_ADMIN: NavItem[] = [
   { id: "dashboard", labelKey: "nav.dashboard", icon: <LayoutDashboard strokeWidth={1.75} />, href: ROUTES.ADMIN.DASHBOARD },
   { id: "lists", labelKey: "nav.lists", icon: <List strokeWidth={1.75} />, href: ROUTES.ADMIN.LISTS },
-  { id: "requests", labelKey: "nav.requests", icon: <MessageSquareMore strokeWidth={1.75} />, href: ROUTES.ADMIN.REQUESTS },
+  { id: "requests", labelKey: "nav.requests", icon: <MessageSquareMore strokeWidth={1.75} />, href: ROUTES.ADMIN.REQUESTS_PROFESSIONALS },
   { id: "profile",   labelKey: "nav.profile",   icon: <User strokeWidth={1.75} />,  href: ROUTES.PROFILE },
 ]
 const NAV_ITEMS_GUEST: NavItem[] = [

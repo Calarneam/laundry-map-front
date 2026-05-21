@@ -11,8 +11,8 @@ interface AdminLayoutProps {
 }
 
 const TAB_ROUTES: Record<string, string> = {
-    professionals: ROUTES.ADMIN.PROFESSIONALS,
-    laundries: ROUTES.ADMIN.LAUNDRIES,
+    professionals: ROUTES.ADMIN.REQUESTS_PROFESSIONALS,
+    laundries: ROUTES.ADMIN.REQUESTS_LAUNDRIES,
 };
 
 export function AdminLayout({ children, activeTab = 'professionals' }: AdminLayoutProps) {
@@ -31,10 +31,10 @@ export function AdminLayout({ children, activeTab = 'professionals' }: AdminLayo
     ];
 
     return (
-        <div className="flex flex-col h-screen bg-[#f5f7fa]">
-            <TopAppBar title={t('admin.layout.title')} />
+        <div className="flex min-h-dvh flex-col bg-background">
+            <TopAppBar title={t('admin.layout.title')} className="lg:hidden" />
 
-            <div className="flex items-end justify-around bg-white px-2 pb-3 pt-1">
+            <div className="flex items-end justify-around border-b bg-card px-2 pb-3 pt-1">
                 {tabItems.map((item) => {
                     const isActive = item.value === activeTab;
                     const route = TAB_ROUTES[item.value];
@@ -45,10 +45,10 @@ export function AdminLayout({ children, activeTab = 'professionals' }: AdminLayo
                             onClick={() => route && navigate(route)}
                             className="flex flex-col items-center gap-1.5 px-3 py-1 text-sm font-semibold transition-colors cursor-pointer"
                         >
-                            <span className={isActive ? 'text-primary' : 'text-gray-400'}>
+                            <span className={isActive ? 'text-primary' : 'text-muted-foreground'}>
                                 {t(item.labelKey)}
                             </span>
-                            <span className={`text-[11px] font-bold leading-none ${isActive ? 'text-primary' : 'text-gray-400'}`}>
+                            <span className={`text-[11px] font-bold leading-none ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
                                 {item.count}
                             </span>
                         </button>

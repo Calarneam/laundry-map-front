@@ -46,7 +46,7 @@ function Login() {
       await authService.login(data);
       const roles = getUserRolesFromCookie();
       if (roles.includes("ROLE_ADMIN")) {
-        navigate(ROUTES.ADMIN.PROFESSIONALS);
+        navigate(ROUTES.ADMIN.REQUESTS_PROFESSIONALS);
       } else if (roles.includes("ROLE_PROFESSIONAL")) {
         const me = await authService.me();
         navigate(me.companyName ? ROUTES.HOME : ROUTES.PROFESSIONAL_ONBOARDING);

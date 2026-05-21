@@ -84,10 +84,10 @@ export function AdminLaundriesPage() {
     if (selectedLaundry) {
         return (
             <AdminLayout activeTab="laundries">
-                <div className="px-4 py-4">
+                <div className="px-4 py-4 sm:px-5">
                     <button
                         onClick={() => setSelectedLaundry(null)}
-                        className="flex items-center gap-1 text-sm text-primary mb-4"
+                        className="mb-4 flex items-center gap-1 text-sm text-primary"
                     >
                         <ChevronLeft className="size-4" />
                         {t('admin.laundries.backToList')}
@@ -96,7 +96,7 @@ export function AdminLaundriesPage() {
                     <div className="space-y-4">
 
                         {/* Infos générales */}
-                        <div className="rounded-2xl bg-white p-5 space-y-3">
+                        <div className="space-y-3 rounded-2xl border bg-card p-5">
                             <div className="flex items-start justify-between gap-2">
                                 <h3 className="text-lg font-bold text-foreground">
                                     {selectedLaundry.establishmentName}
@@ -104,14 +104,14 @@ export function AdminLaundriesPage() {
                             </div>
 
                             {selectedLaundry.description && (
-                                <p className="text-sm text-gray-600 leading-relaxed">{selectedLaundry.description}</p>
+                                <p className="text-sm leading-relaxed text-muted-foreground">{selectedLaundry.description}</p>
                             )}
 
                             <div className="space-y-2 pt-1">
                                 {selectedLaundry.address && (
                                     <div className="flex items-start gap-2.5">
-                                        <MapPin className="size-4 shrink-0 text-gray-400 mt-0.5" strokeWidth={1.75} />
-                                        <span className="text-[13px] text-gray-500">
+                                        <MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                                        <span className="text-[13px] text-muted-foreground">
                                             {selectedLaundry.address.street}, {selectedLaundry.address.zipCode} {selectedLaundry.address.city}
                                             {selectedLaundry.address.country ? `, ${selectedLaundry.address.country}` : ''}
                                         </span>
@@ -119,45 +119,45 @@ export function AdminLaundriesPage() {
                                 )}
                                 {selectedLaundry.addedDate && (
                                     <div className="flex items-center gap-2.5">
-                                        <Calendar className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
-                                        <span className="text-[13px] text-gray-500">
+                                        <Calendar className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                                        <span className="text-[13px] text-muted-foreground">
                                             {t('admin.laundries.submittedOn')} {selectedLaundry.addedDate.split('-').reverse().join('/')}
                                         </span>
                                     </div>
                                 )}
                                 {selectedLaundry.isOpenTwentyFourSeven && (
                                     <div className="flex items-center gap-2.5">
-                                        <Clock className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
-                                        <span className="text-[13px] text-gray-500">Ouvert 24h/24 – 7j/7</span>
+                                        <Clock className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                                        <span className="text-[13px] text-muted-foreground">Ouvert 24h/24 – 7j/7</span>
                                     </div>
                                 )}
                             </div>
                         </div>
 
                         {/* Professionnel */}
-                        <div className="rounded-2xl bg-white p-5 space-y-2">
-                            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Professionnel</p>
+                        <div className="space-y-2 rounded-2xl border bg-card p-5">
+                            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Professionnel</p>
                             <div className="flex items-center gap-2.5">
-                                <Building2 className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
-                                <span className="text-[13px] text-gray-700 font-medium">{selectedLaundry.professional.companyName}</span>
-                                <span className="text-[12px] text-gray-400">SIREN {selectedLaundry.professional.siren}</span>
+                                <Building2 className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                                <span className="text-[13px] font-medium text-foreground">{selectedLaundry.professional.companyName}</span>
+                                <span className="text-[12px] text-muted-foreground">SIREN {selectedLaundry.professional.siren}</span>
                             </div>
                             <div className="flex items-center gap-2.5">
-                                <User className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
-                                <span className="text-[13px] text-gray-500">
+                                <User className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                                <span className="text-[13px] text-muted-foreground">
                                     {selectedLaundry.professional.firstName} {selectedLaundry.professional.lastName}
                                 </span>
                             </div>
                             <div className="flex items-center gap-2.5">
-                                <span className="size-4 shrink-0 flex items-center justify-center text-gray-400 text-[11px]">@</span>
-                                <span className="text-[13px] text-gray-500">{selectedLaundry.professional.email}</span>
+                                <span className="flex size-4 shrink-0 items-center justify-center text-[11px] text-muted-foreground">@</span>
+                                <span className="text-[13px] text-muted-foreground">{selectedLaundry.professional.email}</span>
                             </div>
                         </div>
 
                         {/* Machines */}
                         {(selectedLaundry.machines ?? []).length > 0 && (
-                            <div className="rounded-2xl bg-white p-5 space-y-3">
-                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Machines ({(selectedLaundry.machines ?? []).length})</p>
+                            <div className="space-y-3 rounded-2xl border bg-card p-5">
+                                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Machines ({(selectedLaundry.machines ?? []).length})</p>
                                 <div className="space-y-2">
                                     {(selectedLaundry.machines ?? []).map((m) => (
                                         <div key={m.id} className="flex items-center gap-3">
@@ -165,10 +165,10 @@ export function AdminLaundriesPage() {
                                                 {m.type === 'washer' ? <WashingMachine className="size-4" /> : <Wind className="size-4" />}
                                             </div>
                                             <div className="flex-1">
-                                                <p className="text-[13px] font-medium text-gray-700">
+                                                <p className="text-[13px] font-medium text-foreground">
                                                     {m.type === 'washer' ? 'Lave-linge' : 'Sèche-linge'} — {m.capacity} kg
                                                 </p>
-                                                <p className="text-[12px] text-gray-400">{m.price} € · {m.duration} min</p>
+                                                <p className="text-[12px] text-muted-foreground">{m.price} € · {m.duration} min</p>
                                             </div>
                                         </div>
                                     ))}
@@ -178,8 +178,8 @@ export function AdminLaundriesPage() {
 
                         {/* Services */}
                         {(selectedLaundry.services ?? []).length > 0 && (
-                            <div className="rounded-2xl bg-white p-5 space-y-3">
-                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Services</p>
+                            <div className="space-y-3 rounded-2xl border bg-card p-5">
+                                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Services</p>
                                 <div className="flex flex-wrap gap-2">
                                     {(selectedLaundry.services ?? []).map((s) => {
                                         const Icon = SERVICE_ICONS[s];
@@ -196,13 +196,13 @@ export function AdminLaundriesPage() {
 
                         {/* Horaires */}
                         {!selectedLaundry.isOpenTwentyFourSeven && (selectedLaundry.openingHours ?? []).length > 0 && (
-                            <div className="rounded-2xl bg-white p-5 space-y-3">
-                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Horaires</p>
+                            <div className="space-y-3 rounded-2xl border bg-card p-5">
+                                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Horaires</p>
                                 <div className="space-y-1.5">
                                     {(selectedLaundry.openingHours ?? []).map((h) => (
                                         <div key={h.id} className="flex items-center justify-between text-[13px]">
-                                            <span className="text-gray-600 font-medium w-24 shrink-0">{DAYS_FR[h.day] ?? h.day}</span>
-                                            <span className="text-gray-500">{h.startTime.slice(0, 5)} – {h.endTime.slice(0, 5)}</span>
+                                            <span className="w-24 shrink-0 font-medium text-foreground">{DAYS_FR[h.day] ?? h.day}</span>
+                                            <span className="text-muted-foreground">{h.startTime.slice(0, 5)} – {h.endTime.slice(0, 5)}</span>
                                         </div>
                                     ))}
                                 </div>
@@ -211,8 +211,8 @@ export function AdminLaundriesPage() {
 
                         {/* Photos */}
                         {(selectedLaundry.photos ?? []).length > 0 && (
-                            <div className="rounded-2xl bg-white p-5 space-y-3">
-                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide flex items-center gap-1.5">
+                            <div className="space-y-3 rounded-2xl border bg-card p-5">
+                                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                                     <Image className="size-3.5" /> Photos ({(selectedLaundry.photos ?? []).length})
                                 </p>
                                 <div className="grid grid-cols-3 gap-2">
@@ -270,18 +270,18 @@ export function AdminLaundriesPage() {
     // List view
     return (
         <AdminLayout activeTab="laundries">
-            <div className="flex items-center justify-between px-5 py-4 bg-[#eef2f6]">
+            <div className="flex items-center justify-between border-b bg-muted/40 px-4 py-4 sm:px-5">
                 <h2 className="text-xl font-bold text-foreground">{t('admin.laundries.title')}</h2>
             </div>
 
-            <div className="px-4 py-4 space-y-4">
+            <div className="space-y-4 px-4 py-4 sm:px-5">
                 {laundries.length === 0 ? (
-                    <div className="rounded-2xl bg-white p-8 text-center">
+                    <div className="rounded-2xl border bg-card p-8 text-center">
                         <p className="text-muted-foreground">{t('admin.laundries.empty')}</p>
                     </div>
                 ) : (
                     laundries.map((laundry) => (
-                        <div key={laundry.id} className="rounded-2xl bg-white p-5 space-y-3">
+                        <div key={laundry.id} className="space-y-3 rounded-2xl border bg-card p-5">
                             <div className="flex items-start justify-between gap-2">
                                 <h3 className="text-[15px] font-bold text-foreground leading-tight">
                                     {laundry.establishmentName}
@@ -291,20 +291,20 @@ export function AdminLaundriesPage() {
                             <div className="space-y-2">
                                 {laundry.address && (
                                     <div className="flex items-center gap-2.5">
-                                        <MapPin className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
-                                        <span className="text-[13px] text-gray-500">
+                                        <MapPin className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                                        <span className="text-[13px] text-muted-foreground">
                                             {laundry.address.street}, {laundry.address.zipCode} {laundry.address.city}
                                         </span>
                                     </div>
                                 )}
                                 <div className="flex items-center gap-2.5">
-                                    <Building2 className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
-                                    <span className="text-[13px] text-gray-500">{laundry.professional.companyName}</span>
+                                    <Building2 className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                                    <span className="text-[13px] text-muted-foreground">{laundry.professional.companyName}</span>
                                 </div>
                                 {laundry.addedDate && (
                                     <div className="flex items-center gap-2.5">
-                                        <Calendar className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
-                                        <span className="text-[13px] text-gray-500">
+                                        <Calendar className="size-4 shrink-0 text-muted-foreground" strokeWidth={1.75} />
+                                        <span className="text-[13px] text-muted-foreground">
                                             {t('admin.laundries.submittedOn')} {laundry.addedDate.split('-').reverse().join('/')}
                                         </span>
                                     </div>
