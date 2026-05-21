@@ -449,7 +449,8 @@ function Home() {
         >
           <DrawerContent
             hideOverlay={isPeek}
-            className="!mt-0 h-[90vh] !max-h-[90vh] rounded-t-2xl border-t bg-background"
+            className="!mt-0 !z-30 h-[90vh] !max-h-[90vh] rounded-t-2xl border-t bg-background"
+            overlayClassName="!z-30"
             style={{ bottom: NAV_OFFSET }}
           >
             <DrawerHeader className="!gap-1 !p-4 !pt-2 !text-left">
