@@ -21,14 +21,10 @@ export default function MainLayout() {
   return (
     <SidebarProvider>
       {/* Desktop sidebar only — never mount on mobile to avoid the Sheet portal */}
-      {!isMobile && (
-        <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:flex-col">
-          <AppSidebar />
-        </aside>
-      )}
+      {!isMobile && <AppSidebar />}
 
       {/* Page content */}
-      <div className="flex-1 min-w-0 lg:ml-64">
+      <div className="min-w-0 flex-1">
         <div className="pb-[calc(4.75rem+env(safe-area-inset-bottom,0px))] lg:pb-0">
           <div
             className={

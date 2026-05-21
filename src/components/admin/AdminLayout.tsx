@@ -34,7 +34,7 @@ export function AdminLayout({ children, activeTab = 'professionals' }: AdminLayo
         <div className="flex min-h-dvh flex-col bg-background">
             <TopAppBar title={t('admin.layout.title')} className="lg:hidden" />
 
-            <div className="flex items-end justify-around border-b bg-card px-2 pb-3 pt-1">
+            <div className="flex h-[73px] items-center justify-around border-b bg-card px-2">
                 {tabItems.map((item) => {
                     const isActive = item.value === activeTab;
                     const route = TAB_ROUTES[item.value];
@@ -43,7 +43,7 @@ export function AdminLayout({ children, activeTab = 'professionals' }: AdminLayo
                             key={item.value}
                             type="button"
                             onClick={() => route && navigate(route)}
-                            className="flex flex-col items-center gap-1.5 px-3 py-1 text-sm font-semibold transition-colors cursor-pointer"
+                            className="flex flex-col items-center justify-center gap-1.5 px-3 py-2 text-sm font-semibold transition-colors cursor-pointer"
                         >
                             <span className={isActive ? 'text-primary' : 'text-muted-foreground'}>
                                 {t(item.labelKey)}
