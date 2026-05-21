@@ -130,10 +130,10 @@ export const laundryService = {
     }
 
     const search = new URLSearchParams({
-      swLat: String(swLat),
-      swLng: String(swLng),
-      neLat: String(neLat),
-      neLng: String(neLng),
+      southWestLatitude: String(swLat),
+      southWestLongitude: String(swLng),
+      northEastLatitude: String(neLat),
+      northEastLongitude: String(neLng),
       limit: String(limit),
     });
     if (query?.trim()) search.set("query", query.trim());

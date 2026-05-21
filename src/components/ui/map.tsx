@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 
 const defaultStyles = {
   dark: "https://api.maptiler.com/maps/streets-v2-dark/style.json?key=MHvgc2200VcDdin3IHAM",
-  light: "https://api.maptiler.com/maps/019e3f43-ddb1-76c9-8911-aa81785d88ff/style.json?key=MHvgc2200VcDdin3IHAM",
+  light: "https://api.maptiler.com/maps/019e49f2-9713-7610-9889-286b1bfeb87f/style.json?key=MHvgc2200VcDdin3IHAM",
 };
 
 type Theme = "light" | "dark";
