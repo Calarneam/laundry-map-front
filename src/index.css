@@ -149,7 +149,7 @@
   body.no-body-scroll {
     overflow: hidden !important;
     height: 100vh !important;
-    touch-action: none;
+    touch-action: manipulation;
   }
   html {
     @apply font-sans;

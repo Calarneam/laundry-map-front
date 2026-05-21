@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { SearchInput } from "@/components/ui/search-input";
 import type { SearchSuggestion } from "@/components/ui/search-input";
@@ -56,29 +57,13 @@ type SnapValue = number | string | null;
 
 const PARIS: [number, number] = [2.3522, 48.8566];
 
-// Haversine distance in meters between two LngLat points
-function haversineMeters(
-  a: { lng: number; lat: number },
-  b: { lng: number; lat: number },
-) {
-  const R = 6_371_000;
-  const toRad = (v: number) => (v * Math.PI) / 180;
-  const dLat = toRad(b.lat - a.lat);
-  const dLng = toRad(b.lng - a.lng);
-  const sinLat = Math.sin(dLat / 2);
-  const sinLng = Math.sin(dLng / 2);
-  const aa =
-    sinLat * sinLat +
-    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * sinLng * sinLng;
-  return R * 2 * Math.asin(Math.sqrt(aa));
-}
-
-// ── ViewportTracker — fires search params when map stops moving ────────────
+// ── ViewportTracker — fires bbox when map stops moving ───────────────────
 
 interface ViewportCoords {
-  longitude: number;
-  latitude: number;
-  radius: number;
+  swLat: number;
+  swLng: number;
+  neLat: number;
+  neLng: number;
 }
 
 function ViewportTracker({
@@ -98,14 +83,13 @@ function ViewportTracker({
 
     function fire() {
       if (!map) return;
-      const center = map.getCenter();
       const bounds = map.getBounds();
+      const sw = bounds.getSouthWest();
       const ne = bounds.getNorthEast();
-      const radius = Math.round(haversineMeters(center, ne));
-      cb.current({ longitude: center.lng, latitude: center.lat, radius });
+      cb.current({ swLat: sw.lat, swLng: sw.lng, neLat: ne.lat, neLng: ne.lng });
     }
 
-    fire(); // initial fire
+    fire();
     map.on("moveend", fire);
     return () => { map.off("moveend", fire); };
   }, [map, isLoaded]);
@@ -192,11 +176,12 @@ function Home() {
   const [snap, setSnap] = useState<SnapValue>(SNAP_POINTS[0]);
   const [selectedLaundry, setSelectedLaundry] = useState<Laundry | null>(null);
 
-  // Viewport-driven search coords (updated by ViewportTracker on moveend)
+  // Viewport-driven search bbox (updated by ViewportTracker on moveend)
   const [viewportCoords, setViewportCoords] = useState<{
-    longitude?: number;
-    latitude?: number;
-    radius?: number;
+    swLat?: number;
+    swLng?: number;
+    neLat?: number;
+    neLng?: number;
   }>({});
 
   const { laundries, loading, error, refetch } = useNearbyLaundries({
@@ -247,6 +232,23 @@ function Home() {
       document.body.classList.remove("no-body-padding", "no-body-scroll");
     };
   }, []);
+
+  // Radix Dialog (used internally by vaul) sets body.style.pointerEvents="none"
+  // in modal mode. Since our Drawer is always open with open={true}, vaul's
+  // own restore callback never fires (it only fires on false→true transitions).
+  // A MutationObserver immediately reverts any "none" set on body.style.
+  useEffect(() => {
+    if (!isMobile) return;
+    const restore = () => {
+      if (document.body.style.pointerEvents === 'none') {
+        document.body.style.pointerEvents = 'auto';
+      }
+    };
+    restore();
+    const observer = new MutationObserver(restore);
+    observer.observe(document.body, { attributes: true, attributeFilter: ['style'] });
+    return () => observer.disconnect();
+  }, [isMobile]);
 
   // Auto-expand panel/drawer when user starts typing
   useEffect(() => {
@@ -397,42 +399,60 @@ function Home() {
         </MapView>
       </div>
 
-      {/* Search Input */}
-      <div
-        className={
-          isMobile
-            ? cn(
-                "top-safe-4 absolute inset-x-3 z-30 transition-opacity duration-200",
-                isFull && "pointer-events-none opacity-0",
-              )
-            : `absolute top-5 z-50 w-full max-w-sm transition-all duration-200 ${
-                sidebarExpanded
-                  ? "left-[calc(2%+var(--sidebar-width)/2)] translate-x-1/2"
-                  : "left-30"
-              }`
-        }
-      >
-        {/* Skeleton placeholder while geolocation is resolving */}
-        {geoPending && !searchQuery ? (
-          <div className="flex h-11 items-center gap-3 rounded-lg border border-border/80 bg-background/60 px-4 backdrop-blur-sm">
-            <Skeleton className="h-5 w-5 shrink-0 rounded-full" />
-            <Skeleton className="h-3 w-40 rounded-full" />
-          </div>
-        ) : (
-          <SearchInput
-            placeholder={t("home.searchPlaceholder")}
-            value={searchQuery}
-            onChange={(e) =>
-              setSearchQuery((e.target as HTMLInputElement).value)
-            }
-            suggestions={suggestions}
-            onSuggestionSelect={handleSuggestionSelect}
-            className={
-              isMobile ? "h-12 rounded-2xl border-border/50" : undefined
-            }
-          />
-        )}
-      </div>
+      {/* Search Input — mobile uses a portal to sit above the vaul Drawer (fixed z-50) */}
+      {isMobile ? createPortal(
+        <div
+          className={cn(
+            "top-safe-4 fixed inset-x-3 z-[60] transition-opacity duration-200",
+            isFull && "pointer-events-none opacity-0",
+          )}
+          style={{ pointerEvents: isFull ? 'none' : 'auto', touchAction: 'manipulation' }}
+        >
+          {geoPending && !searchQuery ? (
+            <div className="flex h-11 items-center gap-3 rounded-lg border border-border/80 bg-background/60 px-4 backdrop-blur-sm">
+              <Skeleton className="h-5 w-5 shrink-0 rounded-full" />
+              <Skeleton className="h-3 w-40 rounded-full" />
+            </div>
+          ) : (
+            <SearchInput
+              placeholder={t("home.searchPlaceholder")}
+              value={searchQuery}
+              onChange={(e) =>
+                setSearchQuery((e.target as HTMLInputElement).value)
+              }
+              suggestions={suggestions}
+              onSuggestionSelect={handleSuggestionSelect}
+              className="h-12 rounded-2xl border-border/50"
+            />
+          )}
+        </div>,
+        document.body,
+      ) : (
+        <div
+          className={`absolute top-5 z-50 w-full max-w-sm transition-all duration-200 ${
+            sidebarExpanded
+              ? "left-[calc(2%+var(--sidebar-width)/2)] translate-x-1/2"
+              : "left-30"
+          }`}
+        >
+          {geoPending && !searchQuery ? (
+            <div className="flex h-11 items-center gap-3 rounded-lg border border-border/80 bg-background/60 px-4 backdrop-blur-sm">
+              <Skeleton className="h-5 w-5 shrink-0 rounded-full" />
+              <Skeleton className="h-3 w-40 rounded-full" />
+            </div>
+          ) : (
+            <SearchInput
+              placeholder={t("home.searchPlaceholder")}
+              value={searchQuery}
+              onChange={(e) =>
+                setSearchQuery((e.target as HTMLInputElement).value)
+              }
+              suggestions={suggestions}
+              onSuggestionSelect={handleSuggestionSelect}
+            />
+          )}
+        </div>
+      )}
 
       {/* Mobile bottom drawer */}
       {isMobile && (
