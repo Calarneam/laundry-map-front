@@ -4,7 +4,6 @@ import MapLibreGL, { type PopupOptions, type MarkerOptions } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
   createContext,
-  forwardRef,
   useCallback,
   useEffect,
   useId,
@@ -14,6 +13,7 @@ import {
   useState,
   use,
   type ReactNode,
+  type Ref,
 } from "react";
 import { createPortal } from "react-dom";
 import { X, Minus, Plus, Locate, Maximize, Loader2 } from "lucide-react";
@@ -166,20 +166,18 @@ function getViewport(map: MapLibreGL.Map): MapViewport {
   };
 }
 
-const Map = forwardRef<MapRef, MapProps>(function Map(
-  {
-    children,
-    className,
-    theme: themeProp,
-    styles,
-    projection,
-    viewport,
-    onViewportChange,
-    loading = false,
-    ...props
-  },
+function Map({
+  children,
+  className,
+  theme: themeProp,
+  styles,
+  projection,
+  viewport,
+  onViewportChange,
+  loading = false,
   ref,
-) {
+  ...props
+}: MapProps & { ref?: Ref<MapRef> }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mapInstance, setMapInstance] = useState<MapLibreGL.Map | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -206,7 +204,7 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
   );
 
   // Expose the map instance to the parent component
-  useImperativeHandle(ref, () => mapInstance as MapLibreGL.Map, [mapInstance]);
+  useImperativeHandle(ref ?? null, () => mapInstance as MapLibreGL.Map, [mapInstance]);
 
   const clearStyleTimeout = useCallback(() => {
     if (styleTimeoutRef.current) {
@@ -325,7 +323,7 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
   );
 
   return (
-    <MapContext.Provider value={contextValue}>
+    <MapContext value={contextValue}>
       <div
         ref={containerRef}
         className={cn("relative h-full w-full", className)}
@@ -334,9 +332,9 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
         {/* SSR-safe: children render only when map is loaded on client */}
         {mapInstance && children}
       </div>
-    </MapContext.Provider>
+    </MapContext>
   );
-});
+}
 
 type MarkerContextValue = {
   marker: MapLibreGL.Marker;
@@ -496,9 +494,9 @@ function MapMarker({
   }
 
   return (
-    <MarkerContext.Provider value={{ marker, map }}>
+    <MarkerContext value={{ marker, map }}>
       {children}
-    </MarkerContext.Provider>
+    </MarkerContext>
   );
 }
 
@@ -556,7 +554,8 @@ function MarkerPopup({
 }: MarkerPopupProps) {
   const { marker, map } = useMarkerContext();
   const container = useMemo(() => document.createElement("div"), []);
-  const prevPopupOptions = useRef(popupOptions);
+  const popupOffset = popupOptions.offset;
+  const popupMaxWidth = popupOptions.maxWidth;
 
   const popup = useMemo(() => {
     const popupInstance = new MapLibreGL.Popup({
@@ -583,22 +582,14 @@ function MarkerPopup({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map]);
 
-  if (popup.isOpen()) {
-    // eslint-disable-next-line react-hooks/refs
-    const prev = prevPopupOptions.current;
+  useEffect(() => {
+    if (!popup.isOpen()) return;
 
-    // eslint-disable-next-line react-hooks/refs
-    if (prev.offset !== popupOptions.offset) {
-      popup.setOffset(popupOptions.offset ?? 16);
+    popup.setOffset(popupOffset ?? 16);
+    if (popupMaxWidth) {
+      popup.setMaxWidth(popupMaxWidth);
     }
-    // eslint-disable-next-line react-hooks/refs
-    if (prev.maxWidth !== popupOptions.maxWidth && popupOptions.maxWidth) {
-      popup.setMaxWidth(popupOptions.maxWidth ?? "none");
-    }
-
-    // eslint-disable-next-line react-hooks/refs
-    prevPopupOptions.current = popupOptions;
-  }
+  }, [popup, popupOffset, popupMaxWidth]);
 
   const handleClose = () => popup.remove();
 
@@ -631,7 +622,8 @@ function MarkerTooltip({
 }: MarkerTooltipProps) {
   const { marker, map } = useMarkerContext();
   const container = useMemo(() => document.createElement("div"), []);
-  const prevTooltipOptions = useRef(popupOptions);
+  const tooltipOffset = popupOptions.offset;
+  const tooltipMaxWidth = popupOptions.maxWidth;
 
   const tooltip = useMemo(() => {
     const tooltipInstance = new MapLibreGL.Popup({
@@ -666,22 +658,14 @@ function MarkerTooltip({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map]);
 
-  if (tooltip.isOpen()) {
-    // eslint-disable-next-line react-hooks/refs
-    const prev = prevTooltipOptions.current;
+  useEffect(() => {
+    if (!tooltip.isOpen()) return;
 
-    // eslint-disable-next-line react-hooks/refs
-    if (prev.offset !== popupOptions.offset) {
-      tooltip.setOffset(popupOptions.offset ?? 16);
+    tooltip.setOffset(tooltipOffset ?? 16);
+    if (tooltipMaxWidth) {
+      tooltip.setMaxWidth(tooltipMaxWidth);
     }
-    // eslint-disable-next-line react-hooks/refs
-    if (prev.maxWidth !== popupOptions.maxWidth && popupOptions.maxWidth) {
-      tooltip.setMaxWidth(popupOptions.maxWidth ?? "none");
-    }
-
-    // eslint-disable-next-line react-hooks/refs
-    prevTooltipOptions.current = popupOptions;
-  }
+  }, [tooltip, tooltipOffset, tooltipMaxWidth]);
 
   return createPortal(
     <div
