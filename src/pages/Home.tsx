@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { SearchInput } from "@/components/ui/search-input";
 import type { SearchSuggestion } from "@/components/ui/search-input";
@@ -232,6 +233,23 @@ function Home() {
     };
   }, []);
 
+  // Radix Dialog (used internally by vaul) sets body.style.pointerEvents="none"
+  // in modal mode. Since our Drawer is always open with open={true}, vaul's
+  // own restore callback never fires (it only fires on false→true transitions).
+  // A MutationObserver immediately reverts any "none" set on body.style.
+  useEffect(() => {
+    if (!isMobile) return;
+    const restore = () => {
+      if (document.body.style.pointerEvents === 'none') {
+        document.body.style.pointerEvents = 'auto';
+      }
+    };
+    restore();
+    const observer = new MutationObserver(restore);
+    observer.observe(document.body, { attributes: true, attributeFilter: ['style'] });
+    return () => observer.disconnect();
+  }, [isMobile]);
+
   // Auto-expand panel/drawer when user starts typing
   useEffect(() => {
     if (!searchQuery.trim()) return;
@@ -381,42 +399,60 @@ function Home() {
         </MapView>
       </div>
 
-      {/* Search Input */}
-      <div
-        className={
-          isMobile
-            ? cn(
-                "top-safe-4 absolute inset-x-3 z-30 transition-opacity duration-200",
-                isFull && "pointer-events-none opacity-0",
-              )
-            : `absolute top-5 z-50 w-full max-w-sm transition-all duration-200 ${
-                sidebarExpanded
-                  ? "left-[calc(2%+var(--sidebar-width)/2)] translate-x-1/2"
-                  : "left-30"
-              }`
-        }
-      >
-        {/* Skeleton placeholder while geolocation is resolving */}
-        {geoPending && !searchQuery ? (
-          <div className="flex h-11 items-center gap-3 rounded-lg border border-border/80 bg-background/60 px-4 backdrop-blur-sm">
-            <Skeleton className="h-5 w-5 shrink-0 rounded-full" />
-            <Skeleton className="h-3 w-40 rounded-full" />
-          </div>
-        ) : (
-          <SearchInput
-            placeholder={t("home.searchPlaceholder")}
-            value={searchQuery}
-            onChange={(e) =>
-              setSearchQuery((e.target as HTMLInputElement).value)
-            }
-            suggestions={suggestions}
-            onSuggestionSelect={handleSuggestionSelect}
-            className={
-              isMobile ? "h-12 rounded-2xl border-border/50" : undefined
-            }
-          />
-        )}
-      </div>
+      {/* Search Input — mobile uses a portal to sit above the vaul Drawer (fixed z-50) */}
+      {isMobile ? createPortal(
+        <div
+          className={cn(
+            "top-safe-4 fixed inset-x-3 z-[60] transition-opacity duration-200",
+            isFull && "pointer-events-none opacity-0",
+          )}
+          style={{ pointerEvents: isFull ? 'none' : 'auto', touchAction: 'manipulation' }}
+        >
+          {geoPending && !searchQuery ? (
+            <div className="flex h-11 items-center gap-3 rounded-lg border border-border/80 bg-background/60 px-4 backdrop-blur-sm">
+              <Skeleton className="h-5 w-5 shrink-0 rounded-full" />
+              <Skeleton className="h-3 w-40 rounded-full" />
+            </div>
+          ) : (
+            <SearchInput
+              placeholder={t("home.searchPlaceholder")}
+              value={searchQuery}
+              onChange={(e) =>
+                setSearchQuery((e.target as HTMLInputElement).value)
+              }
+              suggestions={suggestions}
+              onSuggestionSelect={handleSuggestionSelect}
+              className="h-12 rounded-2xl border-border/50"
+            />
+          )}
+        </div>,
+        document.body,
+      ) : (
+        <div
+          className={`absolute top-5 z-50 w-full max-w-sm transition-all duration-200 ${
+            sidebarExpanded
+              ? "left-[calc(2%+var(--sidebar-width)/2)] translate-x-1/2"
+              : "left-30"
+          }`}
+        >
+          {geoPending && !searchQuery ? (
+            <div className="flex h-11 items-center gap-3 rounded-lg border border-border/80 bg-background/60 px-4 backdrop-blur-sm">
+              <Skeleton className="h-5 w-5 shrink-0 rounded-full" />
+              <Skeleton className="h-3 w-40 rounded-full" />
+            </div>
+          ) : (
+            <SearchInput
+              placeholder={t("home.searchPlaceholder")}
+              value={searchQuery}
+              onChange={(e) =>
+                setSearchQuery((e.target as HTMLInputElement).value)
+              }
+              suggestions={suggestions}
+              onSuggestionSelect={handleSuggestionSelect}
+            />
+          )}
+        </div>
+      )}
 
       {/* Mobile bottom drawer */}
       {isMobile && (

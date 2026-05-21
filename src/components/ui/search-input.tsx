@@ -18,7 +18,7 @@ type SearchInputProps = React.InputHTMLAttributes<HTMLInputElement> & {
 
 function SearchInput({ className, icon, placeholder = "Ville ou Code Postal", ref, suggestions, onSuggestionSelect, ...props }: SearchInputProps) {
   return (
-    <div className={cn("relative w-full", className)}>
+    <div className={cn("relative w-full", className)} style={{ touchAction: "manipulation", pointerEvents: "auto" }}>
       <div
         className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
         style={{ color: "var(--primary)" }}
@@ -27,12 +27,13 @@ function SearchInput({ className, icon, placeholder = "Ville ou Code Postal", re
       </div>
       <input
         ref={ref}
-        type="search"
+        type="text"
         placeholder={placeholder}
         className={cn(
           "h-10 w-full rounded-xl border border-input bg-accent px-4 pl-10 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50",
           "disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50"
         )}
+        style={{ touchAction: "manipulation", pointerEvents: "auto" }}
         {...props}
       />
       {suggestions && suggestions.length > 0 && onSuggestionSelect && (
