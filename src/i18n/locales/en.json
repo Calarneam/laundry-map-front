@@ -25,7 +25,52 @@
       "fillAllFields": "Please fill all machine fields."
     },
     "photos": {
-      "invalidFormat": "JPG/PNG only, max 5 MB per photo."
+      "invalidFormat": "JPG/PNG only, max 5 MB per photo.",
+      "acceptedFormats": "Accepted formats: JPG, PNG (max 5 MB)."
+    },
+    "address": {
+      "fullAddressLabel": "Full address",
+      "fullAddressPlaceholder": "123 Rue de la Republique, 75001 Paris",
+      "streetLabel": "Street",
+      "zipCodeLabel": "Postal code",
+      "cityLabel": "City",
+      "autoFilledHint": "Street, postal code, and city are automatically filled from the selected suggestion.",
+      "loading": "Searching addresses...",
+      "geocodeNoMatch": "Unable to locate this address. Please select an address suggestion.",
+      "geocodeNetworkError": "Unable to retrieve GPS coordinates for this address.",
+      "incomplete": "Incomplete address. Please select an address suggestion."
+    },
+    "schedule": {
+      "open247": "Open 24/7",
+      "days": {
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday",
+        "sunday": "Sunday"
+      },
+      "addSlot": "Add time slot",
+      "removeSlot": "Remove time slot",
+      "closedDay": "Closed day",
+      "atLeastOneSlot": "Add at least one opening time slot.",
+      "invalidSlot": "Each time slot must have a start time before its end time.",
+      "overlap": "Two time slots on the same day cannot overlap."
+    },
+    "sections": {
+      "wiline": "WI-LINE Integration",
+      "general": "General Information",
+      "machines": "Machine List",
+      "services": "Services",
+      "schedule": "Opening hours",
+      "photos": "Photos"
+    },
+    "page": {
+      "addTitle": "Add a laundromat",
+      "addSubmit": "Submit",
+      "editTitle": "Edit laundromat",
+      "editSubmit": "Save changes"
     },
     "submit": {
       "genericError": "An error occurred."

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/sonner";
 import { LaundryForm, type LaundryFormInitialData, type LaundryFormSubmitData } from "@/components/professional/LaundryForm";
@@ -8,13 +9,13 @@ import { STORAGE_BASE_URL } from "@/services/api";
 import { ROUTES } from "@/routes";
 
 const DAYS = [
-  { value: "monday", label: "Lundi" },
-  { value: "tuesday", label: "Mardi" },
-  { value: "wednesday", label: "Mercredi" },
-  { value: "thursday", label: "Jeudi" },
-  { value: "friday", label: "Vendredi" },
-  { value: "saturday", label: "Samedi" },
-  { value: "sunday", label: "Dimanche" },
+  { value: "monday" },
+  { value: "tuesday" },
+  { value: "wednesday" },
+  { value: "thursday" },
+  { value: "friday" },
+  { value: "saturday" },
+  { value: "sunday" },
 ];
 
 const DEFAULT_HOURS = { startTime: "07:00", endTime: "22:00" };
@@ -22,10 +23,15 @@ const DEFAULT_HOURS = { startTime: "07:00", endTime: "22:00" };
 const buildInitialData = (laundry: ProLaundry): LaundryFormInitialData => {
   const openingHours = laundry.isOpenTwentyFourSeven
     ? DAYS.map((d) => ({ day: d.value, ...DEFAULT_HOURS }))
-    : DAYS.map((d) => {
-      const found = laundry.openingHours.find((h) => h.day === d.value);
-      return found ? { day: d.value, startTime: found.startTime, endTime: found.endTime } : { day: d.value, ...DEFAULT_HOURS };
-    });
+    : laundry.openingHours.length > 0
+      ? [...laundry.openingHours]
+        .sort((a, b) => {
+          const dayOrderDiff = DAYS.findIndex((day) => day.value === a.day) - DAYS.findIndex((day) => day.value === b.day);
+          if (dayOrderDiff !== 0) return dayOrderDiff;
+          return a.startTime.localeCompare(b.startTime);
+        })
+        .map((hours) => ({ day: hours.day, startTime: hours.startTime, endTime: hours.endTime }))
+      : [];
 
   return {
     establishmentName: laundry.establishmentName,
@@ -47,6 +53,7 @@ const buildInitialData = (laundry: ProLaundry): LaundryFormInitialData => {
 };
 
 export default function EditLaundry() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
 
@@ -113,8 +120,8 @@ export default function EditLaundry() {
     </div>
   ) : (
     <LaundryForm
-      title="Modifier la laverie"
-      submitLabel="Enregistrer les modifications"
+      title={t("professionalLaundryForm.page.editTitle")}
+      submitLabel={t("professionalLaundryForm.page.editSubmit")}
       onBack={() => navigate(ROUTES.PROFESSIONAL.DASHBOARD)}
       onSubmit={handleSubmit}
       initialData={initialData}
