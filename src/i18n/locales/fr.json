@@ -25,7 +25,52 @@
       "fillAllFields": "Remplissez tous les champs de la machine."
     },
     "photos": {
-      "invalidFormat": "JPG/PNG uniquement, max 5 Mo par photo."
+      "invalidFormat": "JPG/PNG uniquement, max 5 Mo par photo.",
+      "acceptedFormats": "Formats acceptés : JPG, PNG (max 5 Mo)."
+    },
+    "address": {
+      "fullAddressLabel": "Adresse complète",
+      "fullAddressPlaceholder": "123 Rue de la République, 75001 Paris",
+      "streetLabel": "Numéro et nom de rue",
+      "zipCodeLabel": "Code postal",
+      "cityLabel": "Ville",
+      "autoFilledHint": "Les champs rue, code postal et ville sont remplis automatiquement depuis la suggestion.",
+      "loading": "Recherche d'adresses...",
+      "geocodeNoMatch": "Impossible de géolocaliser cette adresse. Merci de sélectionner une suggestion d'adresse.",
+      "geocodeNetworkError": "Impossible de récupérer les coordonnées GPS pour cette adresse.",
+      "incomplete": "Adresse incomplète. Merci de sélectionner une suggestion d'adresse."
+    },
+    "schedule": {
+      "open247": "Ouvert 24/7",
+      "days": {
+        "monday": "Lundi",
+        "tuesday": "Mardi",
+        "wednesday": "Mercredi",
+        "thursday": "Jeudi",
+        "friday": "Vendredi",
+        "saturday": "Samedi",
+        "sunday": "Dimanche"
+      },
+      "addSlot": "Ajouter une plage",
+      "removeSlot": "Supprimer la plage",
+      "closedDay": "Jour fermé",
+      "atLeastOneSlot": "Ajoutez au moins une plage horaire.",
+      "invalidSlot": "Chaque plage horaire doit avoir une heure de début avant l'heure de fin.",
+      "overlap": "Deux plages horaires d'un même jour ne peuvent pas se chevaucher."
+    },
+    "sections": {
+      "wiline": "Intégration WI-LINE",
+      "general": "Informations Générales",
+      "machines": "Liste des Machines",
+      "services": "Services",
+      "schedule": "Horaires",
+      "photos": "Photos"
+    },
+    "page": {
+      "addTitle": "Ajouter une laverie",
+      "addSubmit": "Soumettre",
+      "editTitle": "Modifier la laverie",
+      "editSubmit": "Enregistrer les modifications"
     },
     "submit": {
       "genericError": "Une erreur est survenue."

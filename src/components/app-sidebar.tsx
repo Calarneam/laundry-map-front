@@ -20,6 +20,7 @@ import {
 import { resolveNavItems } from "@/components/ui/bottom-nav-bar";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useSidebar } from "@/components/ui/sidebar";
+import { cn } from "@/lib/utils";
 
 export function AppSidebar() {
   const { t } = useTranslation();
@@ -34,8 +35,8 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       {/* Header */}
       <SidebarHeader className="border-b py-4 transition-all duration-200">
-        <div className={`flex items-center gap-3 px-2 ${!isExpanded ? "justify-center" : ""}`}>
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/80 shadow-sm transition-transform duration-200 group-data-[state=collapsed]:scale-90">
+        <div className={cn("flex w-full items-center", isExpanded ? "gap-3 px-2" : "justify-center")}>
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/80 shadow-sm transition-transform duration-200 group-data-[state=collapsed]:scale-90">
             <WashingMachine
               className="size-5 text-primary-foreground"
               strokeWidth={1.5}

@@ -58,6 +58,8 @@ type DrawerContentProps = React.ComponentProps<
   noBlur?: boolean;
   /** completely hide the overlay (map stays interactive behind the drawer) */
   hideOverlay?: boolean;
+  /** Extra classes applied to the overlay (for per-drawer z-index tweaks) */
+  overlayClassName?: string;
 };
 
 function DrawerContent({
@@ -65,6 +67,7 @@ function DrawerContent({
   children,
   noBlur,
   hideOverlay,
+  overlayClassName,
   ...props
 }: DrawerContentProps) {
   // If the caller didn't explicitly provide `noBlur`, disable backdrop blur on
@@ -76,7 +79,12 @@ function DrawerContent({
 
   return (
     <DrawerPortal data-slot="drawer-portal">
-      {!hideOverlay && <DrawerOverlay noBlur={overlayNoBlur} />}
+      {!hideOverlay && (
+        <DrawerOverlay
+          noBlur={overlayNoBlur}
+          className={overlayClassName}
+        />
+      )}
       <DrawerPrimitive.Content
         data-slot="drawer-content"
         className={cn(

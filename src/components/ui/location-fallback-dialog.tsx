@@ -11,12 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
 import { cn } from "@/lib/utils";
-
-interface NominatimResult {
-  lat: string;
-  lon: string;
-  display_name: string;
-}
+import { geocodingService, type GeocodingSuggestion } from "@/services/geocoding.service";
 
 interface LocationFallbackDialogProps {
   open: boolean;
@@ -29,7 +24,7 @@ export function LocationFallbackDialog({
 }: LocationFallbackDialogProps) {
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<NominatimResult[]>([]);
+  const [results, setResults] = useState<GeocodingSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -42,12 +37,11 @@ export function LocationFallbackDialog({
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000);
     try {
-      const resp = await fetch(
-        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=json&limit=5&countrycodes=fr`,
-        { headers: { "Accept-Language": i18n.language }, signal: controller.signal },
-      );
-      if (!resp.ok) throw new Error();
-      const data: NominatimResult[] = await resp.json();
+      const data = await geocodingService.searchAddress(q, {
+        signal: controller.signal,
+        limit: 5,
+        language: i18n.language,
+      });
       if (data.length === 0) setError(t("location.noResults"));
       setResults(data);
     } catch {
@@ -97,18 +91,18 @@ export function LocationFallbackDialog({
         {results.length > 0 && (
           <ul className="-mx-1 flex flex-col gap-0.5">
             {results.map((r) => (
-              <li key={`${r.lat}-${r.lon}`}>
+              <li key={`${r.latitude}-${r.longitude}`}>
                 <button
                   type="button"
                   onClick={() =>
-                    onLocationSet(parseFloat(r.lon), parseFloat(r.lat))
+                    onLocationSet(r.longitude, r.latitude)
                   }
                   className={cn(
                     "w-full rounded-lg px-3 py-2.5 text-left text-sm transition-colors",
                     "hover:bg-muted",
                   )}
                 >
-                  {r.display_name}
+                  {r.displayName}
                 </button>
               </li>
             ))}
