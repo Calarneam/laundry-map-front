@@ -226,17 +226,23 @@ export function LaundryForm({
   }, [newPhotoPreviews]);
 
   useEffect(() => {
-    if (addressSuggestions.length === 0) {
-      setActiveAddressSuggestionIndex(-1);
-      return;
-    }
-
-    setActiveAddressSuggestionIndex((currentIndex) => {
-      if (currentIndex < 0 || currentIndex >= addressSuggestions.length) {
-        return 0;
+    const id = window.setTimeout(() => {
+      if (addressSuggestions.length === 0) {
+        setActiveAddressSuggestionIndex(-1);
+        return;
       }
-      return currentIndex;
-    });
+
+      setActiveAddressSuggestionIndex((currentIndex) => {
+        if (currentIndex < 0 || currentIndex >= addressSuggestions.length) {
+          return 0;
+        }
+        return currentIndex;
+      });
+    }, 0);
+
+    return () => {
+      window.clearTimeout(id);
+    };
   }, [addressSuggestions]);
 
   useEffect(() => {
@@ -250,10 +256,15 @@ export function LaundryForm({
   useEffect(() => {
     const fullAddress = watchedFullAddressInput.trim();
     if (fullAddress.length < 3) {
-      setAddressSuggestions([]);
-      setAddressLoading(false);
-      setAddressError("");
-      return;
+      const id = window.setTimeout(() => {
+        setAddressSuggestions([]);
+        setAddressLoading(false);
+        setAddressError("");
+      }, 0);
+
+      return () => {
+        window.clearTimeout(id);
+      };
     }
 
     const query = [fullAddress, "France"]
@@ -263,11 +274,10 @@ export function LaundryForm({
     let isCancelled = false;
     let controller: AbortController | null = null;
 
-    setAddressError("");
-
     const debounceId = setTimeout(() => {
       if (isCancelled) return;
 
+      setAddressError("");
       controller = new AbortController();
       setAddressLoading(true);
 
