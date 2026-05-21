@@ -42,16 +42,11 @@ export function AppSidebar() {
               strokeWidth={1.5}
             />
           </div>
-          {isExpanded && (
-            <div className="min-w-0 flex-1 animate-in fade-in slide-in-from-left-2">
-              <div className="font-display text-sm leading-tight font-bold">
-                {t("app.title", { defaultValue: "LaundryMap" })}
-              </div>
-              <div className="text-xs leading-tight text-muted-foreground">
-                {t("app.subtitle", { defaultValue: "Find local laundromats" })}
-              </div>
+          <div className={`min-w-0 flex-1 overflow-hidden transition-all duration-200 ${isExpanded ? "opacity-100 w-auto" : "opacity-0 w-0"}`}>
+            <div className="font-display text-sm leading-tight font-bold whitespace-nowrap">
+              {t("app.title", { defaultValue: "LaundryMap" })}
             </div>
-          )}
+          </div>
         </div>
       </SidebarHeader>
 
