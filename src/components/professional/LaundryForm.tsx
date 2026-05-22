@@ -3,7 +3,7 @@ import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
   Wifi, ParkingCircle, ShoppingBag, CreditCard, Accessibility, Shield,
-  Trash2, Plus, WashingMachine, Wind, ImagePlus, X, Pencil,
+  Trash2, Plus, WashingMachine, Wind, ImagePlus, X, Pencil, Tag, Coins, Banknote,
 } from "lucide-react";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 import { Button } from "@/components/ui/button";
@@ -14,16 +14,30 @@ import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { proService, type CreateLaundryPayload } from "@/services/pro.service";
 import { geocodingService, type GeocodingSuggestion } from "@/services/geocoding.service";
+import { referenceDataService } from "@/services/reference-data.service";
 import { cn } from "@/lib/utils";
 
-const SERVICES_CONFIG = [
-  { name: "Wi-Fi", Icon: Wifi },
-  { name: "Parking", Icon: ParkingCircle },
-  { name: "Lessive", Icon: ShoppingBag },
-  { name: "CB", Icon: CreditCard },
-  { name: "Accès PMR", Icon: Accessibility },
-  { name: "Sécurité", Icon: Shield },
-];
+const DEFAULT_SERVICE_ICON = Tag;
+const SERVICE_ICON_BY_NAME: Record<string, typeof Wifi> = {
+  "Wi-Fi": Wifi,
+  "Parking": ParkingCircle,
+  "Lessive": ShoppingBag,
+  "CB": CreditCard,
+  "Accès PMR": Accessibility,
+  "Sécurité": Shield,
+};
+
+const PAYMENT_METHOD_ICON_BY_NAME: Record<string, typeof Wifi> = {
+  "Carte bancaire": CreditCard,
+  "Espèces": Banknote,
+  "Pièces": Coins,
+};
+
+const PAYMENT_METHOD_LABEL_KEY_BY_NAME: Record<string, string> = {
+  "Carte  ": "laundryList.paymentCard",
+  "Espèces": "laundryList.paymentCash",
+  "Pièces": "laundryList.paymentCoins",
+};
 
 const DAYS = [
   { value: "monday" },
@@ -53,6 +67,7 @@ export interface LaundryFormInitialData {
   city: string;
   wiLineClientCode: string;
   selectedServices: string[];
+  selectedPaymentMethods: string[];
   machines: MachineForm[];
   isOpenTwentyFourSeven: boolean;
   openingHours: DayHours[];
@@ -79,6 +94,7 @@ interface LaundryFormValues {
   city: string;
   wiLineClientCode: string;
   selectedServices: string[];
+  selectedPaymentMethods: string[];
   machines: MachineForm[];
   isOpenTwentyFourSeven: boolean;
   openingHours: DayHours[];
@@ -103,6 +119,7 @@ const DEFAULT_INITIAL_DATA: LaundryFormInitialData = {
   city: "",
   wiLineClientCode: "",
   selectedServices: [],
+  selectedPaymentMethods: [],
   machines: [],
   isOpenTwentyFourSeven: false,
   openingHours: DAYS.map((d) => ({ day: d.value, ...DEFAULT_HOURS })),
@@ -118,6 +135,10 @@ export function LaundryForm({
   showWiLineHelper = true,
 }: LaundryFormProps) {
   const { t, i18n } = useTranslation();
+  const [availableServices, setAvailableServices] = useState<string[]>([]);
+  const [availablePaymentMethods, setAvailablePaymentMethods] = useState<string[]>([]);
+  const [servicesLoading, setServicesLoading] = useState(true);
+  const [paymentMethodsLoading, setPaymentMethodsLoading] = useState(true);
   const formRef = useRef<HTMLFormElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const submitErrorRef = useRef<HTMLParagraphElement>(null);
@@ -161,11 +182,56 @@ export function LaundryForm({
       city: initialData.city,
       wiLineClientCode: initialData.wiLineClientCode,
       selectedServices: initialData.selectedServices,
+      selectedPaymentMethods: initialData.selectedPaymentMethods,
       machines: initialData.machines,
       isOpenTwentyFourSeven: initialData.isOpenTwentyFourSeven,
       openingHours: initialData.openingHours.length > 0 ? initialData.openingHours : DAYS.map((d) => ({ day: d.value, ...DEFAULT_HOURS })),
     },
   });
+
+  useEffect(() => {
+    let cancelled = false;
+    setServicesLoading(true);
+    referenceDataService
+      .listServices()
+      .then((services) => {
+        if (cancelled) return;
+        setAvailableServices(services);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setAvailableServices([]);
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setServicesLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setPaymentMethodsLoading(true);
+    referenceDataService
+      .listPaymentMethods()
+      .then((paymentMethods) => {
+        if (cancelled) return;
+        setAvailablePaymentMethods(paymentMethods);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setAvailablePaymentMethods([]);
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setPaymentMethodsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const { fields: machineFields, append: appendMachine, remove: removeMachine, update: updateMachine } = useFieldArray({
     control,
@@ -185,6 +251,11 @@ export function LaundryForm({
     control,
     name: "selectedServices",
     defaultValue: initialData.selectedServices,
+  });
+  const selectedPaymentMethods = useWatch({
+    control,
+    name: "selectedPaymentMethods",
+    defaultValue: initialData.selectedPaymentMethods,
   });
   const isOpen24_7 = useWatch({
     control,
@@ -384,6 +455,15 @@ export function LaundryForm({
       : [...current, name];
 
     setValue("selectedServices", next, { shouldDirty: true, shouldValidate: true });
+  };
+
+  const togglePaymentMethod = (name: string) => {
+    const current = getValues("selectedPaymentMethods") ?? [];
+    const next = current.includes(name)
+      ? current.filter((method) => method !== name)
+      : [...current, name];
+
+    setValue("selectedPaymentMethods", next, { shouldDirty: true, shouldValidate: true });
   };
 
   const addOpeningHourForDay = (day: string) => {
@@ -700,6 +780,7 @@ export function LaundryForm({
       country: "France",
       ...(data.wiLineClientCode.trim() && { wiLineClientCode: data.wiLineClientCode.trim() }),
       services: data.selectedServices,
+      paymentMethods: data.selectedPaymentMethods,
       machines: data.machines.map((m) => ({
         type: m.type,
         capacity: parseInt(m.capacity, 10),
@@ -822,7 +903,7 @@ export function LaundryForm({
           <h2 className="text-lg font-bold">{t("professionalLaundryForm.sections.general")}</h2>
 
           <Field>
-            <FieldLabel>Nom de l'établissement</FieldLabel>
+            <FieldLabel>{t("professionalLaundryForm.general.establishmentNameLabel")}</FieldLabel>
             <Input
               placeholder="Ex: Laverie du Centre"
               aria-invalid={!!errors.establishmentName}
@@ -970,8 +1051,14 @@ export function LaundryForm({
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-bold">{t("professionalLaundryForm.sections.services")}</h2>
           <div className="grid grid-cols-2 gap-2">
-            {SERVICES_CONFIG.map(({ name, Icon }) => {
-              const active = selectedServices.includes(name);
+            {servicesLoading ? (
+              <div className="col-span-2 flex items-center justify-center py-4">
+                <Spinner className="size-5 text-primary" />
+              </div>
+            ) : (
+              availableServices.map((name) => {
+                const Icon = SERVICE_ICON_BY_NAME[name] ?? DEFAULT_SERVICE_ICON;
+                const active = selectedServices.includes(name);
               return (
                 <button
                   key={name}
@@ -991,7 +1078,44 @@ export function LaundryForm({
                   </span>
                 </button>
               );
-            })}
+              })
+            )}
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-bold">{t("professionalLaundryForm.sections.paymentMethods")}</h2>
+          <div className="grid grid-cols-2 gap-2">
+            {paymentMethodsLoading ? (
+              <div className="col-span-2 flex items-center justify-center py-4">
+                <Spinner className="size-5 text-primary" />
+              </div>
+            ) : (
+              availablePaymentMethods.map((name) => {
+                const Icon = PAYMENT_METHOD_ICON_BY_NAME[name] ?? DEFAULT_SERVICE_ICON;
+                const active = selectedPaymentMethods.includes(name);
+                const labelKey = PAYMENT_METHOD_LABEL_KEY_BY_NAME[name];
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    onClick={() => togglePaymentMethod(name)}
+                    className={cn(
+                      "flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium transition-colors cursor-pointer",
+                      active ? "border-primary bg-primary/10 text-primary" : "border-border text-foreground"
+                    )}
+                  >
+                    <span className="flex items-center gap-2">
+                      <Icon className="size-4" />
+                      {labelKey ? t(labelKey) : name}
+                    </span>
+                    <span className={cn("flex size-5 items-center justify-center rounded border-2 transition-colors shrink-0", active ? "border-primary bg-primary text-primary-foreground" : "border-border")}>
+                      {active && <span className="text-[10px] font-bold">✓</span>}
+                    </span>
+                  </button>
+                );
+              })
+            )}
           </div>
         </section>
 

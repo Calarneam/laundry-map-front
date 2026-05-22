@@ -17,6 +17,7 @@ export interface ProLaundry {
   addedDate: string | null;
   updatedAt: string | null;
   services: string[];
+  paymentMethods: string[];
   machines: {
     id: number;
     name: string;
@@ -51,6 +52,7 @@ export interface CreateLaundryPayload {
   contactEmail?: string;
   wiLineClientCode?: string;
   services: string[];
+  paymentMethods: string[];
   machines: { type: string; capacity: number; price: number; duration: number }[];
   openingHours: { day: string; startTime: string; endTime: string }[];
   isOpenTwentyFourSeven: boolean;
