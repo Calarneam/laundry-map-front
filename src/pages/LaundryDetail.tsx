@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { Phone, Navigation, WashingMachine, Wind } from "lucide-react";
 import { Heart } from "lucide-react";
@@ -12,7 +12,10 @@ import { RatingOverview } from "@/components/ui/rating-overview";
 import { ModalDirections } from "@/components/ui/modal-directions";
 import { Skeleton } from "@/components/ui/skeleton";
 import { laundryService } from "@/services/laundry.service";
-import type { LaundryDetail } from "@/types/laundry";
+import { userService } from "@/services/user.service";
+import { useAuth } from "@/contexts/AuthContext";
+import { ROUTES } from "@/routes";
+import type { Laundry, LaundryDetail } from "@/types/laundry";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -45,29 +48,93 @@ export default function LaundryDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
+  const { isAuthenticated } = useAuth();
+
+  // Laundry passed from the map/list click — may be a partial Laundry (no weekSchedule)
+  const existingRef = useRef<Laundry | null>(
+    (location.state as { laundry?: Laundry } | null)?.laundry ?? null,
+  );
 
   const [laundry, setLaundry] = useState<LaundryDetail | null>(
-    (location.state as { laundry?: LaundryDetail } | null)?.laundry ?? null,
+    existingRef.current as LaundryDetail | null,
   );
-  const [loading, setLoading] = useState(!laundry);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
   const [isFavorite, setIsFavorite] = useState(false);
+  const [favoriteLoading, setFavoriteLoading] = useState(false);
+
   const [directionsOpen, setDirectionsOpen] = useState(false);
 
+  // ── Fetch full detail (always, to get weekSchedule + live data) ──────────────
   useEffect(() => {
-    if (laundry?.weekSchedule || !id) return;
+    if (!id) return;
+
+    setLoading(true);
+    setError(false);
+
     laundryService
-      .getById(Number(id))
+      .getById(Number(id), existingRef.current)
       .then((data) => {
         setLaundry(data);
         setLoading(false);
       })
       .catch(() => {
+        setError(true);
         setLoading(false);
       });
-  }, [id, laundry?.weekSchedule]);
+  }, [id]);
 
-  const isWiLine = laundry?.provider === "WI-LINE";
+  // ── Check favorite status ─────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!id) return;
+    userService.checkFavorite(Number(id)).then(setIsFavorite).catch(() => {});
+  }, [id]);
+
+  // ── Toggle favorite ───────────────────────────────────────────────────────────
+  const toggleFavorite = useCallback(async () => {
+    if (!id || favoriteLoading) return;
+
+    // Redirect to login if not authenticated
+    if (!isAuthenticated) {
+      navigate(ROUTES.LOGIN, { state: { from: location.pathname } });
+      return;
+    }
+
+    setFavoriteLoading(true);
+    try {
+      if (isFavorite) {
+        await userService.removeFavorite(Number(id));
+        setIsFavorite(false);
+      } else {
+        await userService.addFavorite(Number(id));
+        setIsFavorite(true);
+      }
+    } catch {
+      // silently fail — keep previous state
+    } finally {
+      setFavoriteLoading(false);
+    }
+  }, [id, isFavorite, favoriteLoading, isAuthenticated, navigate, location.pathname]);
+
+  // ── Derived ───────────────────────────────────────────────────────────────────
+  const isWiLine = laundry?.isLive ?? false;
   const machines = buildMachines(laundry?.machineCount, laundry?.dryerCount);
+
+  // ── Error state ───────────────────────────────────────────────────────────────
+  if (error && !laundry) {
+    return (
+      <div className="flex flex-col items-center justify-center gap-4 py-24 px-4 text-center">
+        <p className="text-lg font-semibold text-foreground">Laverie introuvable</p>
+        <p className="text-sm text-muted-foreground">
+          Impossible de charger les informations de cette laverie.
+        </p>
+        <Button variant="outline" onClick={() => navigate(-1)}>
+          Retour
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-background pb-10">
@@ -78,8 +145,9 @@ export default function LaundryDetailPage() {
         <button
           type="button"
           aria-label={isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
-          onClick={() => setIsFavorite((v) => !v)}
-          className="rounded-full p-2 transition-colors hover:bg-muted"
+          onClick={toggleFavorite}
+          disabled={favoriteLoading}
+          className="rounded-full p-2 transition-colors hover:bg-muted disabled:opacity-50"
         >
           <Heart
             className={cn(
@@ -92,7 +160,7 @@ export default function LaundryDetailPage() {
       </div>
 
       {/* ── Photo gallery ── */}
-      {loading ? (
+      {loading && !laundry ? (
         <div className="grid grid-cols-2 gap-2 px-4 md:px-0">
           <Skeleton className="h-44 rounded-2xl md:h-64" />
           <Skeleton className="h-44 rounded-2xl md:h-64" />
@@ -113,7 +181,9 @@ export default function LaundryDetailPage() {
               />
             </>
           ) : (
-            <div className="h-44 w-full rounded-2xl bg-muted md:col-span-2 md:h-64" />
+            <div className="h-44 w-full rounded-2xl bg-muted md:col-span-2 md:h-64 flex items-center justify-center text-4xl">
+              🧺
+            </div>
           )}
         </div>
       )}
@@ -123,7 +193,7 @@ export default function LaundryDetailPage() {
 
         {/* Info */}
         <div className="flex-1">
-          {loading ? (
+          {loading && !laundry ? (
             <div className="space-y-2">
               <Skeleton className="h-8 w-3/4 rounded-lg" />
               <Skeleton className="h-4 w-1/2 rounded-lg" />
@@ -199,7 +269,7 @@ export default function LaundryDetailPage() {
         <section className="mt-8 px-4 md:px-0">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-xl font-bold text-foreground">En Direct</h2>
-            <LiveBadge isLive={laundry?.isLive ?? true} />
+            <LiveBadge isLive={true} />
           </div>
           <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-none">
             {machines.map((m) => (
@@ -218,7 +288,7 @@ export default function LaundryDetailPage() {
       {/* ── Horaires ── */}
       <div className="mt-8 px-4 md:px-0">
         <h2 className="mb-4 text-xl font-bold text-foreground">Horaires d'ouverture</h2>
-        {loading ? (
+        {loading && !laundry ? (
           <div className="space-y-3">
             {Array.from({ length: 7 }).map((_, i) => (
               <Skeleton key={`schedule-${i}`} className="h-10 w-full rounded-xl" />

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useForm } from "react-hook-form";
 import { useState, useEffect } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 import { Field, FieldLabel, FieldError, FormError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -26,6 +26,8 @@ function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = (location.state as { from?: string } | null)?.from;
   const {
     register,
     handleSubmit,
@@ -45,7 +47,9 @@ function Login() {
     try {
       await authService.login(data);
       const roles = getUserRolesFromCookie();
-      if (roles.includes("ROLE_ADMIN")) {
+      if (from) {
+        navigate(from, { replace: true });
+      } else if (roles.includes("ROLE_ADMIN")) {
         navigate(ROUTES.ADMIN.PROFESSIONALS);
       } else if (roles.includes("ROLE_PROFESSIONAL")) {
         const me = await authService.me();
