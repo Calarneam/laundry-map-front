@@ -28,6 +28,9 @@
       "invalidFormat": "JPG/PNG only, max 5 MB per photo.",
       "acceptedFormats": "Accepted formats: JPG, PNG (max 5 MB)."
     },
+    "general": {
+      "establishmentNameLabel": "Establishment name"
+    },
     "address": {
       "fullAddressLabel": "Full address",
       "fullAddressPlaceholder": "123 Rue de la Republique, 75001 Paris",
@@ -63,6 +66,7 @@
       "general": "General Information",
       "machines": "Machine List",
       "services": "Services",
+      "paymentMethods": "Payment methods",
       "schedule": "Opening hours",
       "photos": "Photos"
     },
@@ -388,6 +392,8 @@
       "invalid_photo": "The photo must be a JPG or PNG image up to 5 MB",
       "invalid_address": "The laundry address is invalid",
       "invalid_laundromat": "The laundry information is invalid",
+      "invalid_service": "A selected service is invalid",
+      "invalid_payment_method": "A selected payment method is invalid",
       "invalid_laundromat_closure": "The laundry opening hours are invalid",
       "invalid_laundromat_equipment": "The machine information is invalid",
       "invalid_laundromat_media": "The laundry media is invalid",

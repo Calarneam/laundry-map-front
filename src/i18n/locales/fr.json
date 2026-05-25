@@ -28,6 +28,9 @@
       "invalidFormat": "JPG/PNG uniquement, max 5 Mo par photo.",
       "acceptedFormats": "Formats acceptés : JPG, PNG (max 5 Mo)."
     },
+    "general": {
+      "establishmentNameLabel": "Nom de l'établissement"
+    },
     "address": {
       "fullAddressLabel": "Adresse complète",
       "fullAddressPlaceholder": "123 Rue de la République, 75001 Paris",
@@ -63,6 +66,7 @@
       "general": "Informations Générales",
       "machines": "Liste des Machines",
       "services": "Services",
+      "paymentMethods": "Moyens de paiement",
       "schedule": "Horaires",
       "photos": "Photos"
     },
@@ -388,6 +392,8 @@
       "invalid_photo": "La photo doit être une image JPG ou PNG de 5 Mo maximum",
       "invalid_address": "L'adresse de la laverie est invalide",
       "invalid_laundromat": "Les informations de la laverie sont invalides",
+      "invalid_service": "Un service sélectionné est invalide",
+      "invalid_payment_method": "Un moyen de paiement sélectionné est invalide",
       "invalid_laundromat_closure": "Les horaires de la laverie sont invalides",
       "invalid_laundromat_equipment": "Les informations des machines sont invalides",
       "invalid_laundromat_media": "Les médias de la laverie sont invalides",
