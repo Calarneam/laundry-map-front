@@ -9,7 +9,7 @@ import reactDom from 'eslint-plugin-react-dom'
 import jsxA11y from 'eslint-plugin-jsx-a11y'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'e2e/**', 'playwright.config.ts', 'playwright-report/**', 'test-results/**']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

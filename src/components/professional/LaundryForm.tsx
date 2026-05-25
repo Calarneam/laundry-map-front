@@ -66,6 +66,7 @@ export interface LaundryFormInitialData {
   zipCode: string;
   city: string;
   wiLineClientCode: string;
+  contactPhone?: string;
   selectedServices: string[];
   selectedPaymentMethods: string[];
   machines: MachineForm[];
@@ -191,7 +192,6 @@ export function LaundryForm({
 
   useEffect(() => {
     let cancelled = false;
-    setServicesLoading(true);
     referenceDataService
       .listServices()
       .then((services) => {
@@ -213,7 +213,6 @@ export function LaundryForm({
 
   useEffect(() => {
     let cancelled = false;
-    setPaymentMethodsLoading(true);
     referenceDataService
       .listPaymentMethods()
       .then((paymentMethods) => {
