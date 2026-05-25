@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useTranslation } from "react-i18next"
-import { User as UserIcon, Mail, Building2, LockKeyhole, Store } from "lucide-react"
+import { User as UserIcon, Mail, Building2, LockKeyhole, Store, Star, ChevronRight, Heart } from "lucide-react"
 import { TopAppBar } from "@/components/ui/top-app-bar"
 import { AvatarUpload } from "@/components/ui/avatar-upload"
 import { ProfileInfoBlock, type ProfileInfoItem } from "@/components/ui/profile-info-block"
@@ -131,6 +131,41 @@ export default function Profile() {
               <Store className="size-5 text-primary" />
               {t("profile.becomeProButton")}
             </Button>
+          </div>
+        )}
+
+        {/* ── Mon activité ── */}
+        {!isAdmin && (
+          <div className="flex flex-col gap-1 w-full my-2">
+            <h2 className="mb-2 text-sm font-semibold text-foreground">Mon activité</h2>
+            <div className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-card">
+              <button
+                type="button"
+                onClick={() => navigate(ROUTES.PROFILE_REVIEWS)}
+                className="flex items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex size-9 items-center justify-center rounded-full bg-muted-hover text-muted-foreground">
+                    <Star className="size-5" />
+                  </span>
+                  <span className="text-sm font-medium text-foreground">Mes avis</span>
+                </div>
+                <ChevronRight className="size-4 text-muted-foreground" />
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(ROUTES.FAVORITES)}
+                className="flex items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex size-9 items-center justify-center rounded-full bg-muted-hover text-muted-foreground">
+                    <Heart className="size-5" />
+                  </span>
+                  <span className="text-sm font-medium text-foreground">Mes favoris</span>
+                </div>
+                <ChevronRight className="size-4 text-muted-foreground" />
+              </button>
+            </div>
           </div>
         )}
 
