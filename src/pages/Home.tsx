@@ -38,7 +38,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { List } from "lucide-react";
+import { List, X, ChevronRight } from "lucide-react";
 import type { Laundry } from "@/types/laundry";
 
 // ── Constants ──────────────────────────────────────────────────────────────
@@ -131,30 +131,57 @@ function SelectedPopup({
 }) {
   if (laundry.longitude == null || laundry.latitude == null) return null;
   return (
+    // Container transparent — le CSS global neutralise .maplibregl-popup-content
+    // On prend le contrôle complet du rendu avec notre propre card
     <MapPopup
       longitude={laundry.longitude}
       latitude={laundry.latitude}
-      closeButton
       onClose={onClose}
-      maxWidth="320px"
-      className="!p-0 !max-w-[320px]"
+      className="!p-0 !bg-transparent !border-0 !shadow-none !rounded-none !max-w-none"
     >
-      <LaundryCard
-        name={laundry.name}
-        imageSrc={laundry.imageSrc}
-        provider={laundry.provider}
-        machineCount={laundry.machineCount}
-        dryerCount={laundry.dryerCount}
-        isLive={laundry.isLive}
-        distance={laundry.distance}
-        rating={laundry.rating}
-        ratingCount={laundry.ratingCount}
-        isOpen={laundry.isOpen}
-        closingTime={laundry.closingTime}
-        openingTime={laundry.openingTime}
-        onDetailsClick={() => onNavigate(laundry)}
-        className="border-0 shadow-none"
-      />
+      {/* Card élevée avec animation propre */}
+      <div className="w-[300px] animate-in fade-in-0 zoom-in-95 duration-150 ease-out overflow-hidden rounded-2xl bg-popover text-popover-foreground shadow-[0_8px_40px_-4px_rgba(0,0,0,0.18),0_2px_8px_-2px_rgba(0,0,0,0.08)] ring-1 ring-border/50">
+
+        {/* Top accent + close */}
+        <div className="flex items-center justify-between px-3 pt-2.5 pb-0.5">
+          <div className="h-[3px] w-8 rounded-full bg-primary/70" />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fermer"
+            className="flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none"
+          >
+            <X className="size-3.5" />
+          </button>
+        </div>
+
+        {/* LaundryCard sans double frame */}
+        <LaundryCard
+          name={laundry.name}
+          imageSrc={laundry.imageSrc}
+          provider={laundry.provider}
+          machineCount={laundry.machineCount}
+          dryerCount={laundry.dryerCount}
+          isLive={laundry.isLive}
+          distance={laundry.distance}
+          rating={laundry.rating}
+          ratingCount={laundry.ratingCount}
+          isOpen={laundry.isOpen}
+          closingTime={laundry.closingTime}
+          openingTime={laundry.openingTime}
+          className="rounded-none border-0 bg-transparent shadow-none pt-0"
+        />
+
+        {/* CTA footer */}
+        <button
+          type="button"
+          onClick={() => onNavigate(laundry)}
+          className="flex w-full items-center justify-center gap-1.5 border-t border-border/50 py-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/5"
+        >
+          Voir les détails
+          <ChevronRight className="size-3.5" />
+        </button>
+      </div>
     </MapPopup>
   );
 }
@@ -494,29 +521,45 @@ function Home() {
 
             {selectedLaundry ? (
               <div className="flex flex-col overflow-y-auto px-3 pb-safe">
+                {/* Retour discret */}
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="mb-2 self-start text-xs text-muted-foreground"
+                  className="mb-2 -ml-1 self-start gap-1 text-xs text-muted-foreground"
                   onClick={() => setSelectedLaundry(null)}
                 >
-                  {t("home.backToList")}
+                  ← {t("home.backToList")}
                 </Button>
-                <LaundryCard
-                  name={selectedLaundry.name}
-                  imageSrc={selectedLaundry.imageSrc}
-                  provider={selectedLaundry.provider}
-                  machineCount={selectedLaundry.machineCount}
-                  dryerCount={selectedLaundry.dryerCount}
-                  isLive={selectedLaundry.isLive}
-                  distance={selectedLaundry.distance}
-                  rating={selectedLaundry.rating}
-                  ratingCount={selectedLaundry.ratingCount}
-                  isOpen={selectedLaundry.isOpen}
-                  closingTime={selectedLaundry.closingTime}
-                  openingTime={selectedLaundry.openingTime}
-                  onDetailsClick={() => navigate(`/laundry/${selectedLaundry.id}`, { state: { laundry: selectedLaundry } })}
-                />
+
+                {/* Card sélectionnée — elevated avec accent primaire */}
+                <div className="overflow-hidden rounded-2xl ring-1 ring-border/60 shadow-md">
+                  {/* Barre accent */}
+                  <div className="h-0.5 w-full bg-primary" />
+                  <LaundryCard
+                    name={selectedLaundry.name}
+                    imageSrc={selectedLaundry.imageSrc}
+                    provider={selectedLaundry.provider}
+                    machineCount={selectedLaundry.machineCount}
+                    dryerCount={selectedLaundry.dryerCount}
+                    isLive={selectedLaundry.isLive}
+                    distance={selectedLaundry.distance}
+                    rating={selectedLaundry.rating}
+                    ratingCount={selectedLaundry.ratingCount}
+                    isOpen={selectedLaundry.isOpen}
+                    closingTime={selectedLaundry.closingTime}
+                    openingTime={selectedLaundry.openingTime}
+                    className="rounded-none border-0 shadow-none bg-card pt-2"
+                  />
+                  {/* CTA pleine largeur */}
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/laundry/${selectedLaundry.id}`, { state: { laundry: selectedLaundry } })}
+                    className="flex w-full items-center justify-center gap-1.5 border-t border-border/40 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/5 active:bg-primary/10"
+                  >
+                    Voir les détails
+                    <ChevronRight className="size-4" />
+                  </button>
+                </div>
               </div>
             ) : (
               <LaundryList
