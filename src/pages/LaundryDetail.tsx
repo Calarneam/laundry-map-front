@@ -13,6 +13,7 @@ import { RatingOverview } from "@/components/ui/rating-overview";
 import { ReviewCard } from "@/components/ui/review-card";
 import { ReviewModal } from "@/components/ui/review-modal";
 import { ModalDirections } from "@/components/ui/modal-directions";
+import { ImageViewer } from "@/components/ui/image-viewer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { laundryService } from "@/services/laundry.service";
 import { userService } from "@/services/user.service";
@@ -85,6 +86,7 @@ export default function LaundryDetailPage() {
   const [showPhone, setShowPhone] = useState(false);
 
   const [directionsOpen, setDirectionsOpen] = useState(false);
+  const [viewerOpen, setViewerOpen] = useState(false);
 
   // ── Reviews state ─────────────────────────────────────────────────────────────
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -246,16 +248,30 @@ export default function LaundryDetailPage() {
         <div className="flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0">
           {laundry?.imageSrc ? (
             <>
-              <img
-                src={laundry.imageSrc}
-                alt={laundry.name}
-                className="h-44 w-56 shrink-0 rounded-2xl object-cover md:h-64 md:w-full"
-              />
-              <img
-                src={laundry.imageSrc}
-                alt={laundry.name}
-                className="h-44 w-56 shrink-0 rounded-2xl object-cover opacity-80 md:h-64 md:w-full"
-              />
+              <button
+                type="button"
+                onClick={() => setViewerOpen(true)}
+                className="shrink-0 rounded-2xl overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-full"
+                aria-label="Voir l'image en grand"
+              >
+                <img
+                  src={laundry.imageSrc}
+                  alt={laundry.name}
+                  className="h-44 w-56 rounded-2xl object-cover transition-transform duration-200 hover:scale-[1.02] md:h-64 md:w-full"
+                />
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewerOpen(true)}
+                className="shrink-0 rounded-2xl overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-full"
+                aria-label="Voir l'image en grand"
+              >
+                <img
+                  src={laundry.imageSrc}
+                  alt={laundry.name}
+                  className="h-44 w-56 rounded-2xl object-cover opacity-80 transition-transform duration-200 hover:scale-[1.02] md:h-64 md:w-full"
+                />
+              </button>
             </>
           ) : (
             <div className="h-44 w-full rounded-2xl bg-muted md:col-span-2 md:h-64 flex items-center justify-center">
@@ -410,8 +426,8 @@ export default function LaundryDetailPage() {
         <h2 className="mb-4 text-xl font-bold text-foreground">Horaires d'ouverture</h2>
         {loading && !laundry ? (
           <div className="space-y-3">
-            {Array.from({ length: 7 }).map((_, i) => (
-              <Skeleton key={`schedule-${i}`} className="h-10 w-full rounded-xl" />
+            {["mon","tue","wed","thu","fri","sat","sun"].map((day) => (
+              <Skeleton key={day} className="h-10 w-full rounded-xl" />
             ))}
           </div>
         ) : laundry?.weekSchedule ? (
@@ -429,9 +445,9 @@ export default function LaundryDetailPage() {
           <section>
             <h2 className="mb-4 text-xl font-bold text-foreground">Tarifs</h2>
             <div className="space-y-2">
-              {machinesWithPrice.map((m, i) => (
+              {machinesWithPrice.map((m) => (
                 <div
-                  key={i}
+                  key={`${m.type}-${m.capacity ?? "x"}-${m.price}`}
                   className="flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-sm"
                 >
                   <span className="flex items-center gap-2 font-medium text-foreground">
@@ -537,6 +553,15 @@ export default function LaundryDetailPage() {
         address={laundry?.address ?? ""}
         city={laundry?.city}
       />
+
+      {laundry?.imageSrc && (
+        <ImageViewer
+          src={laundry.imageSrc}
+          alt={laundry.name}
+          open={viewerOpen}
+          onClose={() => setViewerOpen(false)}
+        />
+      )}
     </div>
   );
 }
