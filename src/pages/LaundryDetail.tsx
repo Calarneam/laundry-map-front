@@ -343,16 +343,13 @@ export default function LaundryDetailPage() {
               {/* RG0036 — téléphone masqué par défaut, affiché au clic */}
               {laundry?.phone ? (
                 showPhone ? (
-                  <Button
-                    variant="outline"
-                    className="gap-2 rounded-xl md:w-44"
-                    asChild
+                  <a
+                    href={`tel:${laundry.phone}`}
+                    className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-muted-hover transition-colors md:w-44 justify-center"
                   >
-                    <a href={`tel:${laundry.phone}`}>
-                      <Phone className="size-4" />
-                      {laundry.phone}
-                    </a>
-                  </Button>
+                    <Phone className="size-4" />
+                    {laundry.phone}
+                  </a>
                 ) : (
                   <Button
                     variant="outline"

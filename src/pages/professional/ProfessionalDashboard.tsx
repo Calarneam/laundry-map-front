@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { Star, MessageSquare, MapPin, Trash2, Plus, X, CalendarOff, WashingMachine } from "lucide-react";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { EmptyState } from "@/components/ui/empty-state";
