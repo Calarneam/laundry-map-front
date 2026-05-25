@@ -53,14 +53,17 @@ export function LaundryCard({
     .join(" / ")
 
   return (
-    <article
+    <div
       className={cn(
         "flex items-start gap-3 rounded-2xl bg-card p-3 shadow-sm",
         onClick && "cursor-pointer transition-colors hover:bg-accent/40",
         className,
       )}
+      role={onClick ? "button" : "article"}
       aria-label={name}
       onClick={onClick}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (e) => { if (e.key === "Enter" || e.key === " ") onClick() } : undefined}
     >
       {/* Thumbnail */}
       <div className="shrink-0 h-20 w-20 rounded-2xl overflow-hidden bg-muted">
@@ -174,6 +177,6 @@ export function LaundryCard({
           )}
         </div>
       </div>
-    </article>
+    </div>
   )
 }

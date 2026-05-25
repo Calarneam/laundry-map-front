@@ -71,13 +71,10 @@ export default function LaundryDetailPage() {
   const { isAuthenticated } = useAuth();
 
   // Laundry passed from the map/list click — may be a partial Laundry (no weekSchedule)
-  const existingRef = useRef<Laundry | null>(
-    (location.state as { laundry?: Laundry } | null)?.laundry ?? null,
-  );
+  const existingLaundry = (location.state as { laundry?: Laundry } | null)?.laundry ?? null;
+  const existingRef = useRef<Laundry | null>(existingLaundry);
 
-  const [laundry, setLaundry] = useState<LaundryDetail | null>(
-    existingRef.current as LaundryDetail | null,
-  );
+  const [laundry, setLaundry] = useState<LaundryDetail | null>(existingLaundry as LaundryDetail | null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -95,12 +92,13 @@ export default function LaundryDetailPage() {
   const [reviewsLoading, setReviewsLoading] = useState(false);
   const [showAllReviews, setShowAllReviews] = useState(false); // RG0040
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
-  const [_userHasReviewed, setUserHasReviewed] = useState(false);
+  const [userHasReviewed, setUserHasReviewed] = useState(false);
 
   // ── Fetch full detail (always, to get weekSchedule + live data) ──────────────
   useEffect(() => {
     if (!id) return;
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     setError(false);
     setShowPhone(false);
@@ -151,6 +149,7 @@ export default function LaundryDetailPage() {
   // ── Fetch reviews ─────────────────────────────────────────────────────────────
   useEffect(() => {
     if (!id) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setReviewsLoading(true);
     reviewService.getByLaundromat(Number(id), 50)
       .then(({ ratings, total }) => {
@@ -189,7 +188,7 @@ export default function LaundryDetailPage() {
       await reviewService.remove(reviewId);
       setReviews((prev) => prev.filter((r) => r.id !== reviewId));
       setReviewsTotal((t) => Math.max(0, t - 1));
-    } catch {}
+    } catch { /* best-effort delete, ignore error */ }
   }, []);
 
   // ── Derived ───────────────────────────────────────────────────────────────────
@@ -475,7 +474,7 @@ export default function LaundryDetailPage() {
                   rating={avgRating}
                   totalReviews={reviewsTotal || (laundry?.ratingCount ?? 0)}
                   distribution={distribution as Partial<Record<1 | 2 | 3 | 4 | 5, number>>}
-                  onWriteReview={() =>
+                  onWriteReview={userHasReviewed ? undefined : () =>
                     isAuthenticated
                       ? setReviewModalOpen(true)
                       : navigate(ROUTES.LOGIN, { state: { from: location.pathname } })
