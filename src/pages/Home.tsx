@@ -56,6 +56,17 @@ const LAUNDRY_PIN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32
 type SnapValue = number | string | null;
 
 const PARIS: [number, number] = [2.3522, 48.8566];
+const VIEWPORT_STORAGE_KEY = "lm:viewport";
+
+// Lit le dernier viewport sauvegardé (sessionStorage — perdu à la fermeture de l'onglet)
+function getSavedViewport(): { center: [number, number]; zoom: number } | null {
+  try {
+    const raw = sessionStorage.getItem(VIEWPORT_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as { center: [number, number]; zoom: number }) : null;
+  } catch {
+    return null;
+  }
+}
 
 // ── ViewportTracker — fires bbox when map stops moving ───────────────────
 
@@ -87,6 +98,15 @@ function ViewportTracker({
       const sw = bounds.getSouthWest();
       const ne = bounds.getNorthEast();
       cb.current({ swLat: sw.lat, swLng: sw.lng, neLat: ne.lat, neLng: ne.lng });
+
+      // Persiste la position pour la restaurer au prochain montage
+      try {
+        const c = map.getCenter();
+        sessionStorage.setItem(
+          VIEWPORT_STORAGE_KEY,
+          JSON.stringify({ center: [c.lng, c.lat], zoom: map.getZoom() }),
+        );
+      } catch { /* best-effort */ }
     }
 
     fire();
@@ -229,21 +249,34 @@ function Home() {
     userLng: userCoords?.longitude,
   });
 
-  // Map center: user location if available, else Paris
-  const [mapCenter, setMapCenter] = useState<[number, number]>(PARIS);
-  const [mapZoom] = useState(13);
+  // Map center : dernier viewport sauvegardé > Paris
+  const savedViewport = useMemo(() => getSavedViewport(), []);
+  const [mapCenter, setMapCenter] = useState<[number, number]>(
+    savedViewport?.center ?? PARIS,
+  );
+  const [mapZoom] = useState(savedViewport?.zoom ?? 13);
 
   // When browser geolocation grants, fly map to user
+  // — skip si la carte est déjà proche (position restaurée depuis sessionStorage)
   useEffect(() => {
     if (!geoCoords) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setUserCoords(geoCoords);
     setMapCenter([geoCoords.longitude, geoCoords.latitude]);
-    mapRef.current?.flyTo({
-      center: [geoCoords.longitude, geoCoords.latitude],
-      zoom: 14,
-      duration: 800,
-    });
+
+    const current = mapRef.current?.getCenter();
+    const isNear =
+      current &&
+      Math.abs(current.lng - geoCoords.longitude) < 0.02 &&
+      Math.abs(current.lat - geoCoords.latitude) < 0.02;
+
+    if (!isNear) {
+      mapRef.current?.flyTo({
+        center: [geoCoords.longitude, geoCoords.latitude],
+        zoom: 14,
+        duration: 800,
+      });
+    }
   }, [geoCoords]);
 
   // Handle manual location from fallback dialog
