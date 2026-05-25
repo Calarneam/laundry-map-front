@@ -40,7 +40,7 @@ function StarRow({ rating, size = "sm" }: { rating: number; size?: "sm" | "md" }
 
 export default function ProfileReviewsPage() {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
 
   const [reviews, setReviews] = useState<UserReview[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,20 +51,20 @@ export default function ProfileReviewsPage() {
   const [editComment, setEditComment] = useState("");
   const [editLoading, setEditLoading] = useState(false);
 
-  // Redirect if not authenticated
+  // Redirect if not authenticated (wait for auth to initialize first)
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!authLoading && !isAuthenticated) {
       navigate(ROUTES.LOGIN, { replace: true });
     }
-  }, [isAuthenticated, navigate]);
+  }, [authLoading, isAuthenticated, navigate]);
 
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (authLoading || !isAuthenticated) return;
     reviewService.getMyReviews()
       .then(setReviews)
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [isAuthenticated]);
+  }, [authLoading, isAuthenticated]);
 
   const handleDelete = async (id: number) => {
     setDeletingId(id);
