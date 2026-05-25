@@ -34,7 +34,7 @@ const PAYMENT_METHOD_ICON_BY_NAME: Record<string, typeof Wifi> = {
 };
 
 const PAYMENT_METHOD_LABEL_KEY_BY_NAME: Record<string, string> = {
-  "Carte  ": "laundryList.paymentCard",
+  "Carte bancaire": "laundryList.paymentCard",
   "Espèces": "laundryList.paymentCash",
   "Pièces": "laundryList.paymentCoins",
 };
