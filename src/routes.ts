@@ -13,6 +13,7 @@ export const ROUTES = {
   HOME: '/',
   FAVORITES: '/favorites',
   PROFILE: '/profile',
+  PROFILE_REVIEWS: '/profile/reviews',
   PROFESSIONAL: {
     DASHBOARD: '/professional/dashboard',
     LAUNDRIES_NEW: '/professional/laundries/new',

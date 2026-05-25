@@ -57,9 +57,8 @@ export function OpeningHours({ schedule, now = new Date(), className }: OpeningH
             <div
               key={day}
               className={cn(
-                "flex items-center justify-between px-2 py-3",
-                !isLast ,
-                isToday && "rounded-xl bg-primary/10 px-4"
+                "flex items-center justify-between px-4 py-3",
+                isToday && "rounded-xl bg-primary/10"
               )}
               aria-current={isToday ? "true" : undefined}
             >

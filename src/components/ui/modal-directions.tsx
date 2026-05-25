@@ -101,7 +101,7 @@ export function ModalDirections({
         {/* Address card */}
         <div className="flex items-center gap-3 rounded-2xl bg-background px-4 py-3.5 shadow-sm">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
-            <MapPin className="size-5 text-primary" strokeWidth={1.75} />
+            <MapPin className="size-5 text-primary" strokeWidth={1.75} aria-hidden />
           </span>
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-sm text-foreground truncate">{address}</p>
@@ -132,13 +132,13 @@ export function ModalDirections({
               rel="noopener noreferrer"
               className="flex items-center gap-3 rounded-2xl bg-background px-4 py-3.5 shadow-sm hover:shadow-md transition-shadow"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10" aria-hidden>
                 {app.icon}
               </span>
               <span className="flex-1 font-bold text-sm text-foreground">
                 {app.label}
               </span>
-              <ChevronRight className="size-5 text-muted-foreground" strokeWidth={1.75} />
+              <ChevronRight className="size-5 text-muted-foreground" strokeWidth={1.75} aria-hidden />
             </a>
           ))}
         </div>
