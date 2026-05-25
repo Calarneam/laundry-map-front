@@ -11,7 +11,7 @@ export function Header({ children, backLink }: HeaderProps) {
       {backLink && (
         <Link
           to={backLink}
-          className="absolute left-4 flex items-center justify-center text-gray-800 hover:text-gray-600 shrink-0"
+          className="absolute left-4 flex items-center justify-center text-foreground hover:text-muted-foreground transition-colors shrink-0"
           aria-label="Retour"
         >
           <svg

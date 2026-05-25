@@ -35,7 +35,7 @@ function StarRow({ rating = 5 }: { rating?: number }) {
         return (
           <Star
             key={i}
-            className={cn("size-4 [&>*]:fill-current", filled ? "text-primary" : "text-gray-300")}
+            className={cn("size-4 [&>*]:fill-current", filled ? "text-primary" : "text-muted-foreground/30")}
             strokeWidth={0}
           />
         )
@@ -100,7 +100,7 @@ export function ReviewCard({
   className,
 }: ReviewCardProps) {
   return (
-    <article className={cn("rounded-2xl bg-card p-4 shadow-sm", className)}>
+    <article className={cn("rounded-2xl bg-card p-4 shadow-sm", className)} aria-label={`Avis de ${name}`}>
       <div className="flex items-start gap-4">
         {/* Avatar */}
         <div className="shrink-0">

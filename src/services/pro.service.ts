@@ -5,6 +5,7 @@ export interface ProLaundry {
   establishmentName: string;
   description: string | null;
   contactEmail: string | null;
+  contactPhone: string | null;
   wiLineReference: string | null;
   status: "pending" | "validated" | "refused";
   address: {
@@ -50,6 +51,7 @@ export interface CreateLaundryPayload {
   longitude?: number;
   country?: string;
   contactEmail?: string;
+  contactPhone?: string;
   wiLineClientCode?: string;
   services: string[];
   paymentMethods: string[];

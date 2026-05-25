@@ -84,7 +84,7 @@ function RegisterUser() {
                         {/* Prénom / Nom */}
                         <div className="flex gap-4">
                             <Field className="flex-1">
-                                <FieldLabel>{t('auth.form.firstNameLabel')} <span className="text-red-500">*</span></FieldLabel>
+                                <FieldLabel>{t('auth.form.firstNameLabel')} <span className="text-destructive">*</span></FieldLabel>
                                 <Input
                                     placeholder={t('auth.form.firstNamePlaceholder')}
                                     aria-invalid={!!errors.firstName}
@@ -98,7 +98,7 @@ function RegisterUser() {
                             </Field>
 
                             <Field className="flex-1">
-                                <FieldLabel>{t('auth.form.lastNameLabel')} <span className="text-red-500">*</span></FieldLabel>
+                                <FieldLabel>{t('auth.form.lastNameLabel')} <span className="text-destructive">*</span></FieldLabel>
                                 <Input
                                     placeholder={t('auth.form.lastNamePlaceholder')}
                                     aria-invalid={!!errors.lastName}
@@ -114,7 +114,7 @@ function RegisterUser() {
 
                         {/* Email */}
                         <Field>
-                            <FieldLabel>{t('auth.form.emailLabel')} <span className="text-red-500">*</span></FieldLabel>
+                            <FieldLabel>{t('auth.form.emailLabel')} <span className="text-destructive">*</span></FieldLabel>
                             <Input
                                 type="email"
                                 placeholder={t('auth.form.emailPlaceholder')}
@@ -132,7 +132,7 @@ function RegisterUser() {
 
                         {/* Mot de passe */}
                         <Field>
-                            <FieldLabel>{t('auth.form.passwordLabel')} <span className="text-red-500">*</span></FieldLabel>
+                            <FieldLabel>{t('auth.form.passwordLabel')} <span className="text-destructive">*</span></FieldLabel>
                             <PasswordInput
                                 placeholder={t('auth.form.passwordPlaceholder')}
                                 aria-invalid={!!errors.password}
@@ -156,7 +156,7 @@ function RegisterUser() {
 
                         {/* Confirmez le mot de passe */}
                         <Field>
-                            <FieldLabel>{t('auth.form.confirmPasswordLabel')} <span className="text-red-500">*</span></FieldLabel>
+                            <FieldLabel>{t('auth.form.confirmPasswordLabel')} <span className="text-destructive">*</span></FieldLabel>
                             <PasswordInput
                                 placeholder={t('auth.form.confirmPasswordPlaceholder')}
                                 aria-invalid={!!errors.confirmPassword}
@@ -213,24 +213,24 @@ function RegisterUser() {
 
                     <div className="flex flex-col items-center justify-center">
                         <div className="flex items-center justify-center">
-                            <p className="text-muted text-center">
+                            <p className="text-muted-foreground text-center">
                                 {t('auth.register.alreadyHaveAccount')}
                             </p>
-                            <Link 
-                            to={ROUTES.LOGIN} 
-                            className={buttonVariants({ variant: "link" })}
+                            <Link
+                                to={ROUTES.LOGIN}
+                                className={buttonVariants({ variant: "link" })}
                             >
                                 {t('auth.register.loginLink')}
                             </Link>
                         </div>
 
                         <div className="flex items-center justify-center">
-                            <p className="text-muted text-center">
+                            <p className="text-muted-foreground text-center">
                                 {t('auth.register.areYouProfessional')}
                             </p>
-                            <Link 
-                            to={ROUTES.REGISTER.PRO}
-                            className={buttonVariants({ variant: "link" })} 
+                            <Link
+                                to={ROUTES.REGISTER.PRO}
+                                className={buttonVariants({ variant: "link" })}
                             >
                                 {t('auth.register.professionalRegisterLink')}
                             </Link>

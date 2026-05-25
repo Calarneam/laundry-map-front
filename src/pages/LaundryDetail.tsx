@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import { Phone, Navigation, WashingMachine, Wind } from "lucide-react";
+import { Phone, Navigation, WashingMachine, Wind, Eye, Star, Clock } from "lucide-react";
 import { Heart } from "lucide-react";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { BackButton } from "@/components/ui/back-button";
@@ -9,13 +10,17 @@ import { LiveBadge } from "@/components/ui/live-badge";
 import { MachineBadge } from "@/components/ui/machine-badge";
 import { OpeningHours } from "@/components/ui/opening-hours";
 import { RatingOverview } from "@/components/ui/rating-overview";
+import { ReviewCard } from "@/components/ui/review-card";
+import { ReviewModal } from "@/components/ui/review-modal";
 import { ModalDirections } from "@/components/ui/modal-directions";
 import { Skeleton } from "@/components/ui/skeleton";
 import { laundryService } from "@/services/laundry.service";
 import { userService } from "@/services/user.service";
+import { reviewService } from "@/services/review.service";
 import { useAuth } from "@/contexts/AuthContext";
 import { ROUTES } from "@/routes";
-import type { Laundry, LaundryDetail } from "@/types/laundry";
+import type { Laundry, LaundryDetail, MachineInfo } from "@/types/laundry";
+import type { Review } from "@/types/review";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -27,16 +32,31 @@ function NoInfo({ label }: { label: string }) {
   );
 }
 
-function buildMachines(machineCount = 0, dryerCount = 0) {
+function buildMachines(machines?: MachineInfo[], machineCount = 0, dryerCount = 0) {
+  // Prefer individual machine data (from WI-LINE) — shows real status
+  if (machines && machines.length > 0) {
+    return machines
+      .filter((m) => m.type === "washer" || m.type === "dryer")
+      .slice(0, 16)
+      .map((m, i) => ({
+        Icon: m.type === "washer" ? WashingMachine : Wind,
+        label: m.type === "washer" ? "Machine" : "Séchoir",
+        status: m.status,
+        key: `${m.type}-${i}`,
+      }));
+  }
+  // Fallback: count-only (no status info)
   return [
     ...Array.from({ length: Math.min(machineCount, 10) }, (_, i) => ({
       Icon: WashingMachine,
       label: "Machine",
+      status: undefined as undefined,
       key: `m${i}`,
     })),
     ...Array.from({ length: Math.min(dryerCount, 6) }, (_, i) => ({
       Icon: Wind,
       label: "Séchoir",
+      status: undefined as undefined,
       key: `d${i}`,
     })),
   ];
@@ -64,7 +84,18 @@ export default function LaundryDetailPage() {
   const [isFavorite, setIsFavorite] = useState(false);
   const [favoriteLoading, setFavoriteLoading] = useState(false);
 
+  // RG0036 — téléphone masqué par défaut, révélé au clic
+  const [showPhone, setShowPhone] = useState(false);
+
   const [directionsOpen, setDirectionsOpen] = useState(false);
+
+  // ── Reviews state ─────────────────────────────────────────────────────────────
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [reviewsTotal, setReviewsTotal] = useState(0);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [showAllReviews, setShowAllReviews] = useState(false); // RG0040
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+  const [_userHasReviewed, setUserHasReviewed] = useState(false);
 
   // ── Fetch full detail (always, to get weekSchedule + live data) ──────────────
   useEffect(() => {
@@ -72,6 +103,7 @@ export default function LaundryDetailPage() {
 
     setLoading(true);
     setError(false);
+    setShowPhone(false);
 
     laundryService
       .getById(Number(id), existingRef.current)
@@ -95,7 +127,6 @@ export default function LaundryDetailPage() {
   const toggleFavorite = useCallback(async () => {
     if (!id || favoriteLoading) return;
 
-    // Redirect to login if not authenticated
     if (!isAuthenticated) {
       navigate(ROUTES.LOGIN, { state: { from: location.pathname } });
       return;
@@ -111,15 +142,62 @@ export default function LaundryDetailPage() {
         setIsFavorite(true);
       }
     } catch {
-      // silently fail — keep previous state
+      toast.error("Impossible de mettre à jour les favoris. Réessayez.");
     } finally {
       setFavoriteLoading(false);
     }
   }, [id, isFavorite, favoriteLoading, isAuthenticated, navigate, location.pathname]);
 
+  // ── Fetch reviews ─────────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (!id) return;
+    setReviewsLoading(true);
+    reviewService.getByLaundromat(Number(id), 50)
+      .then(({ ratings, total }) => {
+        setReviews(ratings);
+        setReviewsTotal(total);
+        // Check if current user already has a review
+        // (we don't have user ID easily, so we'll rely on 409 from server)
+      })
+      .catch(() => {})
+      .finally(() => setReviewsLoading(false));
+  }, [id]);
+
+  // ── Submit review ─────────────────────────────────────────────────────────────
+  const handleSubmitReview = useCallback(async (payload: { rating: number; text: string }) => {
+    if (!id) return;
+    try {
+      const created = await reviewService.create(Number(id), { rating: payload.rating, comment: payload.text });
+      setReviews((prev) => [created, ...prev]);
+      setReviewsTotal((t) => t + 1);
+      setUserHasReviewed(true);
+      setReviewModalOpen(false);
+      toast.success("Votre avis a été publié !");
+    } catch (err: unknown) {
+      const status = (err as { status?: number })?.status;
+      if (status === 409) {
+        toast.error("Vous avez déjà publié un avis pour cette laverie.");
+      } else {
+        toast.error("Impossible de publier l'avis. Réessayez.");
+      }
+    }
+  }, [id]);
+
+  // ── Delete review ─────────────────────────────────────────────────────────────
+  const handleDeleteReview = useCallback(async (reviewId: number) => {
+    try {
+      await reviewService.remove(reviewId);
+      setReviews((prev) => prev.filter((r) => r.id !== reviewId));
+      setReviewsTotal((t) => Math.max(0, t - 1));
+    } catch {}
+  }, []);
+
   // ── Derived ───────────────────────────────────────────────────────────────────
   const isWiLine = laundry?.isLive ?? false;
-  const machines = buildMachines(laundry?.machineCount, laundry?.dryerCount);
+  const machines = buildMachines(laundry?.machines, laundry?.machineCount, laundry?.dryerCount);
+
+  // Tarifs : machines avec prix (depuis WI-LINE ou équipements DB)
+  const machinesWithPrice = (laundry?.machines ?? []).filter((m) => m.price != null);
 
   // ── Error state ───────────────────────────────────────────────────────────────
   if (error && !laundry) {
@@ -161,9 +239,9 @@ export default function LaundryDetailPage() {
 
       {/* ── Photo gallery ── */}
       {loading && !laundry ? (
-        <div className="grid grid-cols-2 gap-2 px-4 md:px-0">
-          <Skeleton className="h-44 rounded-2xl md:h-64" />
-          <Skeleton className="h-44 rounded-2xl md:h-64" />
+        <div className="flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0">
+          <Skeleton className="h-44 w-56 shrink-0 rounded-2xl md:h-64 md:w-full" />
+          <Skeleton className="h-44 w-56 shrink-0 rounded-2xl md:h-64 md:w-full" />
         </div>
       ) : (
         <div className="flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pb-0">
@@ -181,8 +259,8 @@ export default function LaundryDetailPage() {
               />
             </>
           ) : (
-            <div className="h-44 w-full rounded-2xl bg-muted md:col-span-2 md:h-64 flex items-center justify-center text-4xl">
-              🧺
+            <div className="h-44 w-full rounded-2xl bg-muted md:col-span-2 md:h-64 flex items-center justify-center">
+              <WashingMachine className="size-12 text-muted-foreground/30" strokeWidth={1} />
             </div>
           )}
         </div>
@@ -194,10 +272,11 @@ export default function LaundryDetailPage() {
         {/* Info */}
         <div className="flex-1">
           {loading && !laundry ? (
-            <div className="space-y-2">
-              <Skeleton className="h-8 w-3/4 rounded-lg" />
-              <Skeleton className="h-4 w-1/2 rounded-lg" />
-              <Skeleton className="h-4 w-1/3 rounded-lg" />
+            <div className="space-y-2.5">
+              <Skeleton className="h-7 w-3/4 rounded-lg" />   {/* h1 nom */}
+              <Skeleton className="h-4 w-1/2 rounded-lg" />   {/* note + distance */}
+              <Skeleton className="h-4 w-1/3 rounded-lg" />   {/* ouvert/fermé */}
+              <Skeleton className="h-4 w-2/3 rounded-lg" />   {/* adresse */}
             </div>
           ) : (
             <>
@@ -207,8 +286,9 @@ export default function LaundryDetailPage() {
 
               <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
                 {laundry?.rating != null && (
-                  <span className="font-semibold text-foreground">
-                    ⭐ {laundry.rating.toFixed(1)}
+                  <span className="inline-flex items-center gap-1 font-semibold text-foreground">
+                    <Star className="size-3.5 fill-amber-400 text-amber-400" strokeWidth={0} aria-hidden />
+                    {laundry.rating.toFixed(1)}
                   </span>
                 )}
                 {laundry?.ratingCount != null && (
@@ -224,8 +304,8 @@ export default function LaundryDetailPage() {
 
               {laundry?.isOpen != null && (
                 <div className="mt-1.5 flex items-center gap-1.5 text-sm">
-                  <span className="text-muted-foreground">🕐</span>
-                  <span className={cn("font-semibold", laundry.isOpen ? "text-emerald-600" : "text-destructive")}>
+                  <Clock className="size-4 text-muted-foreground" aria-hidden />
+                  <span className={cn("font-semibold", laundry.isOpen ? "text-green-600" : "text-destructive")}>
                     {laundry.isOpen ? "Ouvert" : "Fermé"}
                   </span>
                   {laundry.isOpen && laundry.closingTime && (
@@ -240,27 +320,67 @@ export default function LaundryDetailPage() {
               {laundry?.address && (
                 <p className="mt-1 text-sm text-muted-foreground">{laundry.address}</p>
               )}
+
+              {/* Description — masquée si vide (RG0005) */}
+              {laundry?.description && (
+                <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
+                  {laundry.description}
+                </p>
+              )}
             </>
           )}
         </div>
 
         {/* Actions */}
         <div className="mt-4 grid grid-cols-2 gap-3 md:mt-0 md:flex md:shrink-0 md:flex-col md:gap-2">
-          <a
-            href={laundry?.phone ? `tel:${laundry.phone}` : undefined}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium transition-colors hover:bg-muted md:w-44"
-          >
-            <Phone className="size-4" />
-            Appeler
-          </a>
-          <Button
-            variant="outline"
-            className="gap-2 rounded-xl md:w-44"
-            onClick={() => setDirectionsOpen(true)}
-          >
-            <Navigation className="size-4" />
-            Itinéraire
-          </Button>
+          {loading && !laundry ? (
+            <>
+              <Skeleton className="h-10 rounded-xl md:w-44" />
+              <Skeleton className="h-10 rounded-xl md:w-44" />
+            </>
+          ) : (
+            <>
+              {/* RG0036 — téléphone masqué par défaut, affiché au clic */}
+              {laundry?.phone ? (
+                showPhone ? (
+                  <a
+                    href={`tel:${laundry.phone}`}
+                    className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2 text-sm font-medium text-foreground hover:bg-muted-hover transition-colors md:w-44 justify-center"
+                  >
+                    <Phone className="size-4" />
+                    {laundry.phone}
+                  </a>
+                ) : (
+                  <Button
+                    variant="outline"
+                    className="gap-2 rounded-xl md:w-44"
+                    onClick={() => setShowPhone(true)}
+                  >
+                    <Eye className="size-4" />
+                    Afficher le numéro
+                  </Button>
+                )
+              ) : (
+                <Button
+                  variant="outline"
+                  className="gap-2 rounded-xl md:w-44"
+                  disabled
+                >
+                  <Phone className="size-4" />
+                  Appeler
+                </Button>
+              )}
+
+              <Button
+                variant="outline"
+                className="gap-2 rounded-xl md:w-44"
+                onClick={() => setDirectionsOpen(true)}
+              >
+                <Navigation className="size-4" />
+                Itinéraire
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -277,6 +397,7 @@ export default function LaundryDetailPage() {
                 key={m.key}
                 Icon={m.Icon}
                 label={m.label}
+                status={m.status}
                 size="md"
                 className="shrink-0"
               />
@@ -304,29 +425,110 @@ export default function LaundryDetailPage() {
       {/* ── Tarifs + Avis (2 cols desktop) ── */}
       <div className="mt-8 px-4 md:grid md:grid-cols-2 md:items-start md:gap-8 md:px-0">
 
-        {/* Tarifs */}
-        <section>
-          <h2 className="mb-4 text-xl font-bold text-foreground">Tarifs</h2>
-          <NoInfo label="Tarifs" />
-        </section>
+        {/* Tarifs — affichés uniquement si données disponibles (RG0005) */}
+        {machinesWithPrice.length > 0 && (
+          <section>
+            <h2 className="mb-4 text-xl font-bold text-foreground">Tarifs</h2>
+            <div className="space-y-2">
+              {machinesWithPrice.map((m, i) => (
+                <div
+                  key={i}
+                  className="flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-sm"
+                >
+                  <span className="flex items-center gap-2 font-medium text-foreground">
+                    {m.type === "washer" ? (
+                      <WashingMachine className="size-4 text-muted-foreground" />
+                    ) : (
+                      <Wind className="size-4 text-muted-foreground" />
+                    )}
+                    {m.type === "washer" ? "Machine" : "Séchoir"}
+                    {m.capacity != null && (
+                      <span className="text-muted-foreground">({m.capacity} kg)</span>
+                    )}
+                  </span>
+                  <span className="font-bold text-primary">{m.price} €</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Avis */}
-        <section className="mt-8 md:mt-0">
+        <section className={cn("mt-8 md:mt-0", machinesWithPrice.length > 0 ? "" : "md:col-span-2")}>
           <h2 className="mb-4 text-xl font-bold text-foreground">Avis</h2>
-          {laundry?.rating != null ? (
-            <>
-              <RatingOverview
-                rating={laundry.rating}
-                totalReviews={laundry.ratingCount ?? 0}
-                distribution={{}}
-              />
-              <div className="mt-4">
-                <NoInfo label="Commentaires" />
-              </div>
-            </>
-          ) : (
-            <NoInfo label="Avis" />
-          )}
+
+          {(() => {
+            const distribution = reviews.reduce<Record<number, number>>((acc, r) => {
+              if (r.rating != null) acc[r.rating] = (acc[r.rating] ?? 0) + 1;
+              return acc;
+            }, {});
+
+            const avgRating = laundry?.rating ?? (reviews.length > 0
+              ? reviews.reduce((sum, r) => sum + (r.rating ?? 0), 0) / reviews.length
+              : 0);
+
+            const visibleReviews = showAllReviews ? reviews : reviews.slice(0, 3);
+
+            return (
+              <>
+                <RatingOverview
+                  rating={avgRating}
+                  totalReviews={reviewsTotal || (laundry?.ratingCount ?? 0)}
+                  distribution={distribution as Partial<Record<1 | 2 | 3 | 4 | 5, number>>}
+                  onWriteReview={() =>
+                    isAuthenticated
+                      ? setReviewModalOpen(true)
+                      : navigate(ROUTES.LOGIN, { state: { from: location.pathname } })
+                  }
+                />
+
+                {reviewsLoading ? (
+                  <div className="mt-4 space-y-3">
+                    {[1, 2].map((i) => (
+                      <Skeleton key={i} className="h-24 w-full rounded-2xl" />
+                    ))}
+                  </div>
+                ) : visibleReviews.length > 0 ? (
+                  <div className="mt-4 space-y-3">
+                    {visibleReviews.map((review) => {
+                      const firstName = review.user?.firstName ?? "";
+                      const lastName = review.user?.lastName ?? "";
+                      const fullName = [firstName, lastName].filter(Boolean).join(" ") || "Anonyme";
+                      const initials = [firstName[0], lastName[0]].filter(Boolean).join("").toUpperCase() || "?";
+
+                      return (
+                        <ReviewCard
+                          key={review.id}
+                          name={fullName}
+                          initials={initials}
+                          rating={review.rating ?? 0}
+                          timeAgo={review.commentedAt ?? review.ratedAt ?? undefined}
+                          text={review.comment ?? ""}
+                          onDelete={() => handleDeleteReview(review.id)}
+                        />
+                      );
+                    })}
+
+                    {reviewsTotal > 3 && !showAllReviews && (
+                      <Button
+                        variant="outline"
+                        className="w-full mt-2"
+                        onClick={() => setShowAllReviews(true)}
+                      >
+                        Voir tous les avis ({reviewsTotal})
+                      </Button>
+                    )}
+                  </div>
+                ) : null}
+
+                <ReviewModal
+                  open={reviewModalOpen}
+                  onOpenChange={setReviewModalOpen}
+                  onSubmit={handleSubmitReview}
+                />
+              </>
+            );
+          })()}
         </section>
       </div>
 
@@ -334,6 +536,7 @@ export default function LaundryDetailPage() {
         open={directionsOpen}
         onOpenChange={setDirectionsOpen}
         address={laundry?.address ?? ""}
+        city={laundry?.city}
       />
     </div>
   );

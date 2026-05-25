@@ -40,6 +40,7 @@ const buildInitialData = (laundry: ProLaundry): LaundryFormInitialData => {
     zipCode: String(laundry.address?.zipCode ?? ""),
     city: laundry.address?.city ?? "",
     wiLineClientCode: laundry.wiLineReference ? String(laundry.wiLineReference) : "",
+    contactPhone: laundry.contactPhone ?? "",
     selectedServices: laundry.services,
     selectedPaymentMethods: laundry.paymentMethods ?? [],
     machines: laundry.machines.map((m) => ({

@@ -18,21 +18,21 @@ export interface RatingOverviewProps {
 function StarIcon({ fill }: { fill: "full" | "half" | "empty" }) {
   if (fill === "full")
     return (
-      <Star className="size-7 text-primary" fill="currentColor" strokeWidth={0} aria-hidden />
+      <Star className="size-7 text-amber-400" fill="currentColor" strokeWidth={0} aria-hidden />
     )
 
   if (fill === "half")
     return (
       <span className="relative inline-block size-7" aria-hidden>
-        <Star className="size-7 text-muted-foreground/30" fill="currentColor" strokeWidth={0} />
+        <Star className="size-7 text-muted-foreground/20" fill="currentColor" strokeWidth={0} />
         <span className="absolute inset-0 overflow-hidden" style={{ width: "50%" }}>
-          <Star className="size-7 text-primary" fill="currentColor" strokeWidth={0} />
+          <Star className="size-7 text-amber-400" fill="currentColor" strokeWidth={0} />
         </span>
       </span>
     )
 
   return (
-    <Star className="size-7 text-muted-foreground/30" fill="currentColor" strokeWidth={0} aria-hidden />
+    <Star className="size-7 text-muted-foreground/20" fill="currentColor" strokeWidth={0} aria-hidden />
   )
 }
 

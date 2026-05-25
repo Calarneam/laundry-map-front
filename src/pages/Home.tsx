@@ -184,12 +184,6 @@ function Home() {
     neLng?: number;
   }>({});
 
-  const { laundries, loading, error, refetch } = useNearbyLaundries({
-    ...viewportCoords,
-    query: searchQuery,
-    ...activeFilters,
-  });
-
   // ── Geolocation ───────────────────────────────────────────────────────────
 
   const { status: geoStatus, coords: geoCoords } = useGeolocation();
@@ -199,6 +193,14 @@ function Home() {
     longitude: number;
     latitude: number;
   } | null>(null);
+
+  const { laundries, loading, error, refetch } = useNearbyLaundries({
+    ...viewportCoords,
+    query: searchQuery,
+    ...activeFilters,
+    userLat: userCoords?.latitude,
+    userLng: userCoords?.longitude,
+  });
 
   // Map center: user location if available, else Paris
   const [mapCenter, setMapCenter] = useState<[number, number]>(PARIS);
@@ -469,7 +471,7 @@ function Home() {
         >
           <DrawerContent
             hideOverlay={isPeek}
-            className="!mt-0 !z-30 h-[90vh] !max-h-[90vh] rounded-t-2xl border-t bg-background"
+            className="!mt-0 !z-30 h-[90vh] !max-h-[90vh] rounded-t-2xl bg-background"
             overlayClassName="!z-30"
             style={{ bottom: NAV_OFFSET }}
           >

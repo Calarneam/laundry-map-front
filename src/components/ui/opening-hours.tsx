@@ -48,18 +48,17 @@ export function OpeningHours({ schedule, now = new Date(), className }: OpeningH
       <h2 className="mb-4 text-xl font-bold text-foreground">Horaires d'ouverture</h2>
 
       <div className="rounded-2xl bg-card px-6 py-4">
-        {ORDERED_DAYS.map((day, idx) => {
+        {ORDERED_DAYS.map((day) => {
           const slot = schedule[day]
           const isToday = day === today
-          const isLast = idx === ORDERED_DAYS.length - 1
+
 
           return (
             <div
               key={day}
               className={cn(
-                "flex items-center justify-between px-2 py-3",
-                !isLast ,
-                isToday && "rounded-xl bg-primary/10 px-4"
+                "flex items-center justify-between px-4 py-3",
+                isToday && "rounded-xl bg-primary/10"
               )}
               aria-current={isToday ? "true" : undefined}
             >

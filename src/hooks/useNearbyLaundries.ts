@@ -17,7 +17,7 @@ export function useNearbyLaundries(
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
 
-  const { swLat, swLng, neLat, neLng, limit, query, services, paymentMethods, openNow } = params;
+  const { swLat, swLng, neLat, neLng, limit, query, services, paymentMethods, openNow, userLat, userLng } = params;
 
   const servicesDep = [...(services ?? [])].sort().join(",");
   const paymentMethodsDep = [...(paymentMethods ?? [])].sort().join(",");
@@ -29,6 +29,7 @@ export function useNearbyLaundries(
       .getNearby({
         swLat, swLng, neLat, neLng, limit, query,
         services, paymentMethods, openNow,
+        userLat, userLng,
         signal: controller.signal,
       })
       .then((data) => {
@@ -45,7 +46,7 @@ export function useNearbyLaundries(
 
     return () => { controller.abort(); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [swLat, swLng, neLat, neLng, limit, query, servicesDep, paymentMethodsDep, openNow, tick]);
+  }, [swLat, swLng, neLat, neLng, limit, query, servicesDep, paymentMethodsDep, openNow, userLat, userLng, tick]);
 
   return { laundries, loading, error, refetch: () => setTick((t) => t + 1) };
 }

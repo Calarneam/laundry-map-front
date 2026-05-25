@@ -1,4 +1,4 @@
-import * as React from "react";
+﻿import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { Filter, WifiOff, Wifi, ParkingSquare, ShoppingBag, CreditCard, Coins, Banknote, Clock, X } from "lucide-react";
 import {
@@ -14,7 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import type { Laundry, LaundryActiveFilters, LaundrySort } from "@/types/laundry";
 
-// API values must match backend fixture names exactly — labels are translated in the component
+// API values must match backend fixture names exactly â€” labels are translated in the component
 const SERVICE_VALUES = [
   { value: "Wi-Fi",   icon: <Wifi className="size-3.5" />,         tKey: "laundryList.serviceWifi" },
   { value: "Parking", icon: <ParkingSquare className="size-3.5" />, tKey: "laundryList.serviceParking" },
@@ -23,11 +23,11 @@ const SERVICE_VALUES = [
 
 const PAYMENT_VALUES = [
   { value: "Carte bancaire", icon: <CreditCard className="size-3.5" />, tKey: "laundryList.paymentCard" },
-  { value: "Espèces",        icon: <Banknote className="size-3.5" />,   tKey: "laundryList.paymentCash" },
-  { value: "Pièces",         icon: <Coins className="size-3.5" />,      tKey: "laundryList.paymentCoins" },
+  { value: "EspÃ¨ces",        icon: <Banknote className="size-3.5" />,   tKey: "laundryList.paymentCash" },
+  { value: "PiÃ¨ces",         icon: <Coins className="size-3.5" />,      tKey: "laundryList.paymentCoins" },
 ] as const;
 
-// ── Types ─────────────────────────────────────────────────────────────────────
+// â”€â”€ Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export interface LaundryListProps {
   laundries: Laundry[];
@@ -47,11 +47,11 @@ export interface LaundryListProps {
   onDetails?: (laundry: Laundry) => void;
   onFavoriteToggle?: (laundry: Laundry) => void;
   favorites?: Set<string | number>;
-  /** Called when service/payment/openNow filters change — use to update the API query */
+  /** Called when service/payment/openNow filters change â€” use to update the API query */
   onFiltersChange?: (filters: LaundryActiveFilters) => void;
 }
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+// â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function sortLaundries(items: Laundry[], by: LaundrySort): Laundry[] {
   const copy = [...items];
@@ -67,7 +67,7 @@ function sortLaundries(items: Laundry[], by: LaundrySort): Laundry[] {
   }
 }
 
-// ── FilterChip ────────────────────────────────────────────────────────────────
+// â”€â”€ FilterChip â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function FilterChip({
   id,
@@ -105,7 +105,7 @@ function FilterChip({
   );
 }
 
-// ── LaundryList ───────────────────────────────────────────────────────────────
+// â”€â”€ LaundryList â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export function LaundryList({
   laundries,
@@ -176,11 +176,11 @@ export function LaundryList({
   return (
     <div className={cn("flex h-full min-h-0 flex-col", className)}>
       {/* Sticky header */}
-      <div className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
+      <div className="sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85">
         {title}
         {headerExtra}
         {!hideFilters && (
-          <div className="space-y-2 border-t bg-muted/30 px-4 py-3">
+          <div className="space-y-2 bg-muted/30 px-4 py-3">
             {/* Row 1 : sort + filter toggle */}
             <div className="flex items-center gap-2">
               <Select value={sortBy} onValueChange={(v) => setSortBy(v as LaundrySort)}>
@@ -223,7 +223,7 @@ export function LaundryList({
             {/* Row 2 : collapsible filter chips */}
             {filtersOpen && (
               <div className="space-y-3 pt-1">
-                {/* Disponibilité (RG0034) */}
+                {/* DisponibilitÃ© (RG0034) */}
                 <div>
                   <p className="mb-1.5 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
                     {t("laundryList.availabilitySection")}

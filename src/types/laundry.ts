@@ -1,10 +1,21 @@
 import type { Media } from "./media";
 import type { WeekSchedule } from "@/components/ui/opening-hours";
+import type { MachineStatus } from "@/components/ui/machine-badge";
+
+export interface MachineInfo {
+  type: 'washer' | 'dryer';
+  status?: MachineStatus;
+  capacity?: number;
+  price?: string;
+  duration?: number;
+}
 
 export interface Laundry {
   id: number;
   name: string;
   address?: string;
+  city?: string;
+  description?: string;
   imageSrc?: string;
   machineCount: number;
   dryerCount?: number;
@@ -25,6 +36,7 @@ export interface Laundry {
 
 export interface LaundryDetail extends Laundry {
   weekSchedule?: WeekSchedule;
+  machines?: MachineInfo[];
 }
 
 export type LaundrySort = "distance" | "name" | "rating" | "open";
