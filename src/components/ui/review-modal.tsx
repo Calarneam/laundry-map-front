@@ -22,9 +22,11 @@ export interface ReviewModalProps {
   onSubmit?: (payload: ReviewPayload) => void
 }
 
+const MAX_CHARS = 512
+
 export function ReviewModal({ open, onOpenChange, onSubmit }: ReviewModalProps) {
   const [internalOpen, setInternalOpen] = useState<boolean>(false)
-  const [rating, setRating] = useState<number>(4)
+  const [rating, setRating] = useState<number>(0)
   const [text, setText] = useState("")
   const isControlled = open !== undefined
   const isOpen = isControlled ? open : internalOpen
@@ -37,7 +39,7 @@ export function ReviewModal({ open, onOpenChange, onSubmit }: ReviewModalProps) 
     onOpenChange?.(v)
     if (!v) {
       // reset on close
-      setRating(4)
+      setRating(0)
       setText("")
     }
   }
@@ -70,7 +72,7 @@ export function ReviewModal({ open, onOpenChange, onSubmit }: ReviewModalProps) 
                   )}
                 >
                   <Star
-                    className={cn("size-8 [&>*]:fill-current", rating >= n ? "text-primary" : "text-gray-300")}
+                    className={cn("size-8 [&>*]:fill-current transition-colors", rating >= n ? "text-amber-400" : "text-muted-foreground/25")}
                     strokeWidth={0}
                   />
                 </button>
@@ -83,17 +85,32 @@ export function ReviewModal({ open, onOpenChange, onSubmit }: ReviewModalProps) 
 
         <div className="mt-4">
           <label htmlFor="review-text" className="mb-2 block text-sm font-medium text-foreground">Rédiger un avis</label>
-          <Textarea
-            id="review-text"
-            placeholder="Partagez votre expérience... Les locaux étaient-ils propres ? Des machines disponibles ?"
-            value={text}
-            onChange={(e) => setText((e.target as HTMLTextAreaElement).value)}
-            className="h-36"
-          />
+          <div className="relative">
+            <Textarea
+              id="review-text"
+              placeholder="Partagez votre expérience... Les locaux étaient-ils propres ? Des machines disponibles ?"
+              value={text}
+              onChange={(e) => setText((e.target as HTMLTextAreaElement).value)}
+              maxLength={MAX_CHARS}
+              className="h-36 pb-6"
+            />
+            <span className={cn(
+              "absolute bottom-2 right-3 text-xs pointer-events-none",
+              text.length > MAX_CHARS ? "text-destructive" : "text-muted-foreground"
+            )}>
+              {text.length}/{MAX_CHARS}
+            </span>
+          </div>
         </div>
 
         <DialogFooter className="mt-4">
-          <Button variant="default" size="lg" className="w-full" onClick={handleSubmit}>
+          <Button
+            variant="default"
+            size="lg"
+            className="w-full"
+            disabled={rating === 0 || text.length > MAX_CHARS}
+            onClick={handleSubmit}
+          >
             Publier
           </Button>
         </DialogFooter>

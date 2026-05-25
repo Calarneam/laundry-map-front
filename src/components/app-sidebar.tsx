@@ -1,11 +1,6 @@
 import { useTranslation } from "react-i18next";
-import { WashingMachine } from "lucide-react";
+import { WashingMachine, LogOut } from "lucide-react";
 import { useNavigate, useLocation } from "react-router-dom";
-import {
-  AppearanceToggle,
-  type AppearanceMode,
-} from "@/components/ui/appearance-toggle";
-import { useTheme } from "next-themes";
 import {
   Sidebar,
   SidebarHeader,
@@ -18,8 +13,9 @@ import {
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
 import { resolveNavItems } from "@/components/ui/bottom-nav-bar";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useSidebar } from "@/components/ui/sidebar";
+import { useAuth } from "@/contexts/AuthContext";
+import { ROUTES } from "@/routes";
 import { cn } from "@/lib/utils";
 
 export function AppSidebar() {
@@ -27,26 +23,33 @@ export function AppSidebar() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { state } = useSidebar();
-  const { theme, setTheme } = useTheme();
+  const { logout } = useAuth();
   const navItems = resolveNavItems();
   const isExpanded = state === "expanded";
+
+  const handleLogout = async () => {
+    await logout();
+    navigate(ROUTES.LOGIN, { replace: true });
+  };
 
   return (
     <Sidebar collapsible="icon">
       {/* Header */}
-      <SidebarHeader className="border-b py-4 transition-all duration-200">
-        <div className={cn("flex w-full items-center", isExpanded ? "gap-3 px-2" : "justify-center")}>
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/80 shadow-sm transition-transform duration-200 group-data-[state=collapsed]:scale-90">
+      <SidebarHeader className="py-4 transition-all duration-200">
+        <div className={cn("flex w-full items-center", isExpanded ? "gap-3 px-2" : "justify-center px-0")}>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/80 shadow-sm">
             <WashingMachine
               className="size-5 text-primary-foreground"
               strokeWidth={1.5}
             />
           </div>
-          <div className={`min-w-0 flex-1 overflow-hidden transition-all duration-200 ${isExpanded ? "opacity-100 w-auto" : "opacity-0 w-0"}`}>
-            <div className="font-display text-sm leading-tight font-bold whitespace-nowrap">
-              {t("app.title", { defaultValue: "LaundryMap" })}
+          {isExpanded && (
+            <div className="min-w-0 flex-1 overflow-hidden">
+              <div className="font-display text-sm leading-tight font-bold whitespace-nowrap">
+                {t("app.title", { defaultValue: "LaundryMap" })}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </SidebarHeader>
 
@@ -80,7 +83,6 @@ export function AppSidebar() {
                     <span className="truncate text-sm font-medium group-data-[collapsible=icon]:hidden">
                       {t(item.labelKey)}
                     </span>
-                    {/* removed decorative sparkle for active links */}
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               );
@@ -89,25 +91,24 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      {/* Footer */}
-      <SidebarFooter className="border-t py-3 transition-all duration-200">
-        <div className="flex items-center justify-between px-2">
-          {isExpanded && (
-            <div className="flex animate-in gap-6 fade-in slide-in-from-bottom-2">
-              <LanguageSwitcher variant="inline" tone="dark" size="sm" />
-              <AppearanceToggle
-                value={(theme as AppearanceMode | undefined) ?? "system"}
-                onChange={setTheme}
-                className="ml-2"
-              />
-            </div>
-          )}
-          {!isExpanded && (
-            <div className="flex w-full justify-center">
-              <LanguageSwitcher variant="inline" tone="dark" size="sm" />
-            </div>
-          )}
-        </div>
+      {/* Footer — logout */}
+      <SidebarFooter className="py-3 transition-all duration-200">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              onClick={handleLogout}
+              tooltip={t("nav.logout", { defaultValue: "Déconnexion" })}
+              className="text-muted-foreground transition-colors duration-200 hover:bg-destructive/10 hover:text-destructive group-data-[collapsible=icon]:justify-center"
+            >
+              <span className="flex h-5 w-5 items-center justify-center">
+                <LogOut className="size-4" />
+              </span>
+              <span className="truncate text-sm font-medium group-data-[collapsible=icon]:hidden">
+                {t("nav.logout", { defaultValue: "Déconnexion" })}
+              </span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
   );

@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Star, MessageSquare, MapPin, Trash2, Plus, X, CalendarOff, WashingMachine } from "lucide-react";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -18,22 +17,22 @@ import { cn } from "@/lib/utils";
 function StatusBadge({ status }: { status: ProLaundry["status"] }) {
   if (status === "validated") {
     return (
-      <Badge className="bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-400">
+      <span className="inline-flex h-5 items-center rounded-full bg-green-500 px-2.5 text-xs font-semibold text-white">
         Validé
-      </Badge>
+      </span>
     );
   }
   if (status === "pending") {
     return (
-      <Badge className="bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400">
+      <span className="inline-flex h-5 items-center rounded-full bg-amber-400 px-2.5 text-xs font-semibold text-amber-950">
         En attente
-      </Badge>
+      </span>
     );
   }
   return (
-    <Badge variant="destructive">
+    <span className="inline-flex h-5 items-center rounded-full bg-red-500 px-2.5 text-xs font-semibold text-white">
       Refusé
-    </Badge>
+    </span>
   );
 }
 

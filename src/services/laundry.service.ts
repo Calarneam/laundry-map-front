@@ -17,10 +17,13 @@ export interface NearbyParams {
   paymentMethods?: string[];
   /** Backend filter: only return laundries currently open */
   openNow?: boolean;
+  /** User's actual position — used to compute real distance (not bbox center) */
+  userLat?: number;
+  userLng?: number;
   signal?: AbortSignal;
 }
 
-// ── Backend shape ────────────────────────────────────────────────────────────
+// ── Backend shapes ───────────────────────────────────────────────────────────
 
 const DAY_NAME_TO_JS: Record<string, number> = {
   sunday: 0, monday: 1, tuesday: 2, wednesday: 3,
@@ -33,6 +36,7 @@ interface BackendOpeningHour {
   endTime: string;   // "HH:mm"
 }
 
+/** Shape returned by GET /laundromat/search */
 interface BackendLaundry {
   id: number;
   name: string;
@@ -44,9 +48,55 @@ interface BackendLaundry {
   distanceMeters?: number;
   services?: string[];
   paymentMethods?: string[];
+  averageRating?: number;
+}
+
+/** Shape returned by GET /laundromat/{id} */
+interface BackendLaundryDetail {
+  id: number;
+  establishmentName: string;
+  description?: string;
+  wiLineReference?: string | null;
+  address?: {
+    fullAddress?: string;
+    city?: string;
+  } | null;
+  equipments: Array<{
+    type: 'washer' | 'dryer' | string;
+    capacity?: number | null;
+    price?: number | string | null;
+    duration?: number | null;
+    outOfOrder?: boolean;
+  }>;
+  services?: string[];
+  openingHours: BackendOpeningHour[];
+  paymentMethods?: string[];
+  photos?: Array<{ id: number; url: string }>;
+  ratings?: Array<{ id: number; rating: number; comment?: string; createdAt: string }>;
+  averageRating?: number;
+  ratingsCount?: number;
+  isWiLineSynced?: boolean;
+  // WiLine optional
+  phone?: string;
+  contactPhone?: string;
+  logoUrl?: string;
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
+
+/**
+ * Haversine distance in km between two GPS points (rounded to 1 decimal).
+ */
+function haversineKm(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371;
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 10) / 10;
+}
 
 function computeOpenStatus(hours: BackendOpeningHour[]): {
   isOpen: boolean;
@@ -77,6 +127,66 @@ function computeOpenStatus(hours: BackendOpeningHour[]): {
   return { isOpen: false, openingTime: nextSlot?.startTime };
 }
 
+/**
+ * Maps the detail endpoint response (different shape than search) to LaundryDetail.
+ * Preserves coordinates from the existing Laundry (not returned by the detail endpoint).
+ */
+function mapBackendLaundryDetail(b: BackendLaundryDetail, existing?: Laundry | null): LaundryDetail {
+  const { isOpen, closingTime, openingTime } = computeOpenStatus(b.openingHours ?? []);
+
+  const washerCount = (b.equipments ?? []).filter((e) => e.type === 'washer').length;
+  const dryerCount  = (b.equipments ?? []).filter((e) => e.type === 'dryer').length;
+
+  const ratings = b.ratings ?? [];
+  const calculatedAverage = ratings.length > 0
+    ? Math.round((ratings.reduce((s, r) => s + r.rating, 0) / ratings.length) * 10) / 10
+    : undefined;
+  const averageRating = b.averageRating ?? calculatedAverage;
+
+  const firstPhoto = b.photos?.[0]?.url;
+  const imageSrc = b.logoUrl
+    ? `${STORAGE_BASE_URL}${b.logoUrl}`
+    : firstPhoto
+      ? `${STORAGE_BASE_URL}${firstPhoto}`
+      : existing?.imageSrc;
+
+  return {
+    id: b.id,
+    name: b.establishmentName,
+    address: b.address?.fullAddress ?? existing?.address,
+    city: b.address?.city ?? existing?.city,
+    description: b.description ?? existing?.description,
+    imageSrc,
+    machineCount: washerCount || existing?.machineCount || 0,
+    dryerCount: dryerCount || existing?.dryerCount,
+    // Coordinates not returned by detail endpoint — preserve from search result
+    longitude: existing?.longitude ?? 0,
+    latitude:  existing?.latitude  ?? 0,
+    distance:  existing?.distance,
+    isOpen,
+    closingTime,
+    openingTime,
+    isLive: b.isWiLineSynced ?? false,
+    services:       b.services       ?? existing?.services,
+    paymentMethods: b.paymentMethods ?? existing?.paymentMethods,
+    phone:          b.phone ?? b.contactPhone,
+    rating:         averageRating ?? existing?.rating,
+    ratingCount:    b.ratingsCount ?? (ratings.length > 0 ? ratings.length : existing?.ratingCount),
+    weekSchedule:   toWeekSchedule(b.openingHours ?? []),
+    machines: (b.equipments ?? [])
+      .filter((e): e is typeof e & { type: 'washer' | 'dryer' } =>
+        e.type === 'washer' || e.type === 'dryer'
+      )
+      .map((e) => ({
+        type: e.type as 'washer' | 'dryer',
+        status: e.outOfOrder ? ('broken' as const) : ('available' as const),
+        capacity: e.capacity ?? undefined,
+        price: e.price != null ? String(e.price) : undefined,
+        duration: e.duration ?? undefined,
+      })),
+  };
+}
+
 function toWeekSchedule(hours: BackendOpeningHour[]): WeekSchedule {
   const schedule: WeekSchedule = {};
   for (const h of hours) {
@@ -91,11 +201,24 @@ function toWeekSchedule(hours: BackendOpeningHour[]): WeekSchedule {
   return schedule;
 }
 
-function mapBackendLaundry(b: BackendLaundry): Laundry {
+function mapBackendLaundry(
+  b: BackendLaundry,
+  userLat?: number,
+  userLng?: number,
+): Laundry {
   const [longitude, latitude] = b.position.coordinates;
   const { isOpen, closingTime, openingTime } = computeOpenStatus(
     b.openingHours ?? [],
   );
+
+  // Prefer real distance from user position; fall back to bbox-center distance from backend
+  const distance =
+    userLat != null && userLng != null
+      ? haversineKm(userLat, userLng, latitude, longitude)
+      : b.distanceMeters != null
+        ? Math.round((b.distanceMeters / 1000) * 10) / 10
+        : undefined;
+
   return {
     id: b.id,
     name: b.name,
@@ -104,10 +227,7 @@ function mapBackendLaundry(b: BackendLaundry): Laundry {
     machineCount: b.machineCount,
     longitude,
     latitude,
-    distance:
-      b.distanceMeters != null
-        ? Math.round((b.distanceMeters / 1000) * 10) / 10
-        : undefined,
+    distance,
     isOpen,
     closingTime,
     openingTime,
@@ -122,7 +242,9 @@ export const laundryService = {
   getNearby: async (params: NearbyParams = {}): Promise<Laundry[]> => {
     const {
       swLat, swLng, neLat, neLng, limit = 50,
-      query, services, paymentMethods, openNow, signal,
+      query, services, paymentMethods, openNow,
+      userLat, userLng,
+      signal,
     } = params;
 
     if (swLat == null || swLng == null || neLat == null || neLng == null) {
@@ -142,12 +264,11 @@ export const laundryService = {
     paymentMethods?.forEach((pm) => search.append("paymentMethods[]", pm));
 
     const data: BackendLaundry[] = await apiFetch(`/laundromat/search?${search}`, { signal });
-    return Array.isArray(data) ? data.map(mapBackendLaundry) : [];
+    return Array.isArray(data) ? data.map((b) => mapBackendLaundry(b, userLat, userLng)) : [];
   },
 
-  getById: async (id: number): Promise<LaundryDetail> => {
-    const data: BackendLaundry = await apiFetch(`/laundromat/${id}`);
-    const base = mapBackendLaundry(data);
-    return { ...base, weekSchedule: toWeekSchedule(data.openingHours ?? []) };
+  getById: async (id: number, existing?: Laundry | null): Promise<LaundryDetail> => {
+    const data: BackendLaundryDetail = await apiFetch(`/laundromat/${id}`);
+    return mapBackendLaundryDetail(data, existing);
   },
 };

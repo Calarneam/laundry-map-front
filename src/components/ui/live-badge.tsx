@@ -20,16 +20,16 @@ export function LiveBadge({ isLive = true, label = "Live", className }: LiveBadg
         <span
           className={cn(
             "absolute inset-0 rounded-full",
-            isLive ? "bg-emerald-500" : "bg-muted-foreground"
+            isLive ? "bg-green-500" : "bg-muted-foreground"
           )}
           aria-hidden
         />
         {isLive ? (
-          <span className="absolute inset-0 rounded-full bg-emerald-400/40 animate-ping" aria-hidden />
+          <span className="absolute inset-0 rounded-full bg-green-400/40 animate-ping" aria-hidden />
         ) : null}
       </span>
 
-      <span className={cn(isLive ? "text-emerald-700" : "text-muted-foreground")}>{label}</span>
+      <span className={cn(isLive ? "text-green-700 dark:text-green-500" : "text-muted-foreground")}>{label}</span>
     </span>
   )
 }
