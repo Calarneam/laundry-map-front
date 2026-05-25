@@ -16,7 +16,6 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { reviewService } from "@/services/review.service";
-import { useAuth } from "@/contexts/AuthContext";
 import { ROUTES } from "@/routes";
 import type { UserReview, UpdateReviewPayload } from "@/types/review";
 
@@ -40,8 +39,6 @@ function StarRow({ rating, size = "sm" }: { rating: number; size?: "sm" | "md" }
 
 export default function ProfileReviewsPage() {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
-
   const [reviews, setReviews] = useState<UserReview[]>([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<number | null>(null);
@@ -51,20 +48,12 @@ export default function ProfileReviewsPage() {
   const [editComment, setEditComment] = useState("");
   const [editLoading, setEditLoading] = useState(false);
 
-  // Redirect if not authenticated
   useEffect(() => {
-    if (!isAuthenticated) {
-      navigate(ROUTES.LOGIN, { replace: true });
-    }
-  }, [isAuthenticated, navigate]);
-
-  useEffect(() => {
-    if (!isAuthenticated) return;
     reviewService.getMyReviews()
       .then(setReviews)
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [isAuthenticated]);
+  }, []);
 
   const handleDelete = async (id: number) => {
     setDeletingId(id);

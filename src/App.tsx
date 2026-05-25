@@ -69,6 +69,7 @@ const router = createBrowserRouter([
               },
               {
                 path: ROUTES.PROFILE_REVIEWS,
+                loader: requireAuth,
                 element: (
                   <Suspense fallback={null}>
                     <ProfileReviews />
