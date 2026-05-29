@@ -582,5 +582,14 @@
   "favorite": {
     "title": "My Favorites",
     "searchPlaceholder": "Search by name..."
+  },
+  "review": {
+    "proResponseLabel": "Owner's response",
+    "reply": "Reply",
+    "editReply": "Edit reply",
+    "replyTitle": "Your reply",
+    "editReplyTitle": "Edit your reply",
+    "replyPlaceholder": "Write your reply (max 512 characters)...",
+    "replySending": "Sending..."
   }
 }
