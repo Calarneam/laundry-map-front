@@ -243,9 +243,9 @@ export default function LaundryDetailPage() {
         : await reviewService.replyToReview(Number(id), reviewId, text);
       setReviews((prev) => prev.map((r) => (r.id === reviewId ? updated : r)));
       handleCloseReplyForm(reviewId);
-      toast.success(isEditing ? "Réponse modifiée." : "Réponse publiée.");
+      toast.success(isEditing ? t("review.replyUpdated") : t("review.replySuccess"));
     } catch {
-      toast.error("Impossible de publier la réponse. Réessayez.");
+      toast.error(t("review.replyError"));
     } finally {
       setReplySubmitting((prev) => ({ ...prev, [reviewId]: false }));
     }
@@ -258,9 +258,9 @@ export default function LaundryDetailPage() {
       setReviews((prev) =>
         prev.map((r) => r.id === reviewId ? { ...r, response: null, respondedAt: null } : r)
       );
-      toast.success("Réponse supprimée.");
+      toast.success(t("review.replyDeleted"));
     } catch {
-      toast.error("Impossible de supprimer la réponse. Réessayez.");
+      toast.error(t("review.replyDeleteError"));
     }
   }, [id]);
 

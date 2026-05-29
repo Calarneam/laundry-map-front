@@ -590,6 +590,11 @@
     "replyTitle": "Your reply",
     "editReplyTitle": "Edit your reply",
     "replyPlaceholder": "Write your reply (max 512 characters)...",
-    "replySending": "Sending..."
+    "replySending": "Sending...",
+    "replySuccess": "Reply published.",
+    "replyUpdated": "Reply updated.",
+    "replyDeleted": "Reply deleted.",
+    "replyError": "Failed to publish reply. Please try again.",
+    "replyDeleteError": "Failed to delete reply. Please try again."
   }
 }
