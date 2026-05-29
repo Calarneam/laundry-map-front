@@ -1,11 +1,13 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Phone, Navigation, WashingMachine, Wind, Eye, Star, Clock } from "lucide-react";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { BackButton } from "@/components/ui/back-button";
+import { BannerWarning } from "@/components/ui/banner-warning";
 import { LiveBadge } from "@/components/ui/live-badge";
 import { MachineBadge } from "@/components/ui/machine-badge";
 import { OpeningHours } from "@/components/ui/opening-hours";
@@ -20,8 +22,27 @@ import { userService } from "@/services/user.service";
 import { reviewService } from "@/services/review.service";
 import { useAuth } from "@/contexts/AuthContext";
 import { ROUTES } from "@/routes";
-import type { Laundry, LaundryDetail, MachineInfo } from "@/types/laundry";
+import type { Laundry, LaundryDetail, MachineInfo, ExceptionalClosure } from "@/types/laundry";
 import type { Review } from "@/types/review";
+
+// ── Exceptional closure helpers ───────────────────────────────────────────────
+
+function getActiveClosure(closures?: ExceptionalClosure[]): ExceptionalClosure | null {
+  if (!closures || closures.length === 0) return null;
+  const now = new Date();
+  return closures.find((c) => new Date(c.startDate) <= now && now <= new Date(c.endDate)) ?? null;
+}
+
+function formatClosureDate(iso: string): string {
+  const d = new Date(iso);
+  return d.toLocaleString(undefined, {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -66,6 +87,7 @@ function buildMachines(machines?: MachineInfo[], machineCount = 0, dryerCount = 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function LaundryDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -196,6 +218,7 @@ export default function LaundryDetailPage() {
   // ── Derived ───────────────────────────────────────────────────────────────────
   const isWiLine = laundry?.isLive ?? false;
   const machines = buildMachines(laundry?.machines, laundry?.machineCount, laundry?.dryerCount);
+  const activeClosure = getActiveClosure(laundry?.exceptionalClosures);
 
   // Tarifs : machines avec prix (depuis WI-LINE ou équipements DB)
   const machinesWithPrice = (laundry?.machines ?? []).filter((m) => m.price != null);
@@ -237,6 +260,20 @@ export default function LaundryDetailPage() {
           />
         </button>
       </div>
+
+      {/* ── Exceptional closure banner (Issue #22) ── */}
+      {activeClosure && (
+        <div className="px-4 pb-2 md:px-0">
+          <BannerWarning
+            variant="warning"
+            title={t("exceptionalClosure.banner.fullClosure")}
+            description={[
+              `${t("exceptionalClosure.banner.from")} ${formatClosureDate(activeClosure.startDate)} ${t("exceptionalClosure.banner.to")} ${formatClosureDate(activeClosure.endDate)}`,
+              activeClosure.reason ?? "",
+            ].filter(Boolean).join(" — ")}
+          />
+        </div>
+      )}
 
       {/* ── Photo gallery ── */}
       {loading && !laundry ? (
