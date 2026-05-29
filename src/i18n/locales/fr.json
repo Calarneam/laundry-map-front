@@ -289,7 +289,9 @@
       "tabs": {
         "professionals": "Comptes Pro",
         "laundries": "Laveries",
-        "reports": "Signalements"
+        "reports": "Signalements",
+        "moderation": "Modération",
+        "blacklist": "Liste noire"
       },
       "nav": {
         "dashboard": "Dashboard",
@@ -354,6 +356,45 @@
         "refused": "Laverie refusée."
       },
       "updateError": "Une erreur est survenue."
+    },
+    "moderation": {
+      "title": "Commentaires signalés",
+      "empty": "Aucun commentaire signalé.",
+      "reports": "signalements",
+      "keep": "Conserver",
+      "delete": "Supprimer",
+      "fetchError": "Impossible de charger les signalements.",
+      "keepSuccess": "Commentaire conservé.",
+      "deleteSuccess": "Commentaire supprimé.",
+      "actionError": "Une erreur est survenue.",
+      "deleteModal": {
+        "title": "Supprimer le commentaire",
+        "description": "Cette action est irréversible. Veuillez indiquer le motif de la suppression.",
+        "reasonPlaceholder": "Motif de la suppression...",
+        "reasonRequired": "Le motif est obligatoire.",
+        "banOption": "Bloquer l'auteur (optionnel)",
+        "banTemporary": "Temporaire",
+        "banPermanent": "Définitif",
+        "banTemporaryNote": "L'utilisateur sera bloqué temporairement.",
+        "banPermanentNote": "L'utilisateur sera bloqué définitivement.",
+        "confirm": "Confirmer la suppression",
+        "confirming": "Suppression en cours...",
+        "error": "Une erreur est survenue lors de la suppression."
+      }
+    },
+    "blacklist": {
+      "title": "Mots interdits",
+      "empty": "Aucun mot interdit.",
+      "addTitle": "Ajouter un mot",
+      "wordPlaceholder": "Mot interdit...",
+      "wordRequired": "Le mot est obligatoire.",
+      "add": "Ajouter",
+      "adding": "Ajout en cours...",
+      "fetchError": "Impossible de charger la liste des mots interdits.",
+      "addSuccess": "Mot ajouté avec succès.",
+      "addError": "Impossible d'ajouter le mot.",
+      "deleteSuccess": "Mot supprimé.",
+      "deleteError": "Impossible de supprimer le mot."
     }
   },
   "api": {
