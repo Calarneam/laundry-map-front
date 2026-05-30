@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { Phone, Navigation, WashingMachine, Wind, Eye, Star, Clock } from "lucide-react";
 import { Heart } from "lucide-react";
@@ -32,7 +33,13 @@ function NoInfo({ label }: { label: string }) {
   );
 }
 
-function buildMachines(machines?: MachineInfo[], machineCount = 0, dryerCount = 0) {
+function buildMachines(
+  machineLabel: string,
+  dryerLabel: string,
+  machines?: MachineInfo[],
+  machineCount = 0,
+  dryerCount = 0,
+) {
   // Prefer individual machine data (from WI-LINE) — shows real status
   if (machines && machines.length > 0) {
     return machines
@@ -40,7 +47,7 @@ function buildMachines(machines?: MachineInfo[], machineCount = 0, dryerCount = 
       .slice(0, 16)
       .map((m, i) => ({
         Icon: m.type === "washer" ? WashingMachine : Wind,
-        label: m.type === "washer" ? "Machine" : "Séchoir",
+        label: m.type === "washer" ? machineLabel : dryerLabel,
         status: m.status,
         key: `${m.type}-${i}`,
       }));
@@ -49,13 +56,13 @@ function buildMachines(machines?: MachineInfo[], machineCount = 0, dryerCount = 
   return [
     ...Array.from({ length: Math.min(machineCount, 10) }, (_, i) => ({
       Icon: WashingMachine,
-      label: "Machine",
+      label: machineLabel,
       status: undefined as undefined,
       key: `m${i}`,
     })),
     ...Array.from({ length: Math.min(dryerCount, 6) }, (_, i) => ({
       Icon: Wind,
-      label: "Séchoir",
+      label: dryerLabel,
       status: undefined as undefined,
       key: `d${i}`,
     })),
@@ -65,6 +72,7 @@ function buildMachines(machines?: MachineInfo[], machineCount = 0, dryerCount = 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function LaundryDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
@@ -118,7 +126,7 @@ export default function LaundryDetailPage() {
   // ── Check favorite status ─────────────────────────────────────────────────────
   useEffect(() => {
     if (!id) return;
-    userService.checkFavorite(Number(id)).then(setIsFavorite).catch(() => {});
+    userService.checkFavorite(Number(id)).then(setIsFavorite).catch(console.error);
   }, [id]);
 
   // ── Toggle favorite ───────────────────────────────────────────────────────────
@@ -158,7 +166,7 @@ export default function LaundryDetailPage() {
         // Check if current user already has a review
         // (we don't have user ID easily, so we'll rely on 409 from server)
       })
-      .catch(() => {})
+      .catch(console.error)
       .finally(() => setReviewsLoading(false));
   }, [id]);
 
@@ -193,7 +201,7 @@ export default function LaundryDetailPage() {
 
   // ── Derived ───────────────────────────────────────────────────────────────────
   const isWiLine = laundry?.isLive ?? false;
-  const machines = buildMachines(laundry?.machines, laundry?.machineCount, laundry?.dryerCount);
+  const machines = buildMachines(t("common.machine"), t("common.dryer"), laundry?.machines, laundry?.machineCount, laundry?.dryerCount);
 
   // Tarifs : machines avec prix (depuis WI-LINE ou équipements DB)
   const machinesWithPrice = (laundry?.machines ?? []).filter((m) => m.price != null);
@@ -440,7 +448,7 @@ export default function LaundryDetailPage() {
                     ) : (
                       <Wind className="size-4 text-muted-foreground" />
                     )}
-                    {m.type === "washer" ? "Machine" : "Séchoir"}
+                    {m.type === "washer" ? t("common.machine") : t("common.dryer")}
                     {m.capacity != null && (
                       <span className="text-muted-foreground">({m.capacity} kg)</span>
                     )}

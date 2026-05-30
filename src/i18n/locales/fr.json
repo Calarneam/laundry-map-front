@@ -581,6 +581,9 @@
   },
   "favorite": {
     "title": "Mes Favoris",
-    "searchPlaceholder": "Rechercher par nom..."
+    "searchPlaceholder": "Rechercher par nom...",
+    "empty": "Vous n'avez pas encore de favoris",
+    "emptySearch": "Aucun favori ne correspond à votre recherche",
+    "emptyHint": "Appuyez sur ♡ sur une laverie pour l'ajouter ici"
   }
 }

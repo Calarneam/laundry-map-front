@@ -581,6 +581,9 @@
   },
   "favorite": {
     "title": "My Favorites",
-    "searchPlaceholder": "Search by name..."
+    "searchPlaceholder": "Search by name...",
+    "empty": "You have no favourites yet",
+    "emptySearch": "No favourite matches your search",
+    "emptyHint": "Tap ♡ on a laundry to add it here"
   }
 }

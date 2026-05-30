@@ -81,7 +81,7 @@ function ProfessionalOnboarding() {
         codeApe: data.codeApe.trim().toUpperCase(),
       });
       toast.banner.success(t('auth.onboarding.success'), {
-        description: t(result.message),
+        description: result.message ? t(result.message) : undefined,
         duration: 10000,
       });
       navigate(ROUTES.HOME);
