@@ -34,9 +34,17 @@ export interface Laundry {
   isLive?: boolean;
 }
 
+export interface ExceptionalClosure {
+  id: number;
+  startDate: string;
+  endDate: string;
+  reason: string | null;
+}
+
 export interface LaundryDetail extends Laundry {
   weekSchedule?: WeekSchedule;
   machines?: MachineInfo[];
+  exceptionalClosures?: ExceptionalClosure[];
 }
 
 export type LaundrySort = "distance" | "name" | "rating" | "open";
