@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Phone, Navigation, WashingMachine, Wind, Eye, Star, Clock, Pencil, Trash2, MessageSquareReply } from "lucide-react";
+import { Phone, Navigation, WashingMachine, Wind, Eye, Star, Clock, MessageSquareReply } from "lucide-react";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
