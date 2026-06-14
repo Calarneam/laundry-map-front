@@ -3,6 +3,29 @@
     "title": "Laundry Map",
     "comingSoon": "Coming soon..."
   },
+  "exceptionalClosure": {
+    "title": "Exceptional closures",
+    "addTitle": "Add a closure",
+    "from": "From",
+    "to": "To",
+    "reason": "Reason (optional)",
+    "reasonPlaceholder": "E.g. Renovation, Holidays...",
+    "add": "Add",
+    "noClosure": "No exceptional closure scheduled.",
+    "cancel": "Cancel",
+    "loadError": "Unable to load closures.",
+    "addSuccess": "Closure added.",
+    "deleteError": "Unable to delete the closure.",
+    "addError": "An error occurred.",
+    "dateRequired": "Please fill in both dates.",
+    "dateIncoherent": "Start date must be before end date.",
+    "banner": {
+      "fullClosure": "Exceptional closure",
+      "modifiedHours": "Modified hours",
+      "from": "From",
+      "to": "to"
+    }
+  },
   "wiline": {
     "syncButton": "Sync WI-LINE",
     "serialRequired": "Please enter a WI-LINE serial.",

@@ -3,6 +3,29 @@
     "title": "Laundry Map",
     "comingSoon": "Bientôt disponible..."
   },
+  "exceptionalClosure": {
+    "title": "Fermetures exceptionnelles",
+    "addTitle": "Ajouter une fermeture",
+    "from": "Du",
+    "to": "Au",
+    "reason": "Motif (optionnel)",
+    "reasonPlaceholder": "Ex: Travaux, Congés...",
+    "add": "Ajouter",
+    "noClosure": "Aucune fermeture exceptionnelle programmée.",
+    "cancel": "Annuler",
+    "loadError": "Impossible de charger les fermetures.",
+    "addSuccess": "Fermeture ajoutée.",
+    "deleteError": "Impossible de supprimer la fermeture.",
+    "addError": "Une erreur est survenue.",
+    "dateRequired": "Renseignez les deux dates.",
+    "dateIncoherent": "La date de début doit être avant la date de fin.",
+    "banner": {
+      "fullClosure": "Fermeture exceptionnelle",
+      "modifiedHours": "Horaires modifiés",
+      "from": "Du",
+      "to": "au"
+    }
+  },
   "wiline": {
     "syncButton": "Synchroniser WI-LINE",
     "serialRequired": "Renseignez un serial WI-LINE.",
