@@ -289,7 +289,7 @@ export default function LaundryDetailPage() {
     } finally {
       setReplySubmitting((prev) => ({ ...prev, [reviewId]: false }));
     }
-  }, [id, replyDrafts, replyEditing, handleCloseReplyForm]);
+  }, [id, replyDrafts, replyEditing, handleCloseReplyForm, t]);
 
   const handleDeleteReply = useCallback(async (reviewId: number) => {
     if (!id) return;
@@ -302,7 +302,7 @@ export default function LaundryDetailPage() {
     } catch {
       toast.error(t("review.replyDeleteError"));
     }
-  }, [id]);
+  }, [id, t]);
 
   // ── Derived ───────────────────────────────────────────────────────────────────
   const isWiLine = laundry?.isLive ?? false;
@@ -657,7 +657,7 @@ export default function LaundryDetailPage() {
                             responses={responses}
                             onDelete={() => handleDeleteReview(review.id)}
                             onReport={isAuthenticated ? () => setReportTargetId(review.id) : undefined}
-                            onDeleteResponse={isOwner && review.response ? (_i: number) => handleDeleteReply(review.id) : undefined}
+                            onDeleteResponse={isOwner && review.response ? () => handleDeleteReply(review.id) : undefined}
                           />
 
                           {/* Pro reply actions */}
