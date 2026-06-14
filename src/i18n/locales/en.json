@@ -6,10 +6,24 @@
   "exceptionalClosure": {
     "title": "Exceptional closures",
     "addTitle": "Add a closure",
+    "types": {
+      "fullClosure": "Full closure",
+      "modifiedHours": "Modified hours"
+    },
+    "days": {
+      "monday": "Mon",
+      "tuesday": "Tue",
+      "wednesday": "Wed",
+      "thursday": "Thu",
+      "friday": "Fri",
+      "saturday": "Sat",
+      "sunday": "Sun"
+    },
     "from": "From",
     "to": "To",
     "reason": "Reason (optional)",
     "reasonPlaceholder": "E.g. Renovation, Holidays...",
+    "modifiedHoursHint": "Select the affected days and replacement opening hours.",
     "add": "Add",
     "noClosure": "No exceptional closure scheduled.",
     "cancel": "Cancel",

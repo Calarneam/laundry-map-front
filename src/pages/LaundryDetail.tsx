@@ -47,6 +47,16 @@ function formatClosureDate(iso: string): string {
   });
 }
 
+function formatModifiedHoursSummary(t: ReturnType<typeof useTranslation>["t"], closure: ExceptionalClosure): string | null {
+  if (closure.type !== "modified_hours" || closure.openingHours.length === 0) {
+    return null;
+  }
+
+  return closure.openingHours
+    .map((slot) => `${t(`exceptionalClosure.days.${slot.day}`)} ${slot.startTime}-${slot.endTime}`)
+    .join(", ");
+}
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 function NoInfo({ label }: { label: string }) {
@@ -355,9 +365,10 @@ export default function LaundryDetailPage() {
         <div className="px-4 pb-2 md:px-0">
           <BannerWarning
             variant="warning"
-            title={t("exceptionalClosure.banner.fullClosure")}
+            title={t(activeClosure.type === "modified_hours" ? "exceptionalClosure.banner.modifiedHours" : "exceptionalClosure.banner.fullClosure")}
             description={[
               `${t("exceptionalClosure.banner.from")} ${formatClosureDate(activeClosure.startDate)} ${t("exceptionalClosure.banner.to")} ${formatClosureDate(activeClosure.endDate)}`,
+              formatModifiedHoursSummary(t, activeClosure),
               activeClosure.reason ?? "",
             ].filter(Boolean).join(" — ")}
           />
