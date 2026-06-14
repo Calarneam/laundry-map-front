@@ -312,7 +312,9 @@
       "tabs": {
         "professionals": "Pro Accounts",
         "laundries": "Laundries",
-        "reports": "Reports"
+        "reports": "Reports",
+        "moderation": "Moderation",
+        "blacklist": "Blacklist"
       },
       "nav": {
         "dashboard": "Dashboard",
@@ -377,6 +379,45 @@
         "refused": "Laundry refused."
       },
       "updateError": "Something went wrong."
+    },
+    "moderation": {
+      "title": "Reported comments",
+      "empty": "No reported comments.",
+      "reports": "reports",
+      "keep": "Keep",
+      "delete": "Delete",
+      "fetchError": "Failed to load reports.",
+      "keepSuccess": "Comment kept.",
+      "deleteSuccess": "Comment deleted.",
+      "actionError": "Something went wrong.",
+      "deleteModal": {
+        "title": "Delete comment",
+        "description": "This action is irreversible. Please provide a reason for deletion.",
+        "reasonPlaceholder": "Reason for deletion...",
+        "reasonRequired": "A reason is required.",
+        "banOption": "Ban author (optional)",
+        "banTemporary": "Temporary",
+        "banPermanent": "Permanent",
+        "banTemporaryNote": "The user will be temporarily banned.",
+        "banPermanentNote": "The user will be permanently banned.",
+        "confirm": "Confirm deletion",
+        "confirming": "Deleting...",
+        "error": "Something went wrong during deletion."
+      }
+    },
+    "blacklist": {
+      "title": "Forbidden words",
+      "empty": "No forbidden words.",
+      "addTitle": "Add a word",
+      "wordPlaceholder": "Forbidden word...",
+      "wordRequired": "The word is required.",
+      "add": "Add",
+      "adding": "Adding...",
+      "fetchError": "Failed to load the blacklist.",
+      "addSuccess": "Word added successfully.",
+      "addError": "Failed to add the word.",
+      "deleteSuccess": "Word deleted.",
+      "deleteError": "Failed to delete the word."
     }
   },
   "api": {
@@ -544,6 +585,25 @@
       "content": "For any questions regarding these GTC or to exercise your rights: contact@laundrymap.fr."
     }
   },
+  "report": {
+    "title": "Report this comment?",
+    "description": "Why do you want to report this comment? Your report will be reviewed by our moderation team.",
+    "reasonLabel": "Report reason",
+    "descriptionPlaceholder": "Additional details (optional)...",
+    "submit": "Report",
+    "button": "Report",
+    "successTitle": "Report sent",
+    "successDescription": "Thank you, your report has been submitted to our team.",
+    "errorTitle": "Error",
+    "errorDescription": "Something went wrong while submitting your report. Please try again.",
+    "reasons": {
+      "spam": "Spam / Advertising",
+      "hate_speech": "Hate speech",
+      "abusive_language": "Abusive language",
+      "illegal_content": "Illegal content",
+      "other": "Other"
+    }
+  },
   "terms": {
     "title": "Terms of Service",
     "lastUpdated": "Last updated: April 27, 2026",
@@ -605,5 +665,19 @@
   "favorite": {
     "title": "My Favorites",
     "searchPlaceholder": "Search by name..."
+  },
+  "review": {
+    "proResponseLabel": "Owner's response",
+    "reply": "Reply",
+    "editReply": "Edit reply",
+    "replyTitle": "Your reply",
+    "editReplyTitle": "Edit your reply",
+    "replyPlaceholder": "Write your reply (max 512 characters)...",
+    "replySending": "Sending...",
+    "replySuccess": "Reply published.",
+    "replyUpdated": "Reply updated.",
+    "replyDeleted": "Reply deleted.",
+    "replyError": "Failed to publish reply. Please try again.",
+    "replyDeleteError": "Failed to delete reply. Please try again."
   }
 }
