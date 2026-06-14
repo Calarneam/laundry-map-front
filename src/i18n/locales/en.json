@@ -664,7 +664,10 @@
   },
   "favorite": {
     "title": "My Favorites",
-    "searchPlaceholder": "Search by name..."
+    "searchPlaceholder": "Search by name...",
+    "empty": "You have no favourites yet",
+    "emptySearch": "No favourite matches your search",
+    "emptyHint": "Tap ♡ on a laundry to add it here"
   },
   "review": {
     "proResponseLabel": "Owner's response",
@@ -679,5 +682,9 @@
     "replyDeleted": "Reply deleted.",
     "replyError": "Failed to publish reply. Please try again.",
     "replyDeleteError": "Failed to delete reply. Please try again."
+  },
+  "errorBoundary": {
+    "message": "An unexpected error occurred.",
+    "reload": "Reload page"
   }
 }

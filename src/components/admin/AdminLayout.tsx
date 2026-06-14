@@ -23,7 +23,7 @@ export function AdminLayout({ children, activeTab = 'professionals' }: AdminLayo
     const [stats, setStats] = useState<AdminStats>({ pendingPros: 0, pendingLaundries: 0, reports: 0 });
 
     useEffect(() => {
-        adminProService.getStats().then(setStats).catch(() => {});
+        adminProService.getStats().then(setStats).catch(console.error);
     }, []);
 
     const tabItems = [

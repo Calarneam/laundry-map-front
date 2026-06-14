@@ -1,5 +1,6 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
 import ComponentsLibrary from './pages/ComponentsLibrary';
@@ -126,10 +127,10 @@ const router = createBrowserRouter([
 
 function App() {
   return (
-    <>
+    <ErrorBoundary>
       <Toaster />
       <RouterProvider router={router} />
-    </>
+    </ErrorBoundary>
   )
 }
 

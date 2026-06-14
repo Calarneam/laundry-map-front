@@ -664,7 +664,10 @@
   },
   "favorite": {
     "title": "Mes Favoris",
-    "searchPlaceholder": "Rechercher par nom..."
+    "searchPlaceholder": "Rechercher par nom...",
+    "empty": "Vous n'avez pas encore de favoris",
+    "emptySearch": "Aucun favori ne correspond à votre recherche",
+    "emptyHint": "Appuyez sur ♡ sur une laverie pour l'ajouter ici"
   },
   "review": {
     "proResponseLabel": "Réponse du professionnel",
@@ -679,5 +682,9 @@
     "replyDeleted": "Réponse supprimée.",
     "replyError": "Impossible de publier la réponse. Réessayez.",
     "replyDeleteError": "Impossible de supprimer la réponse. Réessayez."
+  },
+  "errorBoundary": {
+    "message": "Une erreur inattendue s'est produite.",
+    "reload": "Recharger la page"
   }
 }
