@@ -32,4 +32,29 @@ export const reviewService = {
   getMyReviews: async (): Promise<UserReview[]> => {
     return apiFetch("/user/reviews", { method: "GET" });
   },
+
+  /** POST /api/pro/laundries/:laundromatId/ratings/:ratingId/response */
+  replyToReview: async (laundromatId: number, reviewId: number, response: string): Promise<Review> => {
+    return apiFetch(`/pro/laundries/${laundromatId}/ratings/${reviewId}/response`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ response }),
+    });
+  },
+
+  /** PATCH /api/pro/laundries/:laundromatId/ratings/:ratingId/response */
+  updateReplyToReview: async (laundromatId: number, reviewId: number, response: string): Promise<Review> => {
+    return apiFetch(`/pro/laundries/${laundromatId}/ratings/${reviewId}/response`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ response }),
+    });
+  },
+
+  /** DELETE /api/pro/laundries/:laundromatId/ratings/:ratingId/response */
+  deleteReplyToReview: async (laundromatId: number, reviewId: number): Promise<void> => {
+    await apiFetch(`/pro/laundries/${laundromatId}/ratings/${reviewId}/response`, {
+      method: "DELETE",
+    });
+  },
 };

@@ -642,5 +642,19 @@
   "favorite": {
     "title": "Mes Favoris",
     "searchPlaceholder": "Rechercher par nom..."
+  },
+  "review": {
+    "proResponseLabel": "Réponse du professionnel",
+    "reply": "Répondre",
+    "editReply": "Modifier la réponse",
+    "replyTitle": "Votre réponse",
+    "editReplyTitle": "Modifier votre réponse",
+    "replyPlaceholder": "Rédigez votre réponse (512 caractères max)...",
+    "replySending": "Envoi en cours...",
+    "replySuccess": "Réponse publiée.",
+    "replyUpdated": "Réponse modifiée.",
+    "replyDeleted": "Réponse supprimée.",
+    "replyError": "Impossible de publier la réponse. Réessayez.",
+    "replyDeleteError": "Impossible de supprimer la réponse. Réessayez."
   }
 }

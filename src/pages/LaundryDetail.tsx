@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import { Phone, Navigation, WashingMachine, Wind, Eye, Star, Clock } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import { Phone, Navigation, WashingMachine, Wind, Eye, Star, Clock, MessageSquareReply } from "lucide-react";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -16,9 +17,11 @@ import { ModalReportReview } from "@/components/ui/modal-report-review";
 import { ModalDirections } from "@/components/ui/modal-directions";
 import { ImageViewer } from "@/components/ui/image-viewer";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
 import { laundryService } from "@/services/laundry.service";
 import { userService } from "@/services/user.service";
 import { reviewService } from "@/services/review.service";
+import { proService } from "@/services/pro.service";
 import { useAuth } from "@/contexts/AuthContext";
 import { ROUTES } from "@/routes";
 import type { Laundry, LaundryDetail, MachineInfo } from "@/types/laundry";
@@ -70,7 +73,8 @@ export default function LaundryDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const { t } = useTranslation();
 
   // Laundry passed from the map/list click — may be a partial Laundry (no weekSchedule)
   const existingLaundry = (location.state as { laundry?: Laundry } | null)?.laundry ?? null;
@@ -98,6 +102,17 @@ export default function LaundryDetailPage() {
   const [userHasReviewed, setUserHasReviewed] = useState(false);
   const [reportTargetId, setReportTargetId] = useState<number | null>(null);
 
+  // ── Pro reply state ───────────────────────────────────────────────────────────
+  const isPro = user?.roles?.includes("ROLE_PROFESSIONAL") ?? false;
+  const [isOwner, setIsOwner] = useState(false);
+  // reviewId → draft text
+  const [replyDrafts, setReplyDrafts] = useState<Record<number, string>>({});
+  // reviewId → is the reply form open
+  const [replyFormOpen, setReplyFormOpen] = useState<Record<number, boolean>>({});
+  // reviewId → is editing existing reply
+  const [replyEditing, setReplyEditing] = useState<Record<number, boolean>>({});
+  const [replySubmitting, setReplySubmitting] = useState<Record<number, boolean>>({});
+
   // ── Fetch full detail (always, to get weekSchedule + live data) ──────────────
   useEffect(() => {
     if (!id) return;
@@ -124,6 +139,17 @@ export default function LaundryDetailPage() {
     if (!id) return;
     userService.checkFavorite(Number(id)).then(setIsFavorite).catch(() => {});
   }, [id]);
+
+  // ── Check if pro is owner of this laundry ────────────────────────────────────
+  useEffect(() => {
+    if (!isPro || !id) return;
+    proService
+      .listLaundries()
+      .then((laundries) => {
+        setIsOwner(laundries.some((l) => l.id === Number(id)));
+      })
+      .catch(() => {});
+  }, [isPro, id]);
 
   // ── Toggle favorite ───────────────────────────────────────────────────────────
   const toggleFavorite = useCallback(async () => {
@@ -206,6 +232,51 @@ export default function LaundryDetailPage() {
       setReportTargetId(null);
     }
   }, [reportTargetId]);
+
+  // ── Pro reply handlers ────────────────────────────────────────────────────────
+  const handleOpenReplyForm = useCallback((reviewId: number, existingResponse?: string | null) => {
+    setReplyDrafts((prev) => ({ ...prev, [reviewId]: existingResponse ?? "" }));
+    setReplyEditing((prev) => ({ ...prev, [reviewId]: !!existingResponse }));
+    setReplyFormOpen((prev) => ({ ...prev, [reviewId]: true }));
+  }, []);
+
+  const handleCloseReplyForm = useCallback((reviewId: number) => {
+    setReplyFormOpen((prev) => ({ ...prev, [reviewId]: false }));
+    setReplyDrafts((prev) => ({ ...prev, [reviewId]: "" }));
+  }, []);
+
+  const handleSubmitReply = useCallback(async (reviewId: number) => {
+    if (!id) return;
+    const text = (replyDrafts[reviewId] ?? "").trim();
+    if (!text || text.length > 512) return;
+    setReplySubmitting((prev) => ({ ...prev, [reviewId]: true }));
+    try {
+      const isEditing = replyEditing[reviewId];
+      const updated = isEditing
+        ? await reviewService.updateReplyToReview(Number(id), reviewId, text)
+        : await reviewService.replyToReview(Number(id), reviewId, text);
+      setReviews((prev) => prev.map((r) => (r.id === reviewId ? updated : r)));
+      handleCloseReplyForm(reviewId);
+      toast.success(isEditing ? t("review.replyUpdated") : t("review.replySuccess"));
+    } catch {
+      toast.error(t("review.replyError"));
+    } finally {
+      setReplySubmitting((prev) => ({ ...prev, [reviewId]: false }));
+    }
+  }, [id, replyDrafts, replyEditing, handleCloseReplyForm]);
+
+  const handleDeleteReply = useCallback(async (reviewId: number) => {
+    if (!id) return;
+    try {
+      await reviewService.deleteReplyToReview(Number(id), reviewId);
+      setReviews((prev) =>
+        prev.map((r) => r.id === reviewId ? { ...r, response: null, respondedAt: null } : r)
+      );
+      toast.success(t("review.replyDeleted"));
+    } catch {
+      toast.error(t("review.replyDeleteError"));
+    }
+  }, [id]);
 
   // ── Derived ───────────────────────────────────────────────────────────────────
   const isWiLine = laundry?.isLive ?? false;
@@ -525,17 +596,83 @@ export default function LaundryDetailPage() {
                       const fullName = [firstName, lastName].filter(Boolean).join(" ") || "Anonyme";
                       const initials = [firstName[0], lastName[0]].filter(Boolean).join("").toUpperCase() || "?";
 
+                      const responses = review.response
+                        ? [{ author: t("review.proResponseLabel"), text: review.response, timeAgo: review.respondedAt ?? undefined }]
+                        : undefined;
+
+                      const isReplyFormOpen = replyFormOpen[review.id] ?? false;
+                      const draftText = replyDrafts[review.id] ?? "";
+                      const isEditing = replyEditing[review.id] ?? false;
+                      const isSubmitting = replySubmitting[review.id] ?? false;
+
                       return (
-                        <ReviewCard
-                          key={review.id}
-                          name={fullName}
-                          initials={initials}
-                          rating={review.rating ?? 0}
-                          timeAgo={review.commentedAt ?? review.ratedAt ?? undefined}
-                          text={review.comment ?? ""}
-                          onDelete={() => handleDeleteReview(review.id)}
-                          onReport={isAuthenticated ? () => setReportTargetId(review.id) : undefined}
-                        />
+                        <div key={review.id}>
+                          <ReviewCard
+                            name={fullName}
+                            initials={initials}
+                            rating={review.rating ?? 0}
+                            timeAgo={review.commentedAt ?? review.ratedAt ?? undefined}
+                            text={review.comment ?? ""}
+                            responses={responses}
+                            onDelete={() => handleDeleteReview(review.id)}
+                            onReport={isAuthenticated ? () => setReportTargetId(review.id) : undefined}
+                            onDeleteResponse={isOwner && review.response ? (_i: number) => handleDeleteReply(review.id) : undefined}
+                          />
+
+                          {/* Pro reply actions */}
+                          {isOwner && !isReplyFormOpen && (
+                            <div className="flex gap-2 mt-1 ml-4">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="gap-1.5 text-xs text-muted-foreground"
+                                onClick={() => handleOpenReplyForm(review.id, review.response)}
+                              >
+                                <MessageSquareReply className="size-3.5" />
+                                {review.response ? t("review.editReply") : t("review.reply")}
+                              </Button>
+                            </div>
+                          )}
+
+                          {/* Reply form */}
+                          {isOwner && isReplyFormOpen && (
+                            <div className="mt-2 ml-4 rounded-xl border border-border bg-muted/30 p-3 space-y-2">
+                              <p className="text-xs font-medium text-muted-foreground">
+                                {isEditing ? t("review.editReplyTitle") : t("review.replyTitle")}
+                              </p>
+                              <Textarea
+                                value={draftText}
+                                onChange={(e) => setReplyDrafts((prev) => ({ ...prev, [review.id]: e.target.value }))}
+                                placeholder={t("review.replyPlaceholder")}
+                                className="text-sm resize-none"
+                                rows={3}
+                                maxLength={512}
+                              />
+                              <div className="flex items-center justify-between gap-2">
+                                <span className={cn("text-xs", draftText.length > 512 ? "text-destructive" : "text-muted-foreground")}>
+                                  {draftText.length}/512
+                                </span>
+                                <div className="flex gap-2">
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleCloseReplyForm(review.id)}
+                                    disabled={isSubmitting}
+                                  >
+                                    {t("common.cancel")}
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    onClick={() => handleSubmitReply(review.id)}
+                                    disabled={!draftText.trim() || draftText.length > 512 || isSubmitting}
+                                  >
+                                    {isSubmitting ? t("review.replySending") : t("common.save")}
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
                       );
                     })}
 
@@ -577,7 +714,6 @@ export default function LaundryDetailPage() {
           onClose={() => setViewerOpen(false)}
         />
       )}
-
       <ModalReportReview
         open={reportTargetId !== null}
         onOpenChange={(open) => { if (!open) setReportTargetId(null); }}
