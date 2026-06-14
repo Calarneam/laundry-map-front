@@ -562,6 +562,25 @@
       "content": "For any questions regarding these GTC or to exercise your rights: contact@laundrymap.fr."
     }
   },
+  "report": {
+    "title": "Report this comment?",
+    "description": "Why do you want to report this comment? Your report will be reviewed by our moderation team.",
+    "reasonLabel": "Report reason",
+    "descriptionPlaceholder": "Additional details (optional)...",
+    "submit": "Report",
+    "button": "Report",
+    "successTitle": "Report sent",
+    "successDescription": "Thank you, your report has been submitted to our team.",
+    "errorTitle": "Error",
+    "errorDescription": "Something went wrong while submitting your report. Please try again.",
+    "reasons": {
+      "spam": "Spam / Advertising",
+      "hate_speech": "Hate speech",
+      "abusive_language": "Abusive language",
+      "illegal_content": "Illegal content",
+      "other": "Other"
+    }
+  },
   "terms": {
     "title": "Terms of Service",
     "lastUpdated": "Last updated: April 27, 2026",

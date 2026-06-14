@@ -562,6 +562,25 @@
       "content": "Pour toute question relative aux présentes CGV ou pour exercer vos droits : contact@laundrymap.fr."
     }
   },
+  "report": {
+    "title": "Signaler ce commentaire ?",
+    "description": "Pourquoi souhaitez-vous signaler ce commentaire ? Votre signalement sera examiné par notre équipe de modération.",
+    "reasonLabel": "Raison du signalement",
+    "descriptionPlaceholder": "Précisions supplémentaires (optionnel)...",
+    "submit": "Signaler",
+    "button": "Signaler",
+    "successTitle": "Signalement envoyé",
+    "successDescription": "Merci, votre signalement a bien été transmis à notre équipe.",
+    "errorTitle": "Erreur",
+    "errorDescription": "Une erreur est survenue lors du signalement. Veuillez réessayer.",
+    "reasons": {
+      "spam": "Spam / Publicité",
+      "hate_speech": "Discours haineux",
+      "abusive_language": "Langage abusif",
+      "illegal_content": "Contenu illégal",
+      "other": "Autre"
+    }
+  },
   "terms": {
     "title": "Conditions Générales d'Utilisation",
     "lastUpdated": "Dernière mise à jour : 27 avril 2026",
