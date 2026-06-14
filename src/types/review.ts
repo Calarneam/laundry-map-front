@@ -1,3 +1,5 @@
+export type ReportReason = "spam" | "hate_speech" | "abusive_language" | "illegal_content" | "other";
+
 export interface Review {
   id: number;
   rating: number | null;
@@ -6,11 +8,7 @@ export interface Review {
   commentedAt: string | null;
   response: string | null;
   respondedAt: string | null;
-  user: {
-    id: number;
-    firstName: string | null;
-    lastName: string | null;
-  } | null;
+  user: { id: number; firstName: string | null; lastName: string | null; } | null;
 }
 
 export interface ReviewsPage {
@@ -26,10 +24,7 @@ export interface UserReview {
   comment: string | null;
   ratedAt: string | null;
   commentedAt: string | null;
-  laundromat: {
-    id: number;
-    name: string;
-  };
+  laundromat: { id: number; name: string; };
 }
 
 export interface CreateReviewPayload {
@@ -43,6 +38,6 @@ export interface UpdateReviewPayload {
 }
 
 export interface ReportReviewPayload {
-  reason?: 'spam' | 'hate_speech' | 'abusive_language' | 'illegal_content' | 'other';
-  comment?: string;
+  reason?: ReportReason;
+  description?: string;
 }

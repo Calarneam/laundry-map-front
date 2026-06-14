@@ -3,6 +3,29 @@
     "title": "Laundry Map",
     "comingSoon": "Bientôt disponible..."
   },
+  "exceptionalClosure": {
+    "title": "Fermetures exceptionnelles",
+    "addTitle": "Ajouter une fermeture",
+    "from": "Du",
+    "to": "Au",
+    "reason": "Motif (optionnel)",
+    "reasonPlaceholder": "Ex: Travaux, Congés...",
+    "add": "Ajouter",
+    "noClosure": "Aucune fermeture exceptionnelle programmée.",
+    "cancel": "Annuler",
+    "loadError": "Impossible de charger les fermetures.",
+    "addSuccess": "Fermeture ajoutée.",
+    "deleteError": "Impossible de supprimer la fermeture.",
+    "addError": "Une erreur est survenue.",
+    "dateRequired": "Renseignez les deux dates.",
+    "dateIncoherent": "La date de début doit être avant la date de fin.",
+    "banner": {
+      "fullClosure": "Fermeture exceptionnelle",
+      "modifiedHours": "Horaires modifiés",
+      "from": "Du",
+      "to": "au"
+    }
+  },
   "wiline": {
     "syncButton": "Synchroniser WI-LINE",
     "serialRequired": "Renseignez un serial WI-LINE.",
@@ -289,7 +312,9 @@
       "tabs": {
         "professionals": "Comptes Pro",
         "laundries": "Laveries",
-        "reports": "Signalements"
+        "reports": "Signalements",
+        "moderation": "Modération",
+        "blacklist": "Liste noire"
       },
       "nav": {
         "dashboard": "Dashboard",
@@ -354,6 +379,45 @@
         "refused": "Laverie refusée."
       },
       "updateError": "Une erreur est survenue."
+    },
+    "moderation": {
+      "title": "Commentaires signalés",
+      "empty": "Aucun commentaire signalé.",
+      "reports": "signalements",
+      "keep": "Conserver",
+      "delete": "Supprimer",
+      "fetchError": "Impossible de charger les signalements.",
+      "keepSuccess": "Commentaire conservé.",
+      "deleteSuccess": "Commentaire supprimé.",
+      "actionError": "Une erreur est survenue.",
+      "deleteModal": {
+        "title": "Supprimer le commentaire",
+        "description": "Cette action est irréversible. Veuillez indiquer le motif de la suppression.",
+        "reasonPlaceholder": "Motif de la suppression...",
+        "reasonRequired": "Le motif est obligatoire.",
+        "banOption": "Bloquer l'auteur (optionnel)",
+        "banTemporary": "Temporaire",
+        "banPermanent": "Définitif",
+        "banTemporaryNote": "L'utilisateur sera bloqué temporairement.",
+        "banPermanentNote": "L'utilisateur sera bloqué définitivement.",
+        "confirm": "Confirmer la suppression",
+        "confirming": "Suppression en cours...",
+        "error": "Une erreur est survenue lors de la suppression."
+      }
+    },
+    "blacklist": {
+      "title": "Mots interdits",
+      "empty": "Aucun mot interdit.",
+      "addTitle": "Ajouter un mot",
+      "wordPlaceholder": "Mot interdit...",
+      "wordRequired": "Le mot est obligatoire.",
+      "add": "Ajouter",
+      "adding": "Ajout en cours...",
+      "fetchError": "Impossible de charger la liste des mots interdits.",
+      "addSuccess": "Mot ajouté avec succès.",
+      "addError": "Impossible d'ajouter le mot.",
+      "deleteSuccess": "Mot supprimé.",
+      "deleteError": "Impossible de supprimer le mot."
     }
   },
   "api": {
@@ -521,6 +585,25 @@
       "content": "Pour toute question relative aux présentes CGV ou pour exercer vos droits : contact@laundrymap.fr."
     }
   },
+  "report": {
+    "title": "Signaler ce commentaire ?",
+    "description": "Pourquoi souhaitez-vous signaler ce commentaire ? Votre signalement sera examiné par notre équipe de modération.",
+    "reasonLabel": "Raison du signalement",
+    "descriptionPlaceholder": "Précisions supplémentaires (optionnel)...",
+    "submit": "Signaler",
+    "button": "Signaler",
+    "successTitle": "Signalement envoyé",
+    "successDescription": "Merci, votre signalement a bien été transmis à notre équipe.",
+    "errorTitle": "Erreur",
+    "errorDescription": "Une erreur est survenue lors du signalement. Veuillez réessayer.",
+    "reasons": {
+      "spam": "Spam / Publicité",
+      "hate_speech": "Discours haineux",
+      "abusive_language": "Langage abusif",
+      "illegal_content": "Contenu illégal",
+      "other": "Autre"
+    }
+  },
   "terms": {
     "title": "Conditions Générales d'Utilisation",
     "lastUpdated": "Dernière mise à jour : 27 avril 2026",
@@ -585,6 +668,20 @@
     "empty": "Vous n'avez pas encore de favoris",
     "emptySearch": "Aucun favori ne correspond à votre recherche",
     "emptyHint": "Appuyez sur ♡ sur une laverie pour l'ajouter ici"
+  },
+  "review": {
+    "proResponseLabel": "Réponse du professionnel",
+    "reply": "Répondre",
+    "editReply": "Modifier la réponse",
+    "replyTitle": "Votre réponse",
+    "editReplyTitle": "Modifier votre réponse",
+    "replyPlaceholder": "Rédigez votre réponse (512 caractères max)...",
+    "replySending": "Envoi en cours...",
+    "replySuccess": "Réponse publiée.",
+    "replyUpdated": "Réponse modifiée.",
+    "replyDeleted": "Réponse supprimée.",
+    "replyError": "Impossible de publier la réponse. Réessayez.",
+    "replyDeleteError": "Impossible de supprimer la réponse. Réessayez."
   },
   "errorBoundary": {
     "message": "Une erreur inattendue s'est produite.",

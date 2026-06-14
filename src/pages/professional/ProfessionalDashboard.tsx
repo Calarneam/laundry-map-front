@@ -14,6 +14,21 @@ import { authService } from "@/services/auth.service";
 import { ROUTES } from "@/routes";
 import { cn } from "@/lib/utils";
 
+function formatDateDisplay(iso: string | null) {
+  if (!iso) return "—";
+  // Handle both "YYYY-MM-DD" and "YYYY-MM-DDTHH:mm" formats
+  const [datePart, timePart] = iso.split("T");
+  const [y, m, d] = datePart.split("-");
+  return timePart ? `${d}/${m}/${y} ${timePart}` : `${d}/${m}/${y}`;
+}
+
+// Keep old formatDate for addedDate / updatedAt fields (date-only strings)
+function formatDate(iso: string | null) {
+  if (!iso) return "—";
+  const [y, m, d] = iso.split("-");
+  return `${d}/${m}/${y}`;
+}
+
 function StatusBadge({ status }: { status: ProLaundry["status"] }) {
   if (status === "validated") {
     return (
@@ -36,18 +51,13 @@ function StatusBadge({ status }: { status: ProLaundry["status"] }) {
   );
 }
 
-function formatDate(iso: string | null) {
-  if (!iso) return "—";
-  const [y, m, d] = iso.split("-");
-  return `${d}/${m}/${y}`;
-}
-
 interface ExceptionalClosureModalProps {
   laundryId: number;
   onClose: () => void;
 }
 
 function ExceptionalClosureModal({ laundryId, onClose }: ExceptionalClosureModalProps) {
+  const { t } = useTranslation();
   const [closures, setClosures] = useState<ExceptionalClosure[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [startDate, setStartDate] = useState("");
@@ -56,22 +66,18 @@ function ExceptionalClosureModal({ laundryId, onClose }: ExceptionalClosureModal
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
+  // RG0030 — disable submit when dates are empty or incoherent
+  const isFormInvalid = !startDate || !endDate || startDate >= endDate;
+
   useEffect(() => {
     proService.listExceptionalClosures(laundryId)
       .then(setClosures)
-      .catch(() => toast.banner.error("Impossible de charger les fermetures."))
+      .catch(() => toast.banner.error(t("exceptionalClosure.loadError")))
       .finally(() => setIsLoading(false));
-  }, [laundryId]);
+  }, [laundryId, t]);
 
   const handleAdd = async () => {
-    if (!startDate || !endDate) {
-      toast.banner.error("Renseignez les deux dates.");
-      return;
-    }
-    if (startDate > endDate) {
-      toast.banner.error("La date de début doit être avant la date de fin.");
-      return;
-    }
+    if (isFormInvalid) return;
     setSubmitting(true);
     try {
       const created = await proService.createExceptionalClosure(laundryId, {
@@ -83,9 +89,9 @@ function ExceptionalClosureModal({ laundryId, onClose }: ExceptionalClosureModal
       setStartDate("");
       setEndDate("");
       setReason("");
-      toast.banner.success("Fermeture ajoutée.");
+      toast.banner.success(t("exceptionalClosure.addSuccess"));
     } catch {
-      toast.banner.error("Une erreur est survenue.");
+      toast.banner.error(t("exceptionalClosure.addError"));
     } finally {
       setSubmitting(false);
     }
@@ -97,7 +103,7 @@ function ExceptionalClosureModal({ laundryId, onClose }: ExceptionalClosureModal
       await proService.deleteExceptionalClosure(laundryId, closureId);
       setClosures((prev) => prev.filter((c) => c.id !== closureId));
     } catch {
-      toast.banner.error("Une erreur est survenue.");
+      toast.banner.error(t("exceptionalClosure.deleteError"));
     } finally {
       setDeletingId(null);
     }
@@ -107,31 +113,38 @@ function ExceptionalClosureModal({ laundryId, onClose }: ExceptionalClosureModal
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 px-0 pb-0">
       <div className="w-full max-w-lg rounded-t-3xl bg-background shadow-xl flex flex-col max-h-[85vh]">
         <div className="flex items-center justify-between px-5 pt-5 pb-3 border-b border-border">
-          <h2 className="text-lg font-bold">Fermetures exceptionnelles</h2>
-          <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fermer">
+          <h2 className="text-lg font-bold">{t("exceptionalClosure.title")}</h2>
+          <Button variant="ghost" size="icon" onClick={onClose} aria-label={t("exceptionalClosure.cancel")}>
             <X className="size-5" />
           </Button>
         </div>
 
         <div className="flex-1 overflow-auto px-5 pb-5 flex flex-col gap-4 pt-4">
           <div className="rounded-2xl border border-border bg-card p-4 flex flex-col gap-3">
-            <p className="text-sm font-semibold">Ajouter une fermeture</p>
+            <p className="text-sm font-semibold">{t("exceptionalClosure.addTitle")}</p>
+            {/* RG0076 — date + time inputs */}
             <div className="flex gap-3">
               <div className="flex-1 flex flex-col gap-1">
-                <label htmlFor="closure-start" className="text-xs text-muted-foreground">Du</label>
-                <Input id="closure-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                <label htmlFor="closure-start" className="text-xs text-muted-foreground">{t("exceptionalClosure.from")}</label>
+                <Input id="closure-start" type="datetime-local" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
               </div>
               <div className="flex-1 flex flex-col gap-1">
-                <label htmlFor="closure-end" className="text-xs text-muted-foreground">Au</label>
-                <Input id="closure-end" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+                <label htmlFor="closure-end" className="text-xs text-muted-foreground">{t("exceptionalClosure.to")}</label>
+                <Input id="closure-end" type="datetime-local" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
               </div>
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="closure-reason" className="text-xs text-muted-foreground">Motif (optionnel)</label>
-              <Input id="closure-reason" placeholder="Ex: Travaux, Congés..." value={reason} onChange={(e) => setReason(e.target.value)} />
+              <label htmlFor="closure-reason" className="text-xs text-muted-foreground">{t("exceptionalClosure.reason")}</label>
+              <Input
+                id="closure-reason"
+                placeholder={t("exceptionalClosure.reasonPlaceholder")}
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+              />
             </div>
-            <Button size="sm" onClick={handleAdd} disabled={submitting} className="w-full">
-              {submitting ? <Spinner className="size-4" /> : "Ajouter"}
+            {/* RG0030 — button disabled when form is invalid */}
+            <Button size="sm" onClick={handleAdd} disabled={submitting || isFormInvalid} className="w-full">
+              {submitting ? <Spinner className="size-4" /> : t("exceptionalClosure.add")}
             </Button>
           </div>
 
@@ -142,8 +155,8 @@ function ExceptionalClosureModal({ laundryId, onClose }: ExceptionalClosureModal
           ) : closures.length === 0 ? (
             <EmptyState
               icon={<CalendarOff className="size-6" />}
-              title="Aucune fermeture"
-              description="Vos fermetures exceptionnelles apparaîtront ici."
+              title={t("exceptionalClosure.noClosure")}
+              description=""
               size="sm"
             />
           ) : (
@@ -154,7 +167,7 @@ function ExceptionalClosureModal({ laundryId, onClose }: ExceptionalClosureModal
                     <CalendarOff className="size-4 shrink-0 text-orange-500" />
                     <div className="min-w-0">
                       <p className="text-sm font-medium">
-                        {formatDate(c.startDate)} → {formatDate(c.endDate)}
+                        {formatDateDisplay(c.startDate)} → {formatDateDisplay(c.endDate)}
                       </p>
                       {c.reason && <p className="text-xs text-muted-foreground truncate">{c.reason}</p>}
                     </div>
@@ -164,7 +177,7 @@ function ExceptionalClosureModal({ laundryId, onClose }: ExceptionalClosureModal
                     size="icon-xs"
                     onClick={() => handleDelete(c.id)}
                     disabled={deletingId === c.id}
-                    aria-label="Supprimer"
+                    aria-label={t("exceptionalClosure.cancel")}
                     className="text-muted-foreground hover:text-destructive shrink-0"
                   >
                     {deletingId === c.id ? <Spinner className="size-4" /> : <Trash2 className="size-4" />}
@@ -185,6 +198,7 @@ interface ProLaundryCardProps {
 }
 
 function ProLaundryCard({ laundry, onDeleted }: ProLaundryCardProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const isValidated = laundry.status === "validated";
   const addressStr = laundry.address
@@ -262,7 +276,7 @@ function ProLaundryCard({ laundry, onDeleted }: ProLaundryCardProps) {
               disabled={!isValidated}
               onClick={() => setShowClosureModal(true)}
             >
-              Fermeture
+              {t("exceptionalClosure.title")}
             </Button>
           </div>
         </div>

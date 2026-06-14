@@ -1,5 +1,5 @@
 import { apiFetch, STORAGE_BASE_URL } from "./api";
-import type { Laundry, LaundryDetail } from "@/types/laundry";
+import type { Laundry, LaundryDetail, ExceptionalClosure } from "@/types/laundry";
 import type { WeekSchedule } from "@/components/ui/opening-hours";
 
 export interface NearbyParams {
@@ -76,6 +76,7 @@ interface BackendLaundryDetail {
   averageRating?: number;
   ratingsCount?: number;
   isWiLineSynced?: boolean;
+  exceptionalClosures?: Array<{ id: number; startDate: string; endDate: string; reason: string | null }>;
   // WiLine optional
   phone?: string;
   contactPhone?: string;
@@ -184,6 +185,12 @@ function mapBackendLaundryDetail(b: BackendLaundryDetail, existing?: Laundry | n
         price: e.price != null ? String(e.price) : undefined,
         duration: e.duration ?? undefined,
       })),
+    exceptionalClosures: b.exceptionalClosures?.map((c): ExceptionalClosure => ({
+      id: c.id,
+      startDate: c.startDate,
+      endDate: c.endDate,
+      reason: c.reason,
+    })),
   };
 }
 
