@@ -585,5 +585,9 @@
     "empty": "You have no favourites yet",
     "emptySearch": "No favourite matches your search",
     "emptyHint": "Tap ♡ on a laundry to add it here"
+  },
+  "errorBoundary": {
+    "message": "An unexpected error occurred.",
+    "reload": "Reload page"
   }
 }
