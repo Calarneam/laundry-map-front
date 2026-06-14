@@ -76,9 +76,28 @@ export interface WiLineDetailsResponse {
 
 export interface ExceptionalClosure {
   id: number;
+  type: "full_closure" | "modified_hours";
   startDate: string;
   endDate: string;
   reason: string | null;
+  openingHours: Array<{
+    id?: number;
+    day: string;
+    startTime: string;
+    endTime: string;
+  }>;
+}
+
+export interface ExceptionalClosurePayload {
+  type: "full_closure" | "modified_hours";
+  startDate: string;
+  endDate: string;
+  reason?: string;
+  openingHours?: Array<{
+    day: string;
+    startTime: string;
+    endTime: string;
+  }>;
 }
 
 export const proService = {
@@ -94,7 +113,7 @@ export const proService = {
   listExceptionalClosures: (id: number): Promise<ExceptionalClosure[]> =>
     apiFetch(`/pro/laundries/${id}/exceptional-closures`, { method: "GET" }),
 
-  createExceptionalClosure: (id: number, payload: { startDate: string; endDate: string; reason?: string }): Promise<ExceptionalClosure> =>
+  createExceptionalClosure: (id: number, payload: ExceptionalClosurePayload): Promise<ExceptionalClosure> =>
     apiFetch(`/pro/laundries/${id}/exceptional-closures`, {
       method: "POST",
       body: JSON.stringify(payload),

@@ -6,10 +6,24 @@
   "exceptionalClosure": {
     "title": "Fermetures exceptionnelles",
     "addTitle": "Ajouter une fermeture",
+    "types": {
+      "fullClosure": "Fermeture complete",
+      "modifiedHours": "Horaires modifies"
+    },
+    "days": {
+      "monday": "Lun",
+      "tuesday": "Mar",
+      "wednesday": "Mer",
+      "thursday": "Jeu",
+      "friday": "Ven",
+      "saturday": "Sam",
+      "sunday": "Dim"
+    },
     "from": "Du",
     "to": "Au",
     "reason": "Motif (optionnel)",
     "reasonPlaceholder": "Ex: Travaux, Congés...",
+    "modifiedHoursHint": "Selectionnez les jours concernes et les nouveaux horaires.",
     "add": "Ajouter",
     "noClosure": "Aucune fermeture exceptionnelle programmée.",
     "cancel": "Annuler",

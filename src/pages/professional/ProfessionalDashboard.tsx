@@ -9,7 +9,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ModalConfirmDelete } from "@/components/ui/modal-confirm-delete";
 import { toast } from "@/components/ui/sonner";
-import { proService, type ProLaundry, type ExceptionalClosure } from "@/services/pro.service";
+import { proService, type ProLaundry, type ExceptionalClosure, type ExceptionalClosurePayload } from "@/services/pro.service";
 import { authService } from "@/services/auth.service";
 import { ROUTES } from "@/routes";
 import { cn } from "@/lib/utils";
@@ -56,18 +56,66 @@ interface ExceptionalClosureModalProps {
   onClose: () => void;
 }
 
+const EXCEPTION_DAYS = [
+  { value: "monday", key: "mon" },
+  { value: "tuesday", key: "tue" },
+  { value: "wednesday", key: "wed" },
+  { value: "thursday", key: "thu" },
+  { value: "friday", key: "fri" },
+  { value: "saturday", key: "sat" },
+  { value: "sunday", key: "sun" },
+] as const;
+
+type ExceptionalHourDraft = {
+  day: string;
+  enabled: boolean;
+  startTime: string;
+  endTime: string;
+};
+
+function buildDefaultExceptionalHours(): ExceptionalHourDraft[] {
+  return EXCEPTION_DAYS.map((day) => ({
+    day: day.value,
+    enabled: false,
+    startTime: "09:00",
+    endTime: "18:00",
+  }));
+}
+
+function formatExceptionalClosureSummary(t: ReturnType<typeof useTranslation>["t"], closure: ExceptionalClosure) {
+  const title = closure.type === "modified_hours"
+    ? t("exceptionalClosure.banner.modifiedHours")
+    : t("exceptionalClosure.banner.fullClosure");
+
+  const openingHours = closure.openingHours.length > 0
+    ? closure.openingHours.map((slot) => `${t(`exceptionalClosure.days.${slot.day}`)} ${slot.startTime}-${slot.endTime}`).join(", ")
+    : undefined;
+
+  return {
+    title,
+    details: [
+      `${formatDateDisplay(closure.startDate)} → ${formatDateDisplay(closure.endDate)}`,
+      openingHours,
+      closure.reason ?? undefined,
+    ].filter(Boolean).join(" • "),
+  };
+}
+
 function ExceptionalClosureModal({ laundryId, onClose }: ExceptionalClosureModalProps) {
   const { t } = useTranslation();
   const [closures, setClosures] = useState<ExceptionalClosure[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [type, setType] = useState<ExceptionalClosure["type"]>("full_closure");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [reason, setReason] = useState("");
+  const [openingHours, setOpeningHours] = useState<ExceptionalHourDraft[]>(() => buildDefaultExceptionalHours());
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
-  // RG0030 — disable submit when dates are empty or incoherent
-  const isFormInvalid = !startDate || !endDate || startDate >= endDate;
+  const enabledOpeningHours = openingHours.filter((slot) => slot.enabled);
+  const hasInvalidOpeningHours = enabledOpeningHours.some((slot) => !slot.startTime || !slot.endTime || slot.startTime >= slot.endTime);
+  const isFormInvalid = !startDate || !endDate || startDate >= endDate || (type === "modified_hours" && (enabledOpeningHours.length === 0 || hasInvalidOpeningHours));
 
   useEffect(() => {
     proService.listExceptionalClosures(laundryId)
@@ -80,15 +128,26 @@ function ExceptionalClosureModal({ laundryId, onClose }: ExceptionalClosureModal
     if (isFormInvalid) return;
     setSubmitting(true);
     try {
-      const created = await proService.createExceptionalClosure(laundryId, {
+      const payload: ExceptionalClosurePayload = {
+        type,
         startDate,
         endDate,
         ...(reason.trim() && { reason: reason.trim() }),
-      });
+        ...(type === "modified_hours" && {
+          openingHours: enabledOpeningHours.map((slot) => ({
+            day: slot.day,
+            startTime: slot.startTime,
+            endTime: slot.endTime,
+          })),
+        }),
+      };
+      const created = await proService.createExceptionalClosure(laundryId, payload);
       setClosures((prev) => [...prev, created]);
+      setType("full_closure");
       setStartDate("");
       setEndDate("");
       setReason("");
+      setOpeningHours(buildDefaultExceptionalHours());
       toast.banner.success(t("exceptionalClosure.addSuccess"));
     } catch {
       toast.banner.error(t("exceptionalClosure.addError"));
@@ -122,6 +181,14 @@ function ExceptionalClosureModal({ laundryId, onClose }: ExceptionalClosureModal
         <div className="flex-1 overflow-auto px-5 pb-5 flex flex-col gap-4 pt-4">
           <div className="rounded-2xl border border-border bg-card p-4 flex flex-col gap-3">
             <p className="text-sm font-semibold">{t("exceptionalClosure.addTitle")}</p>
+            <div className="flex gap-2">
+              <Button type="button" size="sm" variant={type === "full_closure" ? "default" : "outline"} className="flex-1" onClick={() => setType("full_closure")}>
+                {t("exceptionalClosure.types.fullClosure")}
+              </Button>
+              <Button type="button" size="sm" variant={type === "modified_hours" ? "default" : "outline"} className="flex-1" onClick={() => setType("modified_hours")}>
+                {t("exceptionalClosure.types.modifiedHours")}
+              </Button>
+            </div>
             {/* RG0076 — date + time inputs */}
             <div className="flex gap-3">
               <div className="flex-1 flex flex-col gap-1">
@@ -142,6 +209,19 @@ function ExceptionalClosureModal({ laundryId, onClose }: ExceptionalClosureModal
                 onChange={(e) => setReason(e.target.value)}
               />
             </div>
+            {type === "modified_hours" && (
+              <div className="flex flex-col gap-2">
+                <p className="text-xs text-muted-foreground">{t("exceptionalClosure.modifiedHoursHint")}</p>
+                {openingHours.map((slot, index) => (
+                  <div key={slot.day} className="grid grid-cols-[56px_1fr_1fr_auto] items-center gap-2">
+                    <span className="text-xs font-medium text-foreground">{t(`exceptionalClosure.days.${EXCEPTION_DAYS[index]?.value ?? slot.day}`)}</span>
+                    <Input type="time" value={slot.startTime} disabled={!slot.enabled} onChange={(e) => setOpeningHours((prev) => prev.map((current, currentIndex) => currentIndex === index ? { ...current, startTime: e.target.value } : current))} />
+                    <Input type="time" value={slot.endTime} disabled={!slot.enabled} onChange={(e) => setOpeningHours((prev) => prev.map((current, currentIndex) => currentIndex === index ? { ...current, endTime: e.target.value } : current))} />
+                    <input type="checkbox" checked={slot.enabled} onChange={(e) => setOpeningHours((prev) => prev.map((current, currentIndex) => currentIndex === index ? { ...current, enabled: e.target.checked } : current))} aria-label={`${slot.day}-enabled`} />
+                  </div>
+                ))}
+              </div>
+            )}
             {/* RG0030 — button disabled when form is invalid */}
             <Button size="sm" onClick={handleAdd} disabled={submitting || isFormInvalid} className="w-full">
               {submitting ? <Spinner className="size-4" /> : t("exceptionalClosure.add")}
@@ -166,10 +246,8 @@ function ExceptionalClosureModal({ laundryId, onClose }: ExceptionalClosureModal
                   <div className="flex items-center gap-2 min-w-0">
                     <CalendarOff className="size-4 shrink-0 text-orange-500" />
                     <div className="min-w-0">
-                      <p className="text-sm font-medium">
-                        {formatDateDisplay(c.startDate)} → {formatDateDisplay(c.endDate)}
-                      </p>
-                      {c.reason && <p className="text-xs text-muted-foreground truncate">{c.reason}</p>}
+                      <p className="text-sm font-medium">{formatExceptionalClosureSummary(t, c).title}</p>
+                      <p className="text-xs text-muted-foreground truncate">{formatExceptionalClosureSummary(t, c).details}</p>
                     </div>
                   </div>
                   <Button
