@@ -1,27 +1,61 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import { Phone, Navigation, WashingMachine, Wind, Eye, Star, Clock } from "lucide-react";
+import { Phone, Navigation, WashingMachine, Wind, Eye, Star, Clock, MessageSquareReply } from "lucide-react";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { BackButton } from "@/components/ui/back-button";
+import { BannerWarning } from "@/components/ui/banner-warning";
 import { LiveBadge } from "@/components/ui/live-badge";
 import { MachineBadge } from "@/components/ui/machine-badge";
 import { OpeningHours } from "@/components/ui/opening-hours";
 import { RatingOverview } from "@/components/ui/rating-overview";
 import { ReviewCard } from "@/components/ui/review-card";
 import { ReviewModal } from "@/components/ui/review-modal";
+import { ModalReportReview } from "@/components/ui/modal-report-review";
 import { ModalDirections } from "@/components/ui/modal-directions";
 import { ImageViewer } from "@/components/ui/image-viewer";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
 import { laundryService } from "@/services/laundry.service";
 import { userService } from "@/services/user.service";
 import { reviewService } from "@/services/review.service";
+import { proService } from "@/services/pro.service";
 import { useAuth } from "@/contexts/AuthContext";
 import { ROUTES } from "@/routes";
-import type { Laundry, LaundryDetail, MachineInfo } from "@/types/laundry";
-import type { Review } from "@/types/review";
+import type { Laundry, LaundryDetail, MachineInfo, ExceptionalClosure } from "@/types/laundry";
+import type { Review, ReportReviewPayload } from "@/types/review";
+
+// ── Exceptional closure helpers ───────────────────────────────────────────────
+
+function getActiveClosure(closures?: ExceptionalClosure[]): ExceptionalClosure | null {
+  if (!closures || closures.length === 0) return null;
+  const now = new Date();
+  return closures.find((c) => new Date(c.startDate) <= now && now <= new Date(c.endDate)) ?? null;
+}
+
+function formatClosureDate(iso: string): string {
+  const d = new Date(iso);
+  return d.toLocaleString(undefined, {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function formatModifiedHoursSummary(t: ReturnType<typeof useTranslation>["t"], closure: ExceptionalClosure): string | null {
+  if (closure.type !== "modified_hours" || closure.openingHours.length === 0) {
+    return null;
+  }
+
+  return closure.openingHours
+    .map((slot) => `${t(`exceptionalClosure.days.${slot.day}`)} ${slot.startTime}-${slot.endTime}`)
+    .join(", ");
+}
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -33,7 +67,13 @@ function NoInfo({ label }: { label: string }) {
   );
 }
 
-function buildMachines(machines?: MachineInfo[], machineCount = 0, dryerCount = 0) {
+function buildMachines(
+  machineLabel: string,
+  dryerLabel: string,
+  machines?: MachineInfo[],
+  machineCount = 0,
+  dryerCount = 0,
+) {
   // Prefer individual machine data (from WI-LINE) — shows real status
   if (machines && machines.length > 0) {
     return machines
@@ -41,7 +81,7 @@ function buildMachines(machines?: MachineInfo[], machineCount = 0, dryerCount = 
       .slice(0, 16)
       .map((m, i) => ({
         Icon: m.type === "washer" ? WashingMachine : Wind,
-        label: m.type === "washer" ? "Machine" : "Séchoir",
+        label: m.type === "washer" ? machineLabel : dryerLabel,
         status: m.status,
         key: `${m.type}-${i}`,
       }));
@@ -50,13 +90,13 @@ function buildMachines(machines?: MachineInfo[], machineCount = 0, dryerCount = 
   return [
     ...Array.from({ length: Math.min(machineCount, 10) }, (_, i) => ({
       Icon: WashingMachine,
-      label: "Machine",
+      label: machineLabel,
       status: undefined as undefined,
       key: `m${i}`,
     })),
     ...Array.from({ length: Math.min(dryerCount, 6) }, (_, i) => ({
       Icon: Wind,
-      label: "Séchoir",
+      label: dryerLabel,
       status: undefined as undefined,
       key: `d${i}`,
     })),
@@ -66,10 +106,11 @@ function buildMachines(machines?: MachineInfo[], machineCount = 0, dryerCount = 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function LaundryDetailPage() {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
 
   // Laundry passed from the map/list click — may be a partial Laundry (no weekSchedule)
   const existingLaundry = (location.state as { laundry?: Laundry } | null)?.laundry ?? null;
@@ -95,6 +136,18 @@ export default function LaundryDetailPage() {
   const [showAllReviews, setShowAllReviews] = useState(false); // RG0040
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [userHasReviewed, setUserHasReviewed] = useState(false);
+  const [reportTargetId, setReportTargetId] = useState<number | null>(null);
+
+  // ── Pro reply state ───────────────────────────────────────────────────────────
+  const isPro = user?.roles?.includes("ROLE_PROFESSIONAL") ?? false;
+  const [isOwner, setIsOwner] = useState(false);
+  // reviewId → draft text
+  const [replyDrafts, setReplyDrafts] = useState<Record<number, string>>({});
+  // reviewId → is the reply form open
+  const [replyFormOpen, setReplyFormOpen] = useState<Record<number, boolean>>({});
+  // reviewId → is editing existing reply
+  const [replyEditing, setReplyEditing] = useState<Record<number, boolean>>({});
+  const [replySubmitting, setReplySubmitting] = useState<Record<number, boolean>>({});
 
   // ── Fetch full detail (always, to get weekSchedule + live data) ──────────────
   useEffect(() => {
@@ -120,8 +173,19 @@ export default function LaundryDetailPage() {
   // ── Check favorite status ─────────────────────────────────────────────────────
   useEffect(() => {
     if (!id) return;
-    userService.checkFavorite(Number(id)).then(setIsFavorite).catch(() => {});
+    userService.checkFavorite(Number(id)).then(setIsFavorite).catch(console.error);
   }, [id]);
+
+  // ── Check if pro is owner of this laundry ────────────────────────────────────
+  useEffect(() => {
+    if (!isPro || !id) return;
+    proService
+      .listLaundries()
+      .then((laundries) => {
+        setIsOwner(laundries.some((l) => l.id === Number(id)));
+      })
+      .catch(() => {});
+  }, [isPro, id]);
 
   // ── Toggle favorite ───────────────────────────────────────────────────────────
   const toggleFavorite = useCallback(async () => {
@@ -160,7 +224,7 @@ export default function LaundryDetailPage() {
         // Check if current user already has a review
         // (we don't have user ID easily, so we'll rely on 409 from server)
       })
-      .catch(() => {})
+      .catch(console.error)
       .finally(() => setReviewsLoading(false));
   }, [id]);
 
@@ -193,9 +257,67 @@ export default function LaundryDetailPage() {
     } catch { /* best-effort delete, ignore error */ }
   }, []);
 
+  const handleReportSubmit = useCallback(async (payload: ReportReviewPayload) => {
+    if (reportTargetId === null) return;
+    try {
+      await reviewService.report(reportTargetId, payload);
+      toast.success("Signalement envoyé");
+    } catch {
+      toast.error("Erreur lors du signalement");
+    } finally {
+      setReportTargetId(null);
+    }
+  }, [reportTargetId]);
+
+  // ── Pro reply handlers ────────────────────────────────────────────────────────
+  const handleOpenReplyForm = useCallback((reviewId: number, existingResponse?: string | null) => {
+    setReplyDrafts((prev) => ({ ...prev, [reviewId]: existingResponse ?? "" }));
+    setReplyEditing((prev) => ({ ...prev, [reviewId]: !!existingResponse }));
+    setReplyFormOpen((prev) => ({ ...prev, [reviewId]: true }));
+  }, []);
+
+  const handleCloseReplyForm = useCallback((reviewId: number) => {
+    setReplyFormOpen((prev) => ({ ...prev, [reviewId]: false }));
+    setReplyDrafts((prev) => ({ ...prev, [reviewId]: "" }));
+  }, []);
+
+  const handleSubmitReply = useCallback(async (reviewId: number) => {
+    if (!id) return;
+    const text = (replyDrafts[reviewId] ?? "").trim();
+    if (!text || text.length > 512) return;
+    setReplySubmitting((prev) => ({ ...prev, [reviewId]: true }));
+    try {
+      const isEditing = replyEditing[reviewId];
+      const updated = isEditing
+        ? await reviewService.updateReplyToReview(Number(id), reviewId, text)
+        : await reviewService.replyToReview(Number(id), reviewId, text);
+      setReviews((prev) => prev.map((r) => (r.id === reviewId ? updated : r)));
+      handleCloseReplyForm(reviewId);
+      toast.success(isEditing ? t("review.replyUpdated") : t("review.replySuccess"));
+    } catch {
+      toast.error(t("review.replyError"));
+    } finally {
+      setReplySubmitting((prev) => ({ ...prev, [reviewId]: false }));
+    }
+  }, [id, replyDrafts, replyEditing, handleCloseReplyForm, t]);
+
+  const handleDeleteReply = useCallback(async (reviewId: number) => {
+    if (!id) return;
+    try {
+      await reviewService.deleteReplyToReview(Number(id), reviewId);
+      setReviews((prev) =>
+        prev.map((r) => r.id === reviewId ? { ...r, response: null, respondedAt: null } : r)
+      );
+      toast.success(t("review.replyDeleted"));
+    } catch {
+      toast.error(t("review.replyDeleteError"));
+    }
+  }, [id, t]);
+
   // ── Derived ───────────────────────────────────────────────────────────────────
   const isWiLine = laundry?.isLive ?? false;
-  const machines = buildMachines(laundry?.machines, laundry?.machineCount, laundry?.dryerCount);
+  const machines = buildMachines(t("common.machine"), t("common.dryer"), laundry?.machines, laundry?.machineCount, laundry?.dryerCount);
+  const activeClosure = getActiveClosure(laundry?.exceptionalClosures);
 
   // Tarifs : machines avec prix (depuis WI-LINE ou équipements DB)
   const machinesWithPrice = (laundry?.machines ?? []).filter((m) => m.price != null);
@@ -237,6 +359,21 @@ export default function LaundryDetailPage() {
           />
         </button>
       </div>
+
+      {/* ── Exceptional closure banner (Issue #22) ── */}
+      {activeClosure && (
+        <div className="px-4 pb-2 md:px-0">
+          <BannerWarning
+            variant="warning"
+            title={t(activeClosure.type === "modified_hours" ? "exceptionalClosure.banner.modifiedHours" : "exceptionalClosure.banner.fullClosure")}
+            description={[
+              `${t("exceptionalClosure.banner.from")} ${formatClosureDate(activeClosure.startDate)} ${t("exceptionalClosure.banner.to")} ${formatClosureDate(activeClosure.endDate)}`,
+              formatModifiedHoursSummary(t, activeClosure),
+              activeClosure.reason ?? "",
+            ].filter(Boolean).join(" — ")}
+          />
+        </div>
+      )}
 
       {/* ── Photo gallery ── */}
       {loading && !laundry ? (
@@ -456,7 +593,7 @@ export default function LaundryDetailPage() {
                     ) : (
                       <Wind className="size-4 text-muted-foreground" />
                     )}
-                    {m.type === "washer" ? "Machine" : "Séchoir"}
+                    {m.type === "washer" ? t("common.machine") : t("common.dryer")}
                     {m.capacity != null && (
                       <span className="text-muted-foreground">({m.capacity} kg)</span>
                     )}
@@ -511,16 +648,83 @@ export default function LaundryDetailPage() {
                       const fullName = [firstName, lastName].filter(Boolean).join(" ") || "Anonyme";
                       const initials = [firstName[0], lastName[0]].filter(Boolean).join("").toUpperCase() || "?";
 
+                      const responses = review.response
+                        ? [{ author: t("review.proResponseLabel"), text: review.response, timeAgo: review.respondedAt ?? undefined }]
+                        : undefined;
+
+                      const isReplyFormOpen = replyFormOpen[review.id] ?? false;
+                      const draftText = replyDrafts[review.id] ?? "";
+                      const isEditing = replyEditing[review.id] ?? false;
+                      const isSubmitting = replySubmitting[review.id] ?? false;
+
                       return (
-                        <ReviewCard
-                          key={review.id}
-                          name={fullName}
-                          initials={initials}
-                          rating={review.rating ?? 0}
-                          timeAgo={review.commentedAt ?? review.ratedAt ?? undefined}
-                          text={review.comment ?? ""}
-                          onDelete={() => handleDeleteReview(review.id)}
-                        />
+                        <div key={review.id}>
+                          <ReviewCard
+                            name={fullName}
+                            initials={initials}
+                            rating={review.rating ?? 0}
+                            timeAgo={review.commentedAt ?? review.ratedAt ?? undefined}
+                            text={review.comment ?? ""}
+                            responses={responses}
+                            onDelete={() => handleDeleteReview(review.id)}
+                            onReport={isAuthenticated ? () => setReportTargetId(review.id) : undefined}
+                            onDeleteResponse={isOwner && review.response ? () => handleDeleteReply(review.id) : undefined}
+                          />
+
+                          {/* Pro reply actions */}
+                          {isOwner && !isReplyFormOpen && (
+                            <div className="flex gap-2 mt-1 ml-4">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="gap-1.5 text-xs text-muted-foreground"
+                                onClick={() => handleOpenReplyForm(review.id, review.response)}
+                              >
+                                <MessageSquareReply className="size-3.5" />
+                                {review.response ? t("review.editReply") : t("review.reply")}
+                              </Button>
+                            </div>
+                          )}
+
+                          {/* Reply form */}
+                          {isOwner && isReplyFormOpen && (
+                            <div className="mt-2 ml-4 rounded-xl border border-border bg-muted/30 p-3 space-y-2">
+                              <p className="text-xs font-medium text-muted-foreground">
+                                {isEditing ? t("review.editReplyTitle") : t("review.replyTitle")}
+                              </p>
+                              <Textarea
+                                value={draftText}
+                                onChange={(e) => setReplyDrafts((prev) => ({ ...prev, [review.id]: e.target.value }))}
+                                placeholder={t("review.replyPlaceholder")}
+                                className="text-sm resize-none"
+                                rows={3}
+                                maxLength={512}
+                              />
+                              <div className="flex items-center justify-between gap-2">
+                                <span className={cn("text-xs", draftText.length > 512 ? "text-destructive" : "text-muted-foreground")}>
+                                  {draftText.length}/512
+                                </span>
+                                <div className="flex gap-2">
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleCloseReplyForm(review.id)}
+                                    disabled={isSubmitting}
+                                  >
+                                    {t("common.cancel")}
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    onClick={() => handleSubmitReply(review.id)}
+                                    disabled={!draftText.trim() || draftText.length > 512 || isSubmitting}
+                                  >
+                                    {isSubmitting ? t("review.replySending") : t("common.save")}
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
                       );
                     })}
 
@@ -562,6 +766,11 @@ export default function LaundryDetailPage() {
           onClose={() => setViewerOpen(false)}
         />
       )}
+      <ModalReportReview
+        open={reportTargetId !== null}
+        onOpenChange={(open) => { if (!open) setReportTargetId(null); }}
+        onSubmit={handleReportSubmit}
+      />
     </div>
   );
 }

@@ -13,6 +13,8 @@ interface AdminLayoutProps {
 const TAB_ROUTES: Record<string, string> = {
     professionals: ROUTES.ADMIN.PROFESSIONALS,
     laundries: ROUTES.ADMIN.LAUNDRIES,
+    moderation: ROUTES.ADMIN.MODERATION,
+    blacklist: ROUTES.ADMIN.BLACKLIST,
 };
 
 export function AdminLayout({ children, activeTab = 'professionals' }: AdminLayoutProps) {
@@ -21,13 +23,14 @@ export function AdminLayout({ children, activeTab = 'professionals' }: AdminLayo
     const [stats, setStats] = useState<AdminStats>({ pendingPros: 0, pendingLaundries: 0, reports: 0 });
 
     useEffect(() => {
-        adminProService.getStats().then(setStats).catch(() => {});
+        adminProService.getStats().then(setStats).catch(console.error);
     }, []);
 
     const tabItems = [
         { value: 'professionals', labelKey: 'admin.layout.tabs.professionals', count: stats.pendingPros },
         { value: 'laundries', labelKey: 'admin.layout.tabs.laundries', count: stats.pendingLaundries },
-        { value: 'notifications', labelKey: 'admin.layout.tabs.reports', count: stats.reports },
+        { value: 'moderation', labelKey: 'admin.layout.tabs.moderation', count: stats.reports, hasPill: true },
+        { value: 'blacklist', labelKey: 'admin.layout.tabs.blacklist', count: 0 },
     ];
 
     return (

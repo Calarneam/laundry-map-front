@@ -1,5 +1,6 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
 import ComponentsLibrary from './pages/ComponentsLibrary';
@@ -16,6 +17,8 @@ import ResetPassword from './pages/auth/ResetPassword';
 import ProfessionalOnboarding from './pages/auth/ProfessionalOnboarding';
 import { AdminProfessionalValidationPage } from './pages/admin/AdminProfessionalValidationPage';
 import { AdminLaundriesPage } from './pages/admin/AdminLaundriesPage';
+import { AdminModerationPage } from './pages/admin/AdminModerationPage';
+import { AdminBlacklistPage } from './pages/admin/AdminBlacklistPage';
 import TermsOfService from './pages/TermsOfService';
 import LaundryDetail from './pages/LaundryDetail';
 import TermsOfSale from './pages/TermsOfSale';
@@ -101,6 +104,14 @@ const router = createBrowserRouter([
                 path: ROUTES.ADMIN.LAUNDRIES,
                 Component: AdminLaundriesPage,
               },
+              {
+                path: ROUTES.ADMIN.MODERATION,
+                Component: AdminModerationPage,
+              },
+              {
+                path: ROUTES.ADMIN.BLACKLIST,
+                Component: AdminBlacklistPage,
+              },
             ],
           },
           { path: ROUTES.LAUNDRY_DETAIL, Component: LaundryDetail },
@@ -116,10 +127,10 @@ const router = createBrowserRouter([
 
 function App() {
   return (
-    <>
+    <ErrorBoundary>
       <Toaster />
       <RouterProvider router={router} />
-    </>
+    </ErrorBoundary>
   )
 }
 

@@ -51,7 +51,7 @@ export default function ProfileReviewsPage() {
   useEffect(() => {
     reviewService.getMyReviews()
       .then(setReviews)
-      .catch(() => {})
+      .catch(console.error)
       .finally(() => setLoading(false));
   }, []);
 

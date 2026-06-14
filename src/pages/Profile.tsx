@@ -37,7 +37,7 @@ export default function Profile() {
   const handleDeleteAccount = () => {
     profileService.deleteAccount().then((data) => {
       toast.banner.success(t("profile.accountDeleted"), {
-        description: t(data.message),
+        description: data.message ? t(data.message) : undefined,
       })
       navigate(ROUTES.LOGIN)
     })

@@ -34,9 +34,24 @@ export interface Laundry {
   isLive?: boolean;
 }
 
+export interface ExceptionalClosure {
+  id: number;
+  type: 'full_closure' | 'modified_hours';
+  startDate: string;
+  endDate: string;
+  reason: string | null;
+  openingHours: Array<{
+    id?: number;
+    day: string;
+    startTime: string;
+    endTime: string;
+  }>;
+}
+
 export interface LaundryDetail extends Laundry {
   weekSchedule?: WeekSchedule;
   machines?: MachineInfo[];
+  exceptionalClosures?: ExceptionalClosure[];
 }
 
 export type LaundrySort = "distance" | "name" | "rating" | "open";

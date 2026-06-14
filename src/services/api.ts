@@ -18,7 +18,6 @@ export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
 
   if (!response.ok) {
     const data = await response.json();
-    console.log(data);
     if (data.message) {
       data.error = data.message;
       data.message = undefined;
