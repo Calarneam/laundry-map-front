@@ -13,6 +13,7 @@ import { OpeningHours } from "@/components/ui/opening-hours";
 import { RatingOverview } from "@/components/ui/rating-overview";
 import { ReviewCard } from "@/components/ui/review-card";
 import { ReviewModal } from "@/components/ui/review-modal";
+import { ModalReportReview } from "@/components/ui/modal-report-review";
 import { ModalDirections } from "@/components/ui/modal-directions";
 import { ImageViewer } from "@/components/ui/image-viewer";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,7 +25,7 @@ import { proService } from "@/services/pro.service";
 import { useAuth } from "@/contexts/AuthContext";
 import { ROUTES } from "@/routes";
 import type { Laundry, LaundryDetail, MachineInfo } from "@/types/laundry";
-import type { Review } from "@/types/review";
+import type { Review, ReportReviewPayload } from "@/types/review";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -99,6 +100,7 @@ export default function LaundryDetailPage() {
   const [showAllReviews, setShowAllReviews] = useState(false); // RG0040
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [userHasReviewed, setUserHasReviewed] = useState(false);
+  const [reportTargetId, setReportTargetId] = useState<number | null>(null);
 
   // ── Pro reply state ───────────────────────────────────────────────────────────
   const isPro = user?.roles?.includes("ROLE_PROFESSIONAL") ?? false;
@@ -218,6 +220,18 @@ export default function LaundryDetailPage() {
       setReviewsTotal((t) => Math.max(0, t - 1));
     } catch { /* best-effort delete, ignore error */ }
   }, []);
+
+  const handleReportSubmit = useCallback(async (payload: ReportReviewPayload) => {
+    if (reportTargetId === null) return;
+    try {
+      await reviewService.report(reportTargetId, payload);
+      toast.success("Signalement envoyé");
+    } catch {
+      toast.error("Erreur lors du signalement");
+    } finally {
+      setReportTargetId(null);
+    }
+  }, [reportTargetId]);
 
   // ── Pro reply handlers ────────────────────────────────────────────────────────
   const handleOpenReplyForm = useCallback((reviewId: number, existingResponse?: string | null) => {
@@ -601,6 +615,7 @@ export default function LaundryDetailPage() {
                             text={review.comment ?? ""}
                             responses={responses}
                             onDelete={() => handleDeleteReview(review.id)}
+                            onReport={isAuthenticated ? () => setReportTargetId(review.id) : undefined}
                             onDeleteResponse={isOwner && review.response ? (_i: number) => handleDeleteReply(review.id) : undefined}
                           />
 
@@ -699,6 +714,11 @@ export default function LaundryDetailPage() {
           onClose={() => setViewerOpen(false)}
         />
       )}
+      <ModalReportReview
+        open={reportTargetId !== null}
+        onOpenChange={(open) => { if (!open) setReportTargetId(null); }}
+        onSubmit={handleReportSubmit}
+      />
     </div>
   );
 }
