@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { WashingMachine, LogOut } from "lucide-react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   Sidebar,
   SidebarHeader,
@@ -93,6 +93,14 @@ export function AppSidebar() {
 
       {/* Footer — logout */}
       <SidebarFooter className="py-3 transition-all duration-200">
+        <div className="px-2 pb-2 group-data-[collapsible=icon]:hidden">
+          <Link
+            to={ROUTES.LEGAL_NOTICES}
+            className="block text-xs text-muted-foreground underline underline-offset-2 transition-colors hover:text-foreground"
+          >
+            {t("legalNotices.linkLabel")}
+          </Link>
+        </div>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton

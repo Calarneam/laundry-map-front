@@ -182,6 +182,7 @@
     "dashboard": "Dashboard",
     "explore": "Explore",
     "favorites": "Favorites",
+    "legalNotices": "Legal notices",
     "lists": "Lists",
     "login": "Log in",
     "mainAriaLabel": "Main navigation",
@@ -541,7 +542,76 @@
     "avatarUploadError": "Could not update profile photo",
     "professional": "Professional space",
     "becomeProButton": "Become a professional",
-    "termsOfService": "Terms of Service"
+    "termsOfService": "Terms of Service",
+    "legalNotices": "Legal notices"
+  },
+  "legalNotices": {
+    "pageTitle": "Legal notices",
+    "pageDescription": "Find our terms of service, information about how your personal data is processed, and our accessibility commitments.",
+    "linkLabel": "Legal notices",
+    "buttons": {
+      "terms": "Open terms",
+      "rgpd": "Open GDPR notice",
+      "accessibility": "Open accessibility"
+    },
+    "terms": {
+      "cardDescription": "Read Laundry Map's terms of service.",
+      "description": "The terms below govern the use of the Laundry Map platform."
+    },
+    "rgpd": {
+      "title": "GDPR",
+      "cardDescription": "Learn what data is collected, why it is used, and how to exercise your rights.",
+      "description": "This notice summarizes how Laundry Map processes personal data in accordance with the GDPR.",
+      "sections": {
+        "dataCollected": {
+          "title": "1. Data collected",
+          "content": "Laundry Map only collects data required to operate the service, including your name, email address, encrypted password and, for professional accounts, company information needed to validate the account and manage listed locations."
+        },
+        "purposes": {
+          "title": "2. Processing purposes",
+          "content": "This data is used to create and administer your account, secure access to the platform, enable laundry management, and improve service quality. It is neither sold nor transferred to third parties for commercial purposes."
+        },
+        "legalBasis": {
+          "title": "3. Legal basis",
+          "content": "Processing is based on the performance of the service requested by the user, compliance with our legal obligations and, when necessary, our legitimate interest in securing and properly operating the platform."
+        },
+        "retention": {
+          "title": "4. Retention period",
+          "content": "Data is retained for as long as the account remains active, then deleted or anonymized within a reasonable period after closure, unless a legal obligation requires longer retention."
+        },
+        "rights": {
+          "title": "5. Your rights",
+          "content": "Under the GDPR, you have rights of access, rectification, erasure, objection, restriction and portability regarding your data. You may also withdraw consent when consent is the legal basis for processing."
+        },
+        "contact": {
+          "title": "6. Exercise your rights",
+          "content": "For any question about your personal data or to exercise your rights, you can contact us at contact@laundrymap.fr. You may also lodge a complaint with the relevant supervisory authority if needed."
+        }
+      }
+    },
+    "accessibility": {
+      "title": "Accessibility",
+      "cardDescription": "Review the commitments made to keep the application usable by as many people as possible.",
+      "description": "Laundry Map continuously works on improving accessibility in line with WCAG 2.1 good practices.",
+      "sections": {
+        "commitment": {
+          "title": "1. Our commitment",
+          "content": "We design the interface to be keyboard-usable, screen-reader compatible, and understandable on both mobile and desktop. The goal is to reduce access barriers to the service as much as possible."
+        },
+        "features": {
+          "title": "2. Existing accessibility features",
+          "content": "The application includes semantic HTML structure, a skip link to the main content, visible focus indicators, explicit form labels, and language handling that helps assistive technologies interpret the interface correctly."
+        },
+        "testing": {
+          "title": "3. Verification methods",
+          "content": "Key user flows are checked with keyboard navigation and automated audit tools such as Lighthouse or axe to quickly identify the most common regressions."
+        },
+        "contact": {
+          "title": "4. Report an issue",
+          "content": "If you experience an accessibility issue on Laundry Map, contact us at contact@laundrymap.fr and mention the page involved, your device, and, if possible, the assistive technology used."
+        }
+      }
+    }
   },
   "sale": {
     "title": "General Terms and Conditions of Sale",
