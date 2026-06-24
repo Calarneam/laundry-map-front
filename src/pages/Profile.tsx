@@ -207,10 +207,10 @@ export default function Profile() {
                     onClick={() => setIsDeleteAccountModalOpen(true)}
                 />
                 <Link
-                  to={ROUTES.TERMS_OF_SERVICE}
+                  to={ROUTES.LEGAL_NOTICES}
                   className="text-sm text-muted-foreground underline text-center w-full py-1"
                 >
-                  {t("profile.termsOfService")}
+                  {t("profile.legalNotices")}
                 </Link>
             </div>
         </div>

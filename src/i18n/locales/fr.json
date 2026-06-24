@@ -182,6 +182,7 @@
     "dashboard": "Tableau de bord",
     "explore": "Explorer",
     "favorites": "Favoris",
+    "legalNotices": "Mentions légales",
     "lists": "Listes",
     "login": "Connexion",
     "mainAriaLabel": "Navigation principale",
@@ -541,7 +542,76 @@
     "avatarUploadError": "Impossible de mettre à jour la photo",
     "professional": "Espace professionnel",
     "becomeProButton": "Devenir professionnel",
-    "termsOfService": "Conditions d'utilisation"
+    "termsOfService": "Conditions d'utilisation",
+    "legalNotices": "Mentions légales"
+  },
+  "legalNotices": {
+    "pageTitle": "Mentions légales",
+    "pageDescription": "Retrouvez ici nos conditions d'utilisation, les informations relatives au traitement de vos données personnelles et notre engagement en matière d'accessibilité.",
+    "linkLabel": "Mentions légales",
+    "buttons": {
+      "terms": "Ouvrir les CGU",
+      "rgpd": "Ouvrir le RGPD",
+      "accessibility": "Ouvrir l'accessibilité"
+    },
+    "terms": {
+      "cardDescription": "Consultez les conditions générales d'utilisation de Laundry Map.",
+      "description": "Les conditions ci-dessous encadrent l'utilisation de la plateforme Laundry Map."
+    },
+    "rgpd": {
+      "title": "RGPD",
+      "cardDescription": "Découvrez quelles données sont collectées, pourquoi elles le sont et comment exercer vos droits.",
+      "description": "Cette notice résume la manière dont Laundry Map traite les données personnelles conformément au RGPD.",
+      "sections": {
+        "dataCollected": {
+          "title": "1. Données collectées",
+          "content": "Laundry Map collecte uniquement les données nécessaires au fonctionnement du service, notamment votre nom, votre adresse email, votre mot de passe chiffré et, pour les comptes professionnels, les informations de société utiles a la validation du compte et a la gestion des etablissements."
+        },
+        "purposes": {
+          "title": "2. Finalités du traitement",
+          "content": "Ces données sont utilisées pour créer et administrer votre compte, sécuriser l'accès a la plateforme, permettre la gestion des laveries et améliorer la qualité du service. Elles ne sont ni revendues ni cédées a des tiers a des fins commerciales."
+        },
+        "legalBasis": {
+          "title": "3. Base légale",
+          "content": "Le traitement repose sur l'exécution du service demandé par l'utilisateur, le respect de nos obligations légales et, lorsque cela est nécessaire, notre intérêt légitime a sécuriser et faire fonctionner correctement la plateforme."
+        },
+        "retention": {
+          "title": "4. Durée de conservation",
+          "content": "Les données sont conservées pendant la durée d'activité du compte, puis supprimées ou anonymisées dans un délai raisonnable après sa fermeture, sauf obligation légale imposant une conservation plus longue."
+        },
+        "rights": {
+          "title": "5. Vos droits",
+          "content": "Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, d'effacement, d'opposition, de limitation et de portabilité de vos données. Vous pouvez également retirer votre consentement lorsqu'il constitue la base du traitement."
+        },
+        "contact": {
+          "title": "6. Exercer vos droits",
+          "content": "Pour toute question relative a vos données personnelles ou pour exercer vos droits, vous pouvez nous contacter a l'adresse suivante : contact@laundrymap.fr. Vous pouvez aussi introduire une réclamation auprès de la CNIL si nécessaire."
+        }
+      }
+    },
+    "accessibility": {
+      "title": "Accessibilité",
+      "cardDescription": "Consultez les engagements pris pour rendre l'application utilisable par le plus grand nombre.",
+      "description": "Laundry Map s'efforce d'améliorer en continu l'accessibilité de son interface conformément aux bonnes pratiques WCAG 2.1.",
+      "sections": {
+        "commitment": {
+          "title": "1. Notre engagement",
+          "content": "Nous concevons l'interface pour qu'elle soit utilisable au clavier, compatible avec les lecteurs d'écran et compréhensible sur mobile comme sur desktop. L'objectif est de réduire au maximum les barrières d'accès au service."
+        },
+        "features": {
+          "title": "2. Fonctionnalités déjà en place",
+          "content": "L'application inclut notamment une structure HTML sémantique, un lien d'évitement vers le contenu principal, des indicateurs de focus visibles, des libellés explicites sur les formulaires et une prise en charge du changement de langue pour les technologies d'assistance."
+        },
+        "testing": {
+          "title": "3. Vérifications réalisées",
+          "content": "Les parcours sont vérifiés avec la navigation clavier et des outils d'audit automatisés comme Lighthouse ou axe afin d'identifier rapidement les régressions les plus courantes."
+        },
+        "contact": {
+          "title": "4. Nous signaler un problème",
+          "content": "Si vous rencontrez une difficulté d'accès sur Laundry Map, contactez-nous a contact@laundrymap.fr en précisant la page concernée, votre appareil et, si possible, la technologie d'assistance utilisée."
+        }
+      }
+    }
   },
   "sale": {
     "title": "Conditions Générales de Vente",

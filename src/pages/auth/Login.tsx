@@ -140,6 +140,13 @@ function Login() {
             {t('auth.login.registerLink')}
           </Link>
         </div>
+
+        <Link
+          to={ROUTES.LEGAL_NOTICES}
+          className="pb-2 text-center text-sm text-muted-foreground underline underline-offset-2"
+        >
+          {t("legalNotices.linkLabel")}
+        </Link>
       </main>
     </>
   );
