@@ -14,6 +14,7 @@ export const ROUTES = {
   FAVORITES: '/favorites',
   PROFILE: '/profile',
   PROFILE_REVIEWS: '/profile/reviews',
+  LEGAL_NOTICES: '/mentions-legales',
   PROFESSIONAL: {
     DASHBOARD: '/professional/dashboard',
     LAUNDRIES_NEW: '/professional/laundries/new',
