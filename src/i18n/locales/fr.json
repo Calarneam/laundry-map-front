@@ -170,7 +170,8 @@
     "cancel": "Annuler",
     "delete": "Supprimer",
     "machine": "Machine",
-    "dryer": "Séchoir"
+    "dryer": "Séchoir",
+    "close": "Fermer"
   },
   "appearance": {
     "label": "Apparence",
@@ -393,7 +394,13 @@
         "validated": "Laverie validée.",
         "refused": "Laverie refusée."
       },
-      "updateError": "Une erreur est survenue."
+      "updateError": "Une erreur est survenue.",
+      "open24_7": "Ouvert 24h/24 – 7j/7",
+      "professional": "Professionnel",
+      "professionalNotFound": "Professionnel introuvable",
+      "machines": "Machines",
+      "services": "Services",
+      "openingHours": "Horaires"
     },
     "moderation": {
       "title": "Commentaires signalés",
@@ -543,7 +550,10 @@
     "professional": "Espace professionnel",
     "becomeProButton": "Devenir professionnel",
     "termsOfService": "Conditions d'utilisation",
-    "legalNotices": "Mentions légales"
+    "legalNotices": "Mentions légales",
+    "myActivity": "Mon activité",
+    "myReviews": "Mes avis",
+    "myFavorites": "Mes favoris"
   },
   "legalNotices": {
     "pageTitle": "Mentions légales",

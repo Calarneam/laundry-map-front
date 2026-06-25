@@ -137,7 +137,7 @@ export default function Profile() {
         {/* ── Mon activité ── */}
         {!isAdmin && (
           <div className="flex flex-col gap-1 w-full my-2">
-            <h2 className="mb-2 text-sm font-semibold text-foreground">Mon activité</h2>
+            <h2 className="mb-2 text-sm font-semibold text-foreground">{t("profile.myActivity")}</h2>
             <div className="flex flex-col divide-y divide-border rounded-2xl border border-border bg-card">
               <button
                 type="button"
@@ -148,7 +148,7 @@ export default function Profile() {
                   <span className="inline-flex size-9 items-center justify-center rounded-full bg-muted-hover text-muted-foreground">
                     <Star className="size-5" />
                   </span>
-                  <span className="text-sm font-medium text-foreground">Mes avis</span>
+                  <span className="text-sm font-medium text-foreground">{t("profile.myReviews")}</span>
                 </div>
                 <ChevronRight className="size-4 text-muted-foreground" />
               </button>
@@ -161,7 +161,7 @@ export default function Profile() {
                   <span className="inline-flex size-9 items-center justify-center rounded-full bg-muted-hover text-muted-foreground">
                     <Heart className="size-5" />
                   </span>
-                  <span className="text-sm font-medium text-foreground">Mes favoris</span>
+                  <span className="text-sm font-medium text-foreground">{t("profile.myFavorites")}</span>
                 </div>
                 <ChevronRight className="size-4 text-muted-foreground" />
               </button>

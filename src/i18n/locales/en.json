@@ -170,7 +170,8 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "machine": "Machine",
-    "dryer": "Dryer"
+    "dryer": "Dryer",
+    "close": "Close"
   },
   "appearance": {
     "label": "Appearance",
@@ -393,7 +394,13 @@
         "validated": "Laundry validated.",
         "refused": "Laundry refused."
       },
-      "updateError": "Something went wrong."
+      "updateError": "Something went wrong.",
+      "open24_7": "Open 24/7",
+      "professional": "Professional",
+      "professionalNotFound": "Professional not found",
+      "machines": "Machines",
+      "services": "Services",
+      "openingHours": "Hours"
     },
     "moderation": {
       "title": "Reported comments",
@@ -543,7 +550,10 @@
     "professional": "Professional space",
     "becomeProButton": "Become a professional",
     "termsOfService": "Terms of Service",
-    "legalNotices": "Legal notices"
+    "legalNotices": "Legal notices",
+    "myActivity": "My activity",
+    "myReviews": "My reviews",
+    "myFavorites": "My favorites"
   },
   "legalNotices": {
     "pageTitle": "Legal notices",

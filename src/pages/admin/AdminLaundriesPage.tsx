@@ -128,7 +128,7 @@ export function AdminLaundriesPage() {
                                 {selectedLaundry.isOpenTwentyFourSeven && (
                                     <div className="flex items-center gap-2.5">
                                         <Clock className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
-                                        <span className="text-[13px] text-gray-500">Ouvert 24h/24 – 7j/7</span>
+                                        <span className="text-[13px] text-gray-500">{t('admin.laundries.open24_7')}</span>
                                     </div>
                                 )}
                             </div>
@@ -136,7 +136,7 @@ export function AdminLaundriesPage() {
 
                         {/* Professionnel */}
                         <div className="rounded-2xl bg-white p-5 space-y-2">
-                            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Professionnel</p>
+                            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">{t('admin.laundries.professional')}</p>
                             {selectedLaundry.professional ? (
                                 <>
                                     <div className="flex items-center gap-2.5">
@@ -156,14 +156,14 @@ export function AdminLaundriesPage() {
                                     </div>
                                 </>
                             ) : (
-                                <span className="text-[13px] text-gray-400">Professionnel introuvable</span>
+                                <span className="text-[13px] text-gray-400">{t('admin.laundries.professionalNotFound')}</span>
                             )}
                         </div>
 
                         {/* Machines */}
                         {(selectedLaundry.machines ?? []).length > 0 && (
                             <div className="rounded-2xl bg-white p-5 space-y-3">
-                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Machines ({(selectedLaundry.machines ?? []).length})</p>
+                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">{t('admin.laundries.machines')} ({(selectedLaundry.machines ?? []).length})</p>
                                 <div className="space-y-2">
                                     {(selectedLaundry.machines ?? []).map((m) => (
                                         <div key={m.id} className="flex items-center gap-3">
@@ -185,7 +185,7 @@ export function AdminLaundriesPage() {
                         {/* Services */}
                         {(selectedLaundry.services ?? []).length > 0 && (
                             <div className="rounded-2xl bg-white p-5 space-y-3">
-                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Services</p>
+                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">{t('admin.laundries.services')}</p>
                                 <div className="flex flex-wrap gap-2">
                                     {(selectedLaundry.services ?? []).map((s) => {
                                         const Icon = SERVICE_ICONS[s];
@@ -203,7 +203,7 @@ export function AdminLaundriesPage() {
                         {/* Horaires */}
                         {!selectedLaundry.isOpenTwentyFourSeven && (selectedLaundry.openingHours ?? []).length > 0 && (
                             <div className="rounded-2xl bg-white p-5 space-y-3">
-                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">Horaires</p>
+                                <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide">{t('admin.laundries.openingHours')}</p>
                                 <div className="space-y-1.5">
                                     {(selectedLaundry.openingHours ?? []).map((h) => (
                                         <div key={h.id} className="flex items-center justify-between text-[13px]">
