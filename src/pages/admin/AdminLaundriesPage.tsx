@@ -9,6 +9,13 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { toast } from '@/components/ui/sonner';
 import { Building2, MapPin, Calendar, User, ChevronLeft, Eye, WashingMachine, Wind, Clock, Wifi, ParkingCircle, ShoppingBag, CreditCard, Accessibility, Shield, Image } from 'lucide-react';
+import type { DateTime } from '@/types/DateTime';
+
+function formatAddedDate(value: DateTime | null): string | null {
+    if (!value?.date) return null;
+    const parts = value.date.split(' ')[0].split('-');
+    return parts.length === 3 ? parts.reverse().join('/') : null;
+}
 
 function formatAddedDate(value: unknown): string | null {
     if (!value) return null;
