@@ -84,14 +84,26 @@
       "cityRequired": "Ville requise."
     },
     "machine": {
-      "fillAllFields": "Remplissez tous les champs de la machine."
+      "fillAllFields": "Remplissez tous les champs de la machine.",
+      "capacityLabel": "Capacité (kg)",
+      "priceLabel": "Prix (€)",
+      "durationLabel": "Durée (min)",
+      "save": "Enregistrer",
+      "add": "Ajouter",
+      "cancel": "Annuler",
+      "editAriaLabel": "Modifier la machine"
     },
     "photos": {
       "invalidFormat": "JPG/PNG uniquement, max 5 Mo par photo.",
       "acceptedFormats": "Formats acceptés : JPG, PNG (max 5 Mo)."
     },
     "general": {
-      "establishmentNameLabel": "Nom de l'établissement"
+      "establishmentNameLabel": "Nom de l'établissement",
+      "establishmentNamePlaceholder": "Ex: Laverie du Centre",
+      "wiLineClientCodeLabel": "Code Client WI-LINE",
+      "optional": "Optionnel",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Décrivez votre laverie (ambiance, localisation, atouts)..."
     },
     "address": {
       "fullAddressLabel": "Adresse complète",

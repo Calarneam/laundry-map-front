@@ -84,14 +84,26 @@
       "cityRequired": "City is required."
     },
     "machine": {
-      "fillAllFields": "Please fill all machine fields."
+      "fillAllFields": "Please fill all machine fields.",
+      "capacityLabel": "Capacity (kg)",
+      "priceLabel": "Price (€)",
+      "durationLabel": "Duration (min)",
+      "save": "Save",
+      "add": "Add",
+      "cancel": "Cancel",
+      "editAriaLabel": "Edit machine"
     },
     "photos": {
       "invalidFormat": "JPG/PNG only, max 5 MB per photo.",
       "acceptedFormats": "Accepted formats: JPG, PNG (max 5 MB)."
     },
     "general": {
-      "establishmentNameLabel": "Establishment name"
+      "establishmentNameLabel": "Establishment name",
+      "establishmentNamePlaceholder": "E.g.: Downtown Laundromat",
+      "wiLineClientCodeLabel": "WI-LINE Client Code",
+      "optional": "Optional",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Describe your laundromat (atmosphere, location, strengths)..."
     },
     "address": {
       "fullAddressLabel": "Full address",
