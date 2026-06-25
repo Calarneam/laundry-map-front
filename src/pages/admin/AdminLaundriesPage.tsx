@@ -17,13 +17,6 @@ function formatAddedDate(value: DateTime | null): string | null {
     return parts.length === 3 ? parts.reverse().join('/') : null;
 }
 
-function formatAddedDate(value: unknown): string | null {
-    if (!value) return null;
-    const str = typeof value === 'string' ? value : String(value);
-    const parts = str.split('T')[0].split('-');
-    return parts.length === 3 ? parts.reverse().join('/') : null;
-}
-
 const DAYS_FR: Record<string, string> = {
     monday: 'Lundi', tuesday: 'Mardi', wednesday: 'Mercredi',
     thursday: 'Jeudi', friday: 'Vendredi', saturday: 'Samedi', sunday: 'Dimanche',
