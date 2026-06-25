@@ -9,6 +9,13 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { toast } from '@/components/ui/sonner';
 import { Building2, MapPin, Calendar, User, ChevronLeft, Eye, WashingMachine, Wind, Clock, Wifi, ParkingCircle, ShoppingBag, CreditCard, Accessibility, Shield, Image } from 'lucide-react';
+import type { DateTime } from '@/types/DateTime';
+
+function formatAddedDate(value: DateTime | null): string | null {
+    if (!value?.date) return null;
+    const parts = value.date.split(' ')[0].split('-');
+    return parts.length === 3 ? parts.reverse().join('/') : null;
+}
 
 const DAYS_FR: Record<string, string> = {
     monday: 'Lundi', tuesday: 'Mardi', wednesday: 'Mercredi',
@@ -117,11 +124,11 @@ export function AdminLaundriesPage() {
                                         </span>
                                     </div>
                                 )}
-                                {selectedLaundry.addedDate && (
+                                {formatAddedDate(selectedLaundry.addedDate) && (
                                     <div className="flex items-center gap-2.5">
                                         <Calendar className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
                                         <span className="text-[13px] text-gray-500">
-                                            {t('admin.laundries.submittedOn')} {selectedLaundry.addedDate.split('-').reverse().join('/')}
+                                            {t('admin.laundries.submittedOn')} {formatAddedDate(selectedLaundry.addedDate)}
                                         </span>
                                     </div>
                                 )}
@@ -309,11 +316,11 @@ export function AdminLaundriesPage() {
                                         <span className="text-[13px] text-gray-500">{laundry.professional.companyName}</span>
                                     </div>
                                 )}
-                                {laundry.addedDate && (
+                                {formatAddedDate(laundry.addedDate) && (
                                     <div className="flex items-center gap-2.5">
                                         <Calendar className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
                                         <span className="text-[13px] text-gray-500">
-                                            {t('admin.laundries.submittedOn')} {laundry.addedDate.split('-').reverse().join('/')}
+                                            {t('admin.laundries.submittedOn')} {formatAddedDate(laundry.addedDate)}
                                         </span>
                                     </div>
                                 )}

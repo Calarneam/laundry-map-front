@@ -11,8 +11,8 @@ export interface PendingLaundry {
     id: number;
     establishmentName: string;
     description: string | null;
-    addedDate: string | null;
-    updatedAt: string | null;
+    addedDate: DateTime | null;
+    updatedAt: DateTime | null;
     wiLineReference: string | null;
     isOpenTwentyFourSeven: boolean;
     address: {
@@ -22,13 +22,13 @@ export interface PendingLaundry {
         country: string | null;
     } | null;
     professional: {
-        id: number;
+        id: number | null;
         companyName: string;
-        siren: string;
+        siren: number | null;
         firstName: string;
         lastName: string;
         email: string;
-    };
+    } | null;
     services: string[];
     machines: {
         id: number;
@@ -44,6 +44,70 @@ export interface PendingLaundry {
         endTime: string;
     }[];
     photos: { id: number; url: string; name: string }[];
+}
+
+/** Shape actually returned by `GET /admin/laundries/pending` — professional and
+ *  address fields are flattened onto the laundry object instead of nested. */
+interface RawPendingLaundry {
+    id: number;
+    establishmentName: string;
+    description?: string | null;
+    addedDate: DateTime | null;
+    updatedAt: DateTime | null;
+    wiLineReference?: string | null;
+    isOpenTwentyFourSeven?: boolean;
+    contactEmail?: string | null;
+    status: string;
+    firstName: string | null;
+    lastName: string | null;
+    email: string | null;
+    companyName: string | null;
+    siren: number | null;
+    professionalId?: number | null;
+    street: string | null;
+    zipCode: number | null;
+    city: string | null;
+    country?: string | null;
+    services?: string[];
+    machines?: PendingLaundry['machines'];
+    openingHours?: PendingLaundry['openingHours'];
+    photos?: PendingLaundry['photos'];
+}
+
+function normalizePendingLaundry(raw: RawPendingLaundry): PendingLaundry {
+    const hasProfessional = !!(raw.companyName || raw.firstName || raw.lastName || raw.email);
+
+    return {
+        id: raw.id,
+        establishmentName: raw.establishmentName,
+        description: raw.description ?? null,
+        addedDate: raw.addedDate ?? null,
+        updatedAt: raw.updatedAt ?? null,
+        wiLineReference: raw.wiLineReference ?? null,
+        isOpenTwentyFourSeven: raw.isOpenTwentyFourSeven ?? false,
+        address: raw.street || raw.zipCode || raw.city
+            ? {
+                street: raw.street ?? null,
+                zipCode: raw.zipCode ?? null,
+                city: raw.city ?? null,
+                country: raw.country ?? null,
+            }
+            : null,
+        professional: hasProfessional
+            ? {
+                id: raw.professionalId ?? null,
+                companyName: raw.companyName ?? '',
+                siren: raw.siren ?? null,
+                firstName: raw.firstName ?? '',
+                lastName: raw.lastName ?? '',
+                email: raw.email ?? '',
+            }
+            : null,
+        services: raw.services ?? [],
+        machines: raw.machines ?? [],
+        openingHours: raw.openingHours ?? [],
+        photos: raw.photos ?? [],
+    };
 }
 
 export interface ProfessionalPending {
@@ -87,7 +151,8 @@ export const adminProService = {
     },
 
     async getPendingLaundries(): Promise<PendingLaundry[]> {
-        return apiFetch('/admin/laundries/pending', { method: 'GET' });
+        const response: RawPendingLaundry[] = await apiFetch('/admin/laundries/pending', { method: 'GET' });
+        return (Array.isArray(response) ? response : []).map(normalizePendingLaundry);
     },
 
     async updateLaundryStatus(laundryId: number, status: 'validated' | 'refused', reason?: string) {
