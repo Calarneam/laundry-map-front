@@ -1,10 +1,12 @@
 import { WashingMachine } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { TopAppBar } from '@/components/ui/top-app-bar';
 import { Button } from '@/components/ui/button';
 import { ROUTES } from '@/routes';
 
 function NotFound() {
+    const { t } = useTranslation();
     return (
         <>
             <TopAppBar title="LaundryMap" />
@@ -18,15 +20,15 @@ function NotFound() {
 
                 <div className="flex flex-col gap-2">
                     <p className="text-[72px] font-bold leading-none text-primary">404</p>
-                    <h2 className="text-2xl font-bold text-foreground">Page introuvable</h2>
+                    <h2 className="text-2xl font-bold text-foreground">{t('notFound.title')}</h2>
                     <p className="text-muted-foreground max-w-xs">
-                        Cette page n'existe pas ou a été déplacée.
+                        {t('notFound.description')}
                     </p>
                 </div>
 
                 <Link to={ROUTES.HOME}>
                     <Button size="lg" className="rounded-full px-8">
-                        Retour à l'accueil
+                        {t('notFound.backHome')}
                     </Button>
                 </Link>
             </main>

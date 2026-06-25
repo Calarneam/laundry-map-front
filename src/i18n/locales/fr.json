@@ -783,6 +783,44 @@
     "live": "En Direct",
     "openingHours": "Horaires",
     "rates": "Tarifs",
-    "reviews": "Avis"
+    "reviews": "Avis",
+    "favoriteError": "Impossible de mettre à jour les favoris. Réessayez.",
+    "reviewPublished": "Votre avis a été publié !",
+    "reviewAlreadyExists": "Vous avez déjà publié un avis pour cette laverie.",
+    "reviewError": "Impossible de publier l'avis. Réessayez.",
+    "reportSent": "Signalement envoyé",
+    "reportError": "Erreur lors du signalement",
+    "notFound": "Laverie introuvable",
+    "notFoundDescription": "Impossible de charger les informations de cette laverie.",
+    "back": "Retour",
+    "removeFavorite": "Retirer des favoris",
+    "addFavorite": "Ajouter aux favoris",
+    "viewImageFull": "Voir l'image en grand"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "description": "Cette page n'existe pas ou a été déplacée.",
+    "backHome": "Retour à l'accueil"
+  },
+  "profileReviews": {
+    "title": "Mes avis",
+    "empty": "Aucun avis publié",
+    "emptyHint": "Vos avis sur les laveries apparaîtront ici.",
+    "discover": "Découvrir les laveries",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "deleteConfirmTitle": "Supprimer cet avis ?",
+    "deleteConfirmDescription": "Cette action est définitive. Votre avis sera supprimé.",
+    "cancel": "Annuler",
+    "deleting": "Suppression…",
+    "editTitle": "Modifier votre avis",
+    "ratingLabel": "Note",
+    "commentPlaceholder": "Votre commentaire (facultatif)",
+    "saving": "Enregistrement…",
+    "save": "Enregistrer",
+    "deleteSuccess": "Avis supprimé avec succès.",
+    "deleteError": "Impossible de supprimer l'avis. Réessayez.",
+    "updateSuccess": "Avis modifié avec succès.",
+    "updateError": "Impossible de modifier l'avis. Réessayez."
   }
 }

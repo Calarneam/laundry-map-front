@@ -783,6 +783,44 @@
     "live": "Live",
     "openingHours": "Hours",
     "rates": "Rates",
-    "reviews": "Reviews"
+    "reviews": "Reviews",
+    "favoriteError": "Could not update favorites. Please try again.",
+    "reviewPublished": "Your review has been published!",
+    "reviewAlreadyExists": "You've already submitted a review for this laundromat.",
+    "reviewError": "Could not publish the review. Please try again.",
+    "reportSent": "Report sent",
+    "reportError": "Error while reporting",
+    "notFound": "Laundromat not found",
+    "notFoundDescription": "Could not load this laundromat's information.",
+    "back": "Back",
+    "removeFavorite": "Remove from favorites",
+    "addFavorite": "Add to favorites",
+    "viewImageFull": "View full-size image"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "This page doesn't exist or has been moved.",
+    "backHome": "Back to home"
+  },
+  "profileReviews": {
+    "title": "My reviews",
+    "empty": "No reviews yet",
+    "emptyHint": "Your reviews of laundromats will appear here.",
+    "discover": "Discover laundromats",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete this review?",
+    "deleteConfirmDescription": "This action is permanent. Your review will be deleted.",
+    "cancel": "Cancel",
+    "deleting": "Deleting…",
+    "editTitle": "Edit your review",
+    "ratingLabel": "Rating",
+    "commentPlaceholder": "Your comment (optional)",
+    "saving": "Saving…",
+    "save": "Save",
+    "deleteSuccess": "Review deleted successfully.",
+    "deleteError": "Could not delete the review. Please try again.",
+    "updateSuccess": "Review updated successfully.",
+    "updateError": "Could not update the review. Please try again."
   }
 }

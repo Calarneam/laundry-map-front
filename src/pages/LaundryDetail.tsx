@@ -206,7 +206,7 @@ export default function LaundryDetailPage() {
         setIsFavorite(true);
       }
     } catch {
-      toast.error("Impossible de mettre à jour les favoris. Réessayez.");
+      toast.error(t("laundryDetail.favoriteError"));
     } finally {
       setFavoriteLoading(false);
     }
@@ -237,13 +237,13 @@ export default function LaundryDetailPage() {
       setReviewsTotal((t) => t + 1);
       setUserHasReviewed(true);
       setReviewModalOpen(false);
-      toast.success("Votre avis a été publié !");
+      toast.success(t("laundryDetail.reviewPublished"));
     } catch (err: unknown) {
       const status = (err as { status?: number })?.status;
       if (status === 409) {
-        toast.error("Vous avez déjà publié un avis pour cette laverie.");
+        toast.error(t("laundryDetail.reviewAlreadyExists"));
       } else {
-        toast.error("Impossible de publier l'avis. Réessayez.");
+        toast.error(t("laundryDetail.reviewError"));
       }
     }
   }, [id]);
@@ -261,9 +261,9 @@ export default function LaundryDetailPage() {
     if (reportTargetId === null) return;
     try {
       await reviewService.report(reportTargetId, payload);
-      toast.success("Signalement envoyé");
+      toast.success(t("laundryDetail.reportSent"));
     } catch {
-      toast.error("Erreur lors du signalement");
+      toast.error(t("laundryDetail.reportError"));
     } finally {
       setReportTargetId(null);
     }
@@ -340,12 +340,12 @@ export default function LaundryDetailPage() {
   if (error && !laundry) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 py-24 px-4 text-center">
-        <p className="text-lg font-semibold text-foreground">Laverie introuvable</p>
+        <p className="text-lg font-semibold text-foreground">{t("laundryDetail.notFound")}</p>
         <p className="text-sm text-muted-foreground">
-          Impossible de charger les informations de cette laverie.
+          {t("laundryDetail.notFoundDescription")}
         </p>
         <Button variant="outline" onClick={() => navigate(-1)}>
-          Retour
+          {t("laundryDetail.back")}
         </Button>
       </div>
     );
@@ -359,7 +359,7 @@ export default function LaundryDetailPage() {
         <BackButton onClick={() => navigate(-1)} />
         <button
           type="button"
-          aria-label={isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
+          aria-label={isFavorite ? t("laundryDetail.removeFavorite") : t("laundryDetail.addFavorite")}
           onClick={toggleFavorite}
           disabled={favoriteLoading}
           className="rounded-full p-2 transition-colors hover:bg-muted disabled:opacity-50"
@@ -403,7 +403,7 @@ export default function LaundryDetailPage() {
                 type="button"
                 onClick={() => setViewerOpen(true)}
                 className="shrink-0 rounded-2xl overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-full"
-                aria-label="Voir l'image en grand"
+                aria-label={t("laundryDetail.viewImageFull")}
               >
                 <img
                   src={laundry.imageSrc}
@@ -415,7 +415,7 @@ export default function LaundryDetailPage() {
                 type="button"
                 onClick={() => setViewerOpen(true)}
                 className="shrink-0 rounded-2xl overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:w-full"
-                aria-label="Voir l'image en grand"
+                aria-label={t("laundryDetail.viewImageFull")}
               >
                 <img
                   src={laundry.imageSrc}
