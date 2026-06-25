@@ -770,5 +770,19 @@
   "errorBoundary": {
     "message": "An unexpected error occurred.",
     "reload": "Reload page"
+  },
+  "laundryDetail": {
+    "reviewsCount": "reviews",
+    "open": "Open",
+    "closed": "Closed",
+    "closesAt": "Closes at {{time}}",
+    "opensAt": "Opens at {{time}}",
+    "showPhone": "Show phone number",
+    "call": "Call",
+    "directions": "Directions",
+    "live": "Live",
+    "openingHours": "Hours",
+    "rates": "Rates",
+    "reviews": "Reviews"
   }
 }

@@ -458,7 +458,7 @@ export default function LaundryDetailPage() {
                   </span>
                 )}
                 {laundry?.ratingCount != null && (
-                  <span>({laundry.ratingCount} Avis)</span>
+                  <span>({laundry.ratingCount} {t("laundryDetail.reviewsCount")})</span>
                 )}
                 {laundry?.distance != null && (
                   <>
@@ -472,13 +472,13 @@ export default function LaundryDetailPage() {
                 <div className="mt-1.5 flex items-center gap-1.5 text-sm">
                   <Clock className="size-4 text-muted-foreground" aria-hidden />
                   <span className={cn("font-semibold", laundry.isOpen ? "text-green-600" : "text-destructive")}>
-                    {laundry.isOpen ? "Ouvert" : "Fermé"}
+                    {laundry.isOpen ? t("laundryDetail.open") : t("laundryDetail.closed")}
                   </span>
                   {laundry.isOpen && laundry.closingTime && (
-                    <span className="text-muted-foreground">• Ferme à {laundry.closingTime}</span>
+                    <span className="text-muted-foreground">• {t("laundryDetail.closesAt", { time: laundry.closingTime })}</span>
                   )}
                   {!laundry.isOpen && laundry.openingTime && (
-                    <span className="text-muted-foreground">• Ouvre à {laundry.openingTime}</span>
+                    <span className="text-muted-foreground">• {t("laundryDetail.opensAt", { time: laundry.openingTime })}</span>
                   )}
                 </div>
               )}
@@ -523,7 +523,7 @@ export default function LaundryDetailPage() {
                     onClick={() => setShowPhone(true)}
                   >
                     <Eye className="size-4" />
-                    Afficher le numéro
+                    {t("laundryDetail.showPhone")}
                   </Button>
                 )
               ) : (
@@ -533,7 +533,7 @@ export default function LaundryDetailPage() {
                   disabled
                 >
                   <Phone className="size-4" />
-                  Appeler
+                  {t("laundryDetail.call")}
                 </Button>
               )}
 
@@ -543,7 +543,7 @@ export default function LaundryDetailPage() {
                 onClick={() => setDirectionsOpen(true)}
               >
                 <Navigation className="size-4" />
-                Itinéraire
+                {t("laundryDetail.directions")}
               </Button>
             </>
           )}
@@ -554,7 +554,7 @@ export default function LaundryDetailPage() {
       {isWiLine && machines.length > 0 && (
         <section className="mt-8 px-4 md:px-0">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-xl font-bold text-foreground">En Direct</h2>
+            <h2 className="text-xl font-bold text-foreground">{t("laundryDetail.live")}</h2>
             <LiveBadge isLive={true} />
           </div>
           <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-none">
@@ -583,7 +583,7 @@ export default function LaundryDetailPage() {
         ) : laundry?.weekSchedule ? (
           <OpeningHours schedule={laundry.weekSchedule} />
         ) : (
-          <NoInfo label="Horaires" />
+          <NoInfo label={t("laundryDetail.openingHours")} />
         )}
       </div>
 
@@ -593,7 +593,7 @@ export default function LaundryDetailPage() {
         {/* Tarifs — affichés uniquement si données disponibles (RG0005) */}
         {machinesWithPrice.length > 0 && (
           <section>
-            <h2 className="mb-4 text-xl font-bold text-foreground">Tarifs</h2>
+            <h2 className="mb-4 text-xl font-bold text-foreground">{t("laundryDetail.rates")}</h2>
             <div className="space-y-2">
               {machinesWithPrice.map((m) => (
                 <div
@@ -623,7 +623,7 @@ export default function LaundryDetailPage() {
 
         {/* Avis */}
         <section className={cn("mt-8 md:mt-0", machinesWithPrice.length > 0 ? "" : "md:col-span-2")}>
-          <h2 className="mb-4 text-xl font-bold text-foreground">Avis</h2>
+          <h2 className="mb-4 text-xl font-bold text-foreground">{t("laundryDetail.reviews")}</h2>
 
           {(() => {
             const distribution = reviews.reduce<Record<number, number>>((acc, r) => {

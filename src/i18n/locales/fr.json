@@ -770,5 +770,19 @@
   "errorBoundary": {
     "message": "Une erreur inattendue s'est produite.",
     "reload": "Recharger la page"
+  },
+  "laundryDetail": {
+    "reviewsCount": "Avis",
+    "open": "Ouvert",
+    "closed": "Fermé",
+    "closesAt": "Ferme à {{time}}",
+    "opensAt": "Ouvre à {{time}}",
+    "showPhone": "Afficher le numéro",
+    "call": "Appeler",
+    "directions": "Itinéraire",
+    "live": "En Direct",
+    "openingHours": "Horaires",
+    "rates": "Tarifs",
+    "reviews": "Avis"
   }
 }
