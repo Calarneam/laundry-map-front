@@ -1,4 +1,5 @@
 import { Star } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -117,19 +118,20 @@ export function RatingSummary({
   distribution,
   className,
 }: RatingSummaryProps) {
+  const { t } = useTranslation()
   const maxCount = Math.max(...(Object.values(distribution) as number[]), 1)
 
   return (
     <section
       className={cn("flex flex-wrap items-center gap-8", className)}
-      aria-label="Résumé des avis"
+      aria-label={t("ratingSummary.ariaLabel")}
     >
       {/* Colonne gauche : note globale + étoiles */}
       <div className="flex flex-col items-start gap-1">
-        <h2 className="text-xl font-bold text-foreground">Avis</h2>
+        <h2 className="text-xl font-bold text-foreground">{t("ratingSummary.title")}</h2>
         <span
           className="text-6xl font-extrabold leading-none text-foreground"
-          aria-label={`Note : ${rating}`}
+          aria-label={t("ratingSummary.ratingAriaLabel", { rating })}
         >
           {rating.toFixed(1)}
         </span>

@@ -848,6 +848,88 @@
     "addFavorite": "Add to favorites",
     "viewImageFull": "View full-size image"
   },
+  "modalDirections": {
+    "title": "Directions",
+    "subtitle": "Choose your preferred app",
+    "copyAddressAriaLabel": "Copy address"
+  },
+  "ratingSummary": {
+    "ariaLabel": "Review summary",
+    "title": "Reviews",
+    "ratingAriaLabel": "Rating: {{rating}}"
+  },
+  "openingHoursWidget": {
+    "ariaLabel": "Opening hours",
+    "title": "Opening hours",
+    "closed": "Closed",
+    "days": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    }
+  },
+  "reviewModal": {
+    "title": "We'd love your feedback",
+    "starAriaLabel": "{{count}} star",
+    "starAriaLabel_plural": "{{count}} stars",
+    "ratingSummary": "{{rating}} out of 5 stars",
+    "commentLabel": "Write a review",
+    "commentPlaceholder": "Share your experience... Was it clean? Were machines available?",
+    "submit": "Publish"
+  },
+  "reportTagSelector": {
+    "ariaLabel": "Report reason",
+    "tags": {
+      "hateful": "Hateful content",
+      "spam": "Spam / Advertising",
+      "inappropriate": "Inappropriate content",
+      "other": "Other"
+    }
+  },
+  "avatarUpload": {
+    "editPhotoAriaLabel": "Edit profile photo",
+    "defaultAlt": "Avatar"
+  },
+  "header": {
+    "backAriaLabel": "Back"
+  },
+  "editInlineField": {
+    "validateAriaLabel": "Confirm",
+    "cancelAriaLabel": "Cancel",
+    "editAriaLabel": "Edit {{label}}"
+  },
+  "imageViewer": {
+    "defaultAlt": "Image preview",
+    "closePreviewAriaLabel": "Close preview",
+    "closeAriaLabel": "Close"
+  },
+  "bannerWarning": {
+    "closeAriaLabel": "Close"
+  },
+  "breadcrumb": {
+    "ariaLabel": "Breadcrumb"
+  },
+  "reviewCard": {
+    "optionsAriaLabel": "Options",
+    "report": "Report",
+    "delete": "Delete",
+    "reviewByAriaLabel": "Review by {{name}}",
+    "avatarOfAriaLabel": "Avatar of {{name}}",
+    "response": "Response"
+  },
+  "ratingOverview": {
+    "ariaLabel": "Reviews and rating",
+    "starsAriaLabel": "{{rating}} out of 5 stars",
+    "starReviewsAriaLabel": "{{count}} review for {{star}} star",
+    "starReviewsAriaLabel_plural": "{{count}} reviews for {{star}} stars",
+    "ratingAriaLabel": "Rating: {{rating}}",
+    "basedOnReviews": "based on {{count}} reviews",
+    "writeReview": "Write a review"
+  },
   "notFound": {
     "title": "Page not found",
     "description": "This page doesn't exist or has been moved.",

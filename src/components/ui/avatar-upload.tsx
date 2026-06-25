@@ -1,5 +1,6 @@
 import { useRef } from "react"
 import { Camera } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 
 export interface AvatarUploadProps {
@@ -29,6 +30,7 @@ export function AvatarUpload({
   size = "md",
   className,
 }: AvatarUploadProps) {
+  const { t } = useTranslation()
   const inputRef = useRef<HTMLInputElement>(null)
   const s = sizeMap[size]
 
@@ -52,7 +54,7 @@ export function AvatarUpload({
     <div className={cn("flex flex-col items-center gap-3", className)}>
       <button
         type="button"
-        aria-label="Modifier la photo de profil"
+        aria-label={t("avatarUpload.editPhotoAriaLabel")}
         onClick={() => inputRef.current?.click()}
         className="relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
       >
@@ -64,7 +66,7 @@ export function AvatarUpload({
           )}
         >
           {src ? (
-            <img src={src} alt={name ?? "Avatar"} className="h-full w-full object-cover" />
+            <img src={src} alt={name ?? t("avatarUpload.defaultAlt")} className="h-full w-full object-cover" />
           ) : (
             <span className="text-xl font-semibold text-muted-foreground select-none">
               {derivedInitials}

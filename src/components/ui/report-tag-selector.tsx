@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 
 export interface ReportTag {
@@ -5,12 +6,7 @@ export interface ReportTag {
   label: string
 }
 
-export const DEFAULT_REPORT_TAGS: ReportTag[] = [
-  { value: "hateful",     label: "Propos injurieux"      },
-  { value: "spam",        label: "Spam / Publicité"       },
-  { value: "inappropriate", label: "Contenu inapproprié" },
-  { value: "other",       label: "Autre"                  },
-]
+export const DEFAULT_REPORT_TAG_VALUES = ["hateful", "spam", "inappropriate", "other"] as const
 
 export interface ReportTagSelectorProps {
   tags?: ReportTag[]
@@ -22,12 +18,20 @@ export interface ReportTagSelectorProps {
 }
 
 export function ReportTagSelector({
-  tags = DEFAULT_REPORT_TAGS,
+  tags,
   selected = [],
   mode = "single",
   onChange,
   className,
 }: ReportTagSelectorProps) {
+  const { t } = useTranslation()
+  const resolvedTags: ReportTag[] =
+    tags ??
+    DEFAULT_REPORT_TAG_VALUES.map((value) => ({
+      value,
+      label: t(`reportTagSelector.tags.${value}`),
+    }))
+
   const toggle = (value: string) => {
     if (mode === "single") {
       onChange?.(selected.includes(value) ? [] : [value])
@@ -43,10 +47,10 @@ export function ReportTagSelector({
   return (
     <div
       role="group"
-      aria-label="Raison du signalement"
+      aria-label={t("reportTagSelector.ariaLabel")}
       className={cn("flex flex-wrap gap-2", className)}
     >
-      {tags.map((tag) => {
+      {resolvedTags.map((tag) => {
         const active = selected.includes(tag.value)
         return (
           <button

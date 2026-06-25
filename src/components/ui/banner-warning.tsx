@@ -1,4 +1,5 @@
 import { TriangleAlert, X, Info, CheckCircle2 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 
 export type BannerVariant = "warning" | "error" | "success" | "info"
@@ -48,6 +49,7 @@ export function BannerWarning({
   onClose,
   className,
 }: BannerWarningProps) {
+  const { t } = useTranslation()
   const s = variantStyles[variant]
   const { Icon } = s
 
@@ -72,7 +74,7 @@ export function BannerWarning({
       {onClose && (
         <button
           type="button"
-          aria-label="Fermer"
+          aria-label={t("bannerWarning.closeAriaLabel")}
           onClick={onClose}
           className={cn(
             "shrink-0 p-0.5 rounded-md transition-opacity hover:opacity-70 outline-none cursor-pointer",

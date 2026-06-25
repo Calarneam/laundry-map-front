@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 import { MapPin, Copy, Map, Car, Compass, ChevronRight } from "lucide-react"
 import {
   Dialog,
@@ -71,6 +72,7 @@ export function ModalDirections({
   apps = DEFAULT_APPS,
   onBack,
 }: ModalDirectionsProps) {
+  const { t } = useTranslation()
   const fullAddress = [address, city].filter(Boolean).join(", ")
 
   const [copied, setCopied] = React.useState(false)
@@ -92,9 +94,9 @@ export function ModalDirections({
 
         {/* Title */}
         <div className="text-center">
-          <h2 className="text-2xl font-extrabold text-foreground">Itinéraires</h2>
+          <h2 className="text-2xl font-extrabold text-foreground">{t("modalDirections.title")}</h2>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Choisissez votre appli préférée
+            {t("modalDirections.subtitle")}
           </p>
         </div>
 
@@ -111,7 +113,7 @@ export function ModalDirections({
           </div>
           <button
             type="button"
-            aria-label="Copier l'adresse"
+            aria-label={t("modalDirections.copyAddressAriaLabel")}
             onClick={handleCopy}
             className={cn(
               "text-muted-foreground transition-colors hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary rounded",

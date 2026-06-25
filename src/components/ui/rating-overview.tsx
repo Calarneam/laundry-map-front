@@ -1,4 +1,5 @@
 import { Star } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 
@@ -37,11 +38,12 @@ function StarIcon({ fill }: { fill: "full" | "half" | "empty" }) {
 }
 
 function StarRating({ rating }: { rating: number }) {
+  const { t } = useTranslation()
   return (
     <span
       className="flex items-center justify-center gap-1"
       role="img"
-      aria-label={`${rating} étoiles sur 5`}
+      aria-label={t("ratingOverview.starsAriaLabel", { rating })}
     >
       {Array.from({ length: 5 }, (_, i) => {
         const n = i + 1
@@ -56,6 +58,7 @@ function StarRating({ rating }: { rating: number }) {
 // ─── Bar ─────────────────────────────────────────────────────────────────────
 
 function RatingBar({ label, value, max }: { label: number; value: number; max: number }) {
+  const { t } = useTranslation()
   const percent = max > 0 ? Math.round((value / max) * 100) : 0
   return (
     <div className="flex items-center gap-3">
@@ -66,7 +69,7 @@ function RatingBar({ label, value, max }: { label: number; value: number; max: n
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-label={`${value} avis ${label} étoile${label > 1 ? "s" : ""}`}
+        aria-label={t("ratingOverview.starReviewsAriaLabel", { count: value, star: label })}
       >
         <div
           className="h-full rounded-full bg-primary transition-all"
@@ -86,24 +89,25 @@ export function RatingOverview({
   onWriteReview,
   className,
 }: RatingOverviewProps) {
+  const { t } = useTranslation()
   const maxCount = Math.max(...(Object.values(distribution) as number[]), 1)
 
   return (
     <section
       className={cn("flex w-full flex-col items-center gap-6", className)}
-      aria-label="Avis et notation"
+      aria-label={t("ratingOverview.ariaLabel")}
     >
       {/* Note globale */}
       <div className="flex flex-col items-center gap-1">
         <span
           className="text-7xl font-extrabold leading-none text-foreground"
-          aria-label={`Note : ${rating}`}
+          aria-label={t("ratingOverview.ratingAriaLabel", { rating })}
         >
           {rating.toFixed(1)}
         </span>
         <StarRating rating={rating} />
         <span className="text-sm text-muted-foreground">
-          basé sur {totalReviews} avis
+          {t("ratingOverview.basedOnReviews", { count: totalReviews })}
         </span>
       </div>
 
@@ -125,9 +129,9 @@ export function RatingOverview({
           className="w-full text-base font-bold"
           size="lg"
           onClick={onWriteReview}
-          aria-label="Écrire un avis"
+          aria-label={t("ratingOverview.writeReview")}
         >
-          Écrire un avis
+          {t("ratingOverview.writeReview")}
         </Button>
       )}
     </section>

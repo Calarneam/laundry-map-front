@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -25,27 +26,18 @@ export interface OpeningHoursProps {
 
 // ─── Constantes ───────────────────────────────────────────────────────────────
 
-const DAY_LABELS: Record<0 | 1 | 2 | 3 | 4 | 5 | 6, string> = {
-  1: "Lundi",
-  2: "Mardi",
-  3: "Mercredi",
-  4: "Jeudi",
-  5: "Vendredi",
-  6: "Samedi",
-  0: "Dimanche",
-}
-
 /** Ordre d'affichage : lundi en premier */
 const ORDERED_DAYS: Array<0 | 1 | 2 | 3 | 4 | 5 | 6> = [1, 2, 3, 4, 5, 6, 0]
 
 // ─── Component ───────────────────────────────────────────────────────────────-
 
 export function OpeningHours({ schedule, now = new Date(), className }: OpeningHoursProps) {
+  const { t } = useTranslation()
   const today = now.getDay() as 0 | 1 | 2 | 3 | 4 | 5 | 6
 
   return (
-    <section className={cn("w-full max-w-md", className)} aria-label="Horaires d'ouverture">
-      <h2 className="mb-4 text-xl font-bold text-foreground">Horaires d'ouverture</h2>
+    <section className={cn("w-full max-w-md", className)} aria-label={t("openingHoursWidget.ariaLabel")}>
+      <h2 className="mb-4 text-xl font-bold text-foreground">{t("openingHoursWidget.title")}</h2>
 
       <div className="rounded-2xl bg-card px-6 py-4">
         {ORDERED_DAYS.map((day) => {
@@ -69,7 +61,7 @@ export function OpeningHours({ schedule, now = new Date(), className }: OpeningH
                   isToday ? "font-bold text-primary" : "font-normal text-muted-foreground"
                 )}
               >
-                {DAY_LABELS[day]}
+                {t(`openingHoursWidget.days.${day}`)}
               </span>
 
               {/* Horaires ou fermé */}
@@ -79,7 +71,7 @@ export function OpeningHours({ schedule, now = new Date(), className }: OpeningH
                   isToday ? "font-bold text-primary" : "font-semibold text-foreground"
                 )}
               >
-                {slot ? `${slot.open} - ${slot.close}` : "Fermé"}
+                {slot ? `${slot.open} - ${slot.close}` : t("openingHoursWidget.closed")}
               </span>
             </div>
           )

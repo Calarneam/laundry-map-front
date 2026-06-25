@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 export interface HeaderProps {
   children: React.ReactNode;
@@ -6,13 +7,14 @@ export interface HeaderProps {
 }
 
 export function Header({ children, backLink }: HeaderProps) {
+  const { t } = useTranslation();
   return (
     <header className="relative w-full flex items-center justify-center mb-4">
       {backLink && (
         <Link
           to={backLink}
           className="absolute left-4 flex items-center justify-center text-foreground hover:text-muted-foreground transition-colors shrink-0"
-          aria-label="Retour"
+          aria-label={t("header.backAriaLabel")}
         >
           <svg
             className="w-6 h-6"

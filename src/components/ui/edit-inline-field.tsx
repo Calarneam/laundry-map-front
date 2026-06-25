@@ -1,5 +1,6 @@
 import { useState, useRef } from "react"
 import { Pencil, Check, X } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 
 export interface EditInlineFieldProps {
@@ -21,6 +22,7 @@ export function EditInlineField({
   placeholder,
   className,
 }: EditInlineFieldProps) {
+  const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(value)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -64,7 +66,7 @@ export function EditInlineField({
             />
             <button
               type="button"
-              aria-label="Valider"
+              aria-label={t("editInlineField.validateAriaLabel")}
               onClick={handleSave}
               className="shrink-0 flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-primary-foreground hover:bg-primary/80 transition"
             >
@@ -72,7 +74,7 @@ export function EditInlineField({
             </button>
             <button
               type="button"
-              aria-label="Annuler"
+              aria-label={t("editInlineField.cancelAriaLabel")}
               onClick={handleCancel}
               className="shrink-0 flex h-8 w-8 items-center justify-center rounded-xl bg-muted text-muted-foreground hover:bg-muted/80 transition"
             >
@@ -84,7 +86,7 @@ export function EditInlineField({
             <span className="flex-1 text-sm font-medium text-foreground">{value}</span>
             <button
               type="button"
-              aria-label={`Modifier ${label}`}
+              aria-label={t("editInlineField.editAriaLabel", { label })}
               onClick={handleEdit}
               className="shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
             >

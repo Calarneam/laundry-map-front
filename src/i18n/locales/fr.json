@@ -848,6 +848,88 @@
     "addFavorite": "Ajouter aux favoris",
     "viewImageFull": "Voir l'image en grand"
   },
+  "modalDirections": {
+    "title": "Itinéraires",
+    "subtitle": "Choisissez votre appli préférée",
+    "copyAddressAriaLabel": "Copier l'adresse"
+  },
+  "ratingSummary": {
+    "ariaLabel": "Résumé des avis",
+    "title": "Avis",
+    "ratingAriaLabel": "Note : {{rating}}"
+  },
+  "openingHoursWidget": {
+    "ariaLabel": "Horaires d'ouverture",
+    "title": "Horaires d'ouverture",
+    "closed": "Fermé",
+    "days": {
+      "0": "Dimanche",
+      "1": "Lundi",
+      "2": "Mardi",
+      "3": "Mercredi",
+      "4": "Jeudi",
+      "5": "Vendredi",
+      "6": "Samedi"
+    }
+  },
+  "reviewModal": {
+    "title": "Votre avis nous intéresse",
+    "starAriaLabel": "{{count}} étoile",
+    "starAriaLabel_plural": "{{count}} étoiles",
+    "ratingSummary": "{{rating}} sur 5 étoiles",
+    "commentLabel": "Rédiger un avis",
+    "commentPlaceholder": "Partagez votre expérience... Les locaux étaient-ils propres ? Des machines disponibles ?",
+    "submit": "Publier"
+  },
+  "reportTagSelector": {
+    "ariaLabel": "Raison du signalement",
+    "tags": {
+      "hateful": "Propos injurieux",
+      "spam": "Spam / Publicité",
+      "inappropriate": "Contenu inapproprié",
+      "other": "Autre"
+    }
+  },
+  "avatarUpload": {
+    "editPhotoAriaLabel": "Modifier la photo de profil",
+    "defaultAlt": "Avatar"
+  },
+  "header": {
+    "backAriaLabel": "Retour"
+  },
+  "editInlineField": {
+    "validateAriaLabel": "Valider",
+    "cancelAriaLabel": "Annuler",
+    "editAriaLabel": "Modifier {{label}}"
+  },
+  "imageViewer": {
+    "defaultAlt": "Aperçu de l'image",
+    "closePreviewAriaLabel": "Fermer l'aperçu",
+    "closeAriaLabel": "Fermer"
+  },
+  "bannerWarning": {
+    "closeAriaLabel": "Fermer"
+  },
+  "breadcrumb": {
+    "ariaLabel": "Fil d'Ariane"
+  },
+  "reviewCard": {
+    "optionsAriaLabel": "Options",
+    "report": "Signaler",
+    "delete": "Supprimer",
+    "reviewByAriaLabel": "Avis de {{name}}",
+    "avatarOfAriaLabel": "Avatar de {{name}}",
+    "response": "Réponse"
+  },
+  "ratingOverview": {
+    "ariaLabel": "Avis et notation",
+    "starsAriaLabel": "{{rating}} étoiles sur 5",
+    "starReviewsAriaLabel": "{{count}} avis {{star}} étoile",
+    "starReviewsAriaLabel_plural": "{{count}} avis {{star}} étoiles",
+    "ratingAriaLabel": "Note : {{rating}}",
+    "basedOnReviews": "basé sur {{count}} avis",
+    "writeReview": "Écrire un avis"
+  },
   "notFound": {
     "title": "Page introuvable",
     "description": "Cette page n'existe pas ou a été déplacée.",

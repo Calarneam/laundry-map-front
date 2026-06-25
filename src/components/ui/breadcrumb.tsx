@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Link } from "react-router-dom"
 import { ChevronRight } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 
 export interface BreadcrumbItemDef {
@@ -24,6 +25,7 @@ export function Breadcrumb({
   className,
   ...props
 }: BreadcrumbProps) {
+  const { t } = useTranslation()
   if (items.length === 0) return null
 
   const sep = separator ?? (
@@ -32,7 +34,7 @@ export function Breadcrumb({
 
   return (
     <nav
-      aria-label="Fil d'Ariane"
+      aria-label={t("breadcrumb.ariaLabel")}
       className={cn("text-xs", className)}
       {...props}
     >
