@@ -4,7 +4,7 @@ import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { Phone, Navigation, WashingMachine, Wind, Eye, Star, Clock, MessageSquareReply } from "lucide-react";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
-import { cn } from "@/lib/utils";
+import { cn, hasRole } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { BackButton } from "@/components/ui/back-button";
 import { BannerWarning } from "@/components/ui/banner-warning";
@@ -110,7 +110,7 @@ export default function LaundryDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated } = useAuth();
 
   // Laundry passed from the map/list click — may be a partial Laundry (no weekSchedule)
   const existingLaundry = (location.state as { laundry?: Laundry } | null)?.laundry ?? null;
@@ -139,7 +139,7 @@ export default function LaundryDetailPage() {
   const [reportTargetId, setReportTargetId] = useState<number | null>(null);
 
   // ── Pro reply state ───────────────────────────────────────────────────────────
-  const isPro = user?.roles?.includes("ROLE_PROFESSIONAL") ?? false;
+  const isPro = hasRole("ROLE_PROFESSIONAL");
   const [isOwner, setIsOwner] = useState(false);
   // reviewId → draft text
   const [replyDrafts, setReplyDrafts] = useState<Record<number, string>>({});
