@@ -1,4 +1,5 @@
 import { Star, MoreVertical, Flag, Trash2 } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 import {
   DropdownMenu,
@@ -51,12 +52,13 @@ function KebabMenu({
   onReport?: () => void
   onDelete?: () => void
 }) {
+  const { t } = useTranslation()
   if (!onReport && !onDelete) return null
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         className="flex items-center justify-center h-7 w-7 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors outline-none"
-        aria-label="Options"
+        aria-label={t("reviewCard.optionsAriaLabel")}
       >
         <MoreVertical className="size-4" />
       </DropdownMenuTrigger>
@@ -67,7 +69,7 @@ function KebabMenu({
             onClick={onReport}
           >
             <Flag className="size-4" />
-            Signaler
+            {t("reviewCard.report")}
           </DropdownMenuItem>
         )}
         {onReport && onDelete && <DropdownMenuSeparator />}
@@ -77,7 +79,7 @@ function KebabMenu({
             onClick={onDelete}
           >
             <Trash2 className="size-4" />
-            Supprimer
+            {t("reviewCard.delete")}
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>
@@ -99,13 +101,14 @@ export function ReviewCard({
   onDeleteResponse,
   className,
 }: ReviewCardProps) {
+  const { t } = useTranslation()
   return (
-    <article className={cn("rounded-2xl bg-card p-4 shadow-sm", className)} aria-label={`Avis de ${name}`}>
+    <article className={cn("rounded-2xl bg-card p-4 shadow-sm", className)} aria-label={t("reviewCard.reviewByAriaLabel", { name })}>
       <div className="flex items-start gap-4">
         {/* Avatar */}
         <div className="shrink-0">
           {avatarSrc ? (
-            <img src={avatarSrc} alt={`Avatar de ${name}`} className="h-10 w-10 rounded-full border border-border object-cover" />
+            <img src={avatarSrc} alt={t("reviewCard.avatarOfAriaLabel", { name })} className="h-10 w-10 rounded-full border border-border object-cover" />
           ) : (
             <div className="h-10 w-10 rounded-full border border-border bg-background flex items-center justify-center text-sm font-semibold text-foreground">
               {initials ?? name.split(" ").map(s => s[0]).slice(0,2).join("")}
@@ -133,7 +136,7 @@ export function ReviewCard({
                   <div className="flex-1 rounded-lg bg-muted/40 p-3">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-foreground">{r.author ?? "Réponse"}</span>
+                        <span className="text-sm font-semibold text-foreground">{r.author ?? t("reviewCard.response")}</span>
                         {r.timeAgo ? <span className="text-xs text-muted-foreground">{r.timeAgo}</span> : null}
                       </div>
                       <KebabMenu

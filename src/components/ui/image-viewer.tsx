@@ -1,5 +1,6 @@
 import { useEffect } from "react"
 import { X } from "lucide-react"
+import { useTranslation } from "react-i18next"
 import { cn } from "@/lib/utils"
 
 interface ImageViewerProps {
@@ -10,6 +11,7 @@ interface ImageViewerProps {
 }
 
 export function ImageViewer({ src, alt = "", open, onClose }: ImageViewerProps) {
+  const { t } = useTranslation()
   // Lock body scroll when open
   useEffect(() => {
     if (!open) return
@@ -34,7 +36,7 @@ export function ImageViewer({ src, alt = "", open, onClose }: ImageViewerProps) 
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={alt || "Aperçu de l'image"}
+      aria-label={alt || t("imageViewer.defaultAlt")}
       className={cn(
         "fixed inset-0 z-[200]",
         "bg-black/85 backdrop-blur-sm",
@@ -44,7 +46,7 @@ export function ImageViewer({ src, alt = "", open, onClose }: ImageViewerProps) 
       {/* Backdrop button — covers the whole screen, closes on click */}
       <button
         type="button"
-        aria-label="Fermer l'aperçu"
+        aria-label={t("imageViewer.closePreviewAriaLabel")}
         onClick={onClose}
         className="absolute inset-0 w-full h-full cursor-default"
       />
@@ -53,7 +55,7 @@ export function ImageViewer({ src, alt = "", open, onClose }: ImageViewerProps) 
       <button
         type="button"
         onClick={onClose}
-        aria-label="Fermer"
+        aria-label={t("imageViewer.closeAriaLabel")}
         className={cn(
           "absolute right-4 top-4 z-10",
           "flex size-10 items-center justify-center rounded-full",

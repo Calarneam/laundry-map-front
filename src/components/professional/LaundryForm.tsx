@@ -832,15 +832,15 @@ export function LaundryForm({
 
       <div className="flex gap-3">
         <Field className="flex-1">
-          <FieldLabel>Capacité (kg)</FieldLabel>
+          <FieldLabel>{t("professionalLaundryForm.machine.capacityLabel")}</FieldLabel>
           <Input type="number" min="1" placeholder="8" value={newMachine.capacity} onChange={(e) => setNewMachine((m) => ({ ...m, capacity: e.target.value }))} />
         </Field>
         <Field className="flex-1">
-          <FieldLabel>Prix (€)</FieldLabel>
+          <FieldLabel>{t("professionalLaundryForm.machine.priceLabel")}</FieldLabel>
           <Input type="number" min="0" step="0.01" placeholder="5.00" value={newMachine.price} onChange={(e) => setNewMachine((m) => ({ ...m, price: e.target.value }))} />
         </Field>
         <Field className="flex-1">
-          <FieldLabel>Durée (min)</FieldLabel>
+          <FieldLabel>{t("professionalLaundryForm.machine.durationLabel")}</FieldLabel>
           <Input type="number" min="1" placeholder="45" value={newMachine.duration} onChange={(e) => setNewMachine((m) => ({ ...m, duration: e.target.value }))} />
         </Field>
       </div>
@@ -848,8 +848,8 @@ export function LaundryForm({
       {machineError && <p className="text-xs text-destructive">{machineError}</p>}
 
       <div className="flex gap-2">
-        <Button size="sm" type="button" onClick={addMachine} className="flex-1">{editingMachineIndex !== null ? "Enregistrer" : "Ajouter"}</Button>
-        <Button size="sm" type="button" variant="outline" onClick={cancelMachineForm} className="flex-1">Annuler</Button>
+        <Button size="sm" type="button" onClick={addMachine} className="flex-1">{editingMachineIndex !== null ? t("professionalLaundryForm.machine.save") : t("professionalLaundryForm.machine.add")}</Button>
+        <Button size="sm" type="button" variant="outline" onClick={cancelMachineForm} className="flex-1">{t("professionalLaundryForm.machine.cancel")}</Button>
       </div>
     </div>
   );
@@ -875,8 +875,8 @@ export function LaundryForm({
           <h2 className="text-lg font-bold">{t("professionalLaundryForm.sections.wiline")}</h2>
           <div className="rounded-xl border border-border p-4 flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <FieldLabel className="mb-0">Code Client WI-LINE</FieldLabel>
-              <span className="text-xs text-primary font-medium">Optionnel</span>
+              <FieldLabel className="mb-0">{t("professionalLaundryForm.general.wiLineClientCodeLabel")}</FieldLabel>
+              <span className="text-xs text-primary font-medium">{t("professionalLaundryForm.general.optional")}</span>
             </div>
             <Input placeholder="17415410EC125A03" {...register("wiLineClientCode")} />
             <Button type="button" variant="outline" onClick={handleSyncWiLine} disabled={isSyncingWiLine}>
@@ -904,7 +904,7 @@ export function LaundryForm({
           <Field>
             <FieldLabel>{t("professionalLaundryForm.general.establishmentNameLabel")}</FieldLabel>
             <Input
-              placeholder="Ex: Laverie du Centre"
+              placeholder={t("professionalLaundryForm.general.establishmentNamePlaceholder")}
               aria-invalid={!!errors.establishmentName}
               {...register("establishmentName", {
                 validate: (v) => v.trim().length > 0 || t("professionalLaundryForm.validation.establishmentNameRequired"),
@@ -914,9 +914,9 @@ export function LaundryForm({
           </Field>
 
           <Field>
-            <FieldLabel>Description</FieldLabel>
+            <FieldLabel>{t("professionalLaundryForm.general.descriptionLabel")}</FieldLabel>
             <Textarea
-              placeholder="Décrivez votre laverie (ambiance, localisation, atouts)..."
+              placeholder={t("professionalLaundryForm.general.descriptionPlaceholder")}
               aria-invalid={!!errors.description}
               className="min-h-24 resize-none bg-white dark:bg-input/30"
               {...register("description", {
@@ -1015,7 +1015,7 @@ export function LaundryForm({
                       type="button"
                       onClick={() => startEditMachine(i)}
                       className="text-muted-foreground hover:text-primary transition-colors cursor-pointer"
-                      aria-label="Modifier la machine"
+                      aria-label={t("professionalLaundryForm.machine.editAriaLabel")}
                     >
                       <Pencil className="size-4" />
                     </button>
@@ -1225,7 +1225,7 @@ export function LaundryForm({
               className="aspect-square flex flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-border text-muted-foreground hover:border-primary hover:text-primary transition-colors cursor-pointer"
             >
               <ImagePlus className="size-5" />
-              <span className="text-xs">Ajouter</span>
+              <span className="text-xs">{t("professionalLaundryForm.machine.add")}</span>
             </button>
           </div>
           <p className="text-xs text-muted-foreground">{t("professionalLaundryForm.photos.acceptedFormats")}</p>

@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useTranslation } from "react-i18next"
 import { Star } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -25,6 +26,7 @@ export interface ReviewModalProps {
 const MAX_CHARS = 512
 
 export function ReviewModal({ open, onOpenChange, onSubmit }: ReviewModalProps) {
+  const { t } = useTranslation()
   const [internalOpen, setInternalOpen] = useState<boolean>(false)
   const [rating, setRating] = useState<number>(0)
   const [text, setText] = useState("")
@@ -53,7 +55,7 @@ export function ReviewModal({ open, onOpenChange, onSubmit }: ReviewModalProps) 
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogContent className="max-w-md w-[92vw]">
         <DialogHeader>
-          <DialogTitle className="text-xl font-extrabold text-foreground">Votre avis nous intéresse</DialogTitle>
+          <DialogTitle className="text-xl font-extrabold text-foreground">{t("reviewModal.title")}</DialogTitle>
         </DialogHeader>
 
         <div className="flex flex-col items-center gap-3 py-3">
@@ -65,7 +67,7 @@ export function ReviewModal({ open, onOpenChange, onSubmit }: ReviewModalProps) 
                   key={i}
                   type="button"
                   onClick={() => setRating(n)}
-                  aria-label={`${n} étoile${n > 1 ? "s" : ""}`}
+                  aria-label={t("reviewModal.starAriaLabel", { count: n })}
                   className={cn(
                     "-m-1 p-1",
                     rating >= n ? "cursor-pointer" : "cursor-pointer"
@@ -80,15 +82,15 @@ export function ReviewModal({ open, onOpenChange, onSubmit }: ReviewModalProps) 
             })}
           </div>
 
-          <div className="text-sm text-muted-foreground">{rating} sur 5 étoiles</div>
+          <div className="text-sm text-muted-foreground">{t("reviewModal.ratingSummary", { rating })}</div>
         </div>
 
         <div className="mt-4">
-          <label htmlFor="review-text" className="mb-2 block text-sm font-medium text-foreground">Rédiger un avis</label>
+          <label htmlFor="review-text" className="mb-2 block text-sm font-medium text-foreground">{t("reviewModal.commentLabel")}</label>
           <div className="relative">
             <Textarea
               id="review-text"
-              placeholder="Partagez votre expérience... Les locaux étaient-ils propres ? Des machines disponibles ?"
+              placeholder={t("reviewModal.commentPlaceholder")}
               value={text}
               onChange={(e) => setText((e.target as HTMLTextAreaElement).value)}
               maxLength={MAX_CHARS}
@@ -111,7 +113,7 @@ export function ReviewModal({ open, onOpenChange, onSubmit }: ReviewModalProps) 
             disabled={rating === 0 || text.length > MAX_CHARS}
             onClick={handleSubmit}
           >
-            Publier
+            {t("reviewModal.submit")}
           </Button>
         </DialogFooter>
       </DialogContent>

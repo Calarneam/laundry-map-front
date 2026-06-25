@@ -11,8 +11,8 @@ export default function AddLaundry() {
 
   const handleSubmit = async ({ payload, newPhotos }: LaundryFormSubmitData) => {
     await proService.createLaundry(payload, newPhotos);
-    toast.banner.success("Laverie créée", {
-      description: "Votre laverie est en attente de validation.",
+    toast.banner.success(t("professionalLaundryForm.page.createdSuccess"), {
+      description: t("professionalLaundryForm.page.pendingValidationDescription"),
       duration: 6000,
     });
     navigate(ROUTES.PROFESSIONAL.DASHBOARD);

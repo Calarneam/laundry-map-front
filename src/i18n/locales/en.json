@@ -3,6 +3,31 @@
     "title": "Laundry Map",
     "comingSoon": "Coming soon..."
   },
+  "proDashboard": {
+    "statusValidated": "Validated",
+    "statusPending": "Pending",
+    "statusRefused": "Refused",
+    "deleteAriaLabel": "Delete",
+    "createdOn": "Created on",
+    "updatedOn": "• Updated on",
+    "edit": "Edit",
+    "deleteLaundryTitle": "Delete this laundromat?",
+    "deleteLaundryIrreversible": "irreversible",
+    "deleteLaundryDescription": "This action is {{irreversible}}. The laundromat {{name}} will be permanently deleted.",
+    "deleting": "Deleting...",
+    "delete": "Delete",
+    "deleteSuccess": "Laundromat deleted.",
+    "genericError": "Something went wrong.",
+    "greeting": "Hello, {{firstName}}",
+    "activitySubtitle": "Here's the activity for your establishments.",
+    "averageRating": "Average rating",
+    "totalReviews": "Total reviews",
+    "myLaundries": "My laundromats",
+    "seeMore": "See more →",
+    "emptyTitle": "No laundromats",
+    "emptyDescription": "Add your first laundromat so it appears on the map.",
+    "addLaundryAriaLabel": "Add a laundromat"
+  },
   "exceptionalClosure": {
     "title": "Exceptional closures",
     "addTitle": "Add a closure",
@@ -59,14 +84,26 @@
       "cityRequired": "City is required."
     },
     "machine": {
-      "fillAllFields": "Please fill all machine fields."
+      "fillAllFields": "Please fill all machine fields.",
+      "capacityLabel": "Capacity (kg)",
+      "priceLabel": "Price (€)",
+      "durationLabel": "Duration (min)",
+      "save": "Save",
+      "add": "Add",
+      "cancel": "Cancel",
+      "editAriaLabel": "Edit machine"
     },
     "photos": {
       "invalidFormat": "JPG/PNG only, max 5 MB per photo.",
       "acceptedFormats": "Accepted formats: JPG, PNG (max 5 MB)."
     },
     "general": {
-      "establishmentNameLabel": "Establishment name"
+      "establishmentNameLabel": "Establishment name",
+      "establishmentNamePlaceholder": "E.g.: Downtown Laundromat",
+      "wiLineClientCodeLabel": "WI-LINE Client Code",
+      "optional": "Optional",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Describe your laundromat (atmosphere, location, strengths)..."
     },
     "address": {
       "fullAddressLabel": "Full address",
@@ -111,7 +148,11 @@
       "addTitle": "Add a laundromat",
       "addSubmit": "Submit",
       "editTitle": "Edit laundromat",
-      "editSubmit": "Save changes"
+      "editSubmit": "Save changes",
+      "createdSuccess": "Laundromat created",
+      "updatedSuccess": "Laundromat updated",
+      "pendingValidationDescription": "Your laundromat is pending validation.",
+      "loadError": "Could not load this laundromat."
     },
     "submit": {
       "genericError": "An error occurred."
@@ -170,7 +211,8 @@
     "cancel": "Cancel",
     "delete": "Delete",
     "machine": "Machine",
-    "dryer": "Dryer"
+    "dryer": "Dryer",
+    "close": "Close"
   },
   "appearance": {
     "label": "Appearance",
@@ -393,7 +435,13 @@
         "validated": "Laundry validated.",
         "refused": "Laundry refused."
       },
-      "updateError": "Something went wrong."
+      "updateError": "Something went wrong.",
+      "open24_7": "Open 24/7",
+      "professional": "Professional",
+      "professionalNotFound": "Professional not found",
+      "machines": "Machines",
+      "services": "Services",
+      "openingHours": "Hours"
     },
     "moderation": {
       "title": "Reported comments",
@@ -543,7 +591,10 @@
     "professional": "Professional space",
     "becomeProButton": "Become a professional",
     "termsOfService": "Terms of Service",
-    "legalNotices": "Legal notices"
+    "legalNotices": "Legal notices",
+    "myActivity": "My activity",
+    "myReviews": "My reviews",
+    "myFavorites": "My favorites"
   },
   "legalNotices": {
     "pageTitle": "Legal notices",
@@ -770,5 +821,139 @@
   "errorBoundary": {
     "message": "An unexpected error occurred.",
     "reload": "Reload page"
+  },
+  "laundryDetail": {
+    "reviewsCount": "reviews",
+    "open": "Open",
+    "closed": "Closed",
+    "closesAt": "Closes at {{time}}",
+    "opensAt": "Opens at {{time}}",
+    "showPhone": "Show phone number",
+    "call": "Call",
+    "directions": "Directions",
+    "live": "Live",
+    "openingHours": "Hours",
+    "rates": "Rates",
+    "reviews": "Reviews",
+    "favoriteError": "Could not update favorites. Please try again.",
+    "reviewPublished": "Your review has been published!",
+    "reviewAlreadyExists": "You've already submitted a review for this laundromat.",
+    "reviewError": "Could not publish the review. Please try again.",
+    "reportSent": "Report sent",
+    "reportError": "Error while reporting",
+    "notFound": "Laundromat not found",
+    "notFoundDescription": "Could not load this laundromat's information.",
+    "back": "Back",
+    "removeFavorite": "Remove from favorites",
+    "addFavorite": "Add to favorites",
+    "viewImageFull": "View full-size image"
+  },
+  "modalDirections": {
+    "title": "Directions",
+    "subtitle": "Choose your preferred app",
+    "copyAddressAriaLabel": "Copy address"
+  },
+  "ratingSummary": {
+    "ariaLabel": "Review summary",
+    "title": "Reviews",
+    "ratingAriaLabel": "Rating: {{rating}}"
+  },
+  "openingHoursWidget": {
+    "ariaLabel": "Opening hours",
+    "title": "Opening hours",
+    "closed": "Closed",
+    "days": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    }
+  },
+  "reviewModal": {
+    "title": "We'd love your feedback",
+    "starAriaLabel": "{{count}} star",
+    "starAriaLabel_plural": "{{count}} stars",
+    "ratingSummary": "{{rating}} out of 5 stars",
+    "commentLabel": "Write a review",
+    "commentPlaceholder": "Share your experience... Was it clean? Were machines available?",
+    "submit": "Publish"
+  },
+  "reportTagSelector": {
+    "ariaLabel": "Report reason",
+    "tags": {
+      "hateful": "Hateful content",
+      "spam": "Spam / Advertising",
+      "inappropriate": "Inappropriate content",
+      "other": "Other"
+    }
+  },
+  "avatarUpload": {
+    "editPhotoAriaLabel": "Edit profile photo",
+    "defaultAlt": "Avatar"
+  },
+  "header": {
+    "backAriaLabel": "Back"
+  },
+  "editInlineField": {
+    "validateAriaLabel": "Confirm",
+    "cancelAriaLabel": "Cancel",
+    "editAriaLabel": "Edit {{label}}"
+  },
+  "imageViewer": {
+    "defaultAlt": "Image preview",
+    "closePreviewAriaLabel": "Close preview",
+    "closeAriaLabel": "Close"
+  },
+  "bannerWarning": {
+    "closeAriaLabel": "Close"
+  },
+  "breadcrumb": {
+    "ariaLabel": "Breadcrumb"
+  },
+  "reviewCard": {
+    "optionsAriaLabel": "Options",
+    "report": "Report",
+    "delete": "Delete",
+    "reviewByAriaLabel": "Review by {{name}}",
+    "avatarOfAriaLabel": "Avatar of {{name}}",
+    "response": "Response"
+  },
+  "ratingOverview": {
+    "ariaLabel": "Reviews and rating",
+    "starsAriaLabel": "{{rating}} out of 5 stars",
+    "starReviewsAriaLabel": "{{count}} review for {{star}} star",
+    "starReviewsAriaLabel_plural": "{{count}} reviews for {{star}} stars",
+    "ratingAriaLabel": "Rating: {{rating}}",
+    "basedOnReviews": "based on {{count}} reviews",
+    "writeReview": "Write a review"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "This page doesn't exist or has been moved.",
+    "backHome": "Back to home"
+  },
+  "profileReviews": {
+    "title": "My reviews",
+    "empty": "No reviews yet",
+    "emptyHint": "Your reviews of laundromats will appear here.",
+    "discover": "Discover laundromats",
+    "edit": "Edit",
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete this review?",
+    "deleteConfirmDescription": "This action is permanent. Your review will be deleted.",
+    "cancel": "Cancel",
+    "deleting": "Deleting…",
+    "editTitle": "Edit your review",
+    "ratingLabel": "Rating",
+    "commentPlaceholder": "Your comment (optional)",
+    "saving": "Saving…",
+    "save": "Save",
+    "deleteSuccess": "Review deleted successfully.",
+    "deleteError": "Could not delete the review. Please try again.",
+    "updateSuccess": "Review updated successfully.",
+    "updateError": "Could not update the review. Please try again."
   }
 }

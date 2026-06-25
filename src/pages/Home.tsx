@@ -149,6 +149,7 @@ function SelectedPopup({
   onClose: () => void;
   onNavigate: (l: Laundry) => void;
 }) {
+  const { t } = useTranslation();
   if (laundry.longitude == null || laundry.latitude == null) return null;
   return (
     // Container transparent — le CSS global neutralise .maplibregl-popup-content
@@ -168,7 +169,7 @@ function SelectedPopup({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fermer"
+            aria-label={t("common.close")}
             className="flex size-6 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none"
           >
             <X className="size-3.5" />

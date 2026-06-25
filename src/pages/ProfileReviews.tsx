@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { Star, Trash2, Pencil, Store } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -39,6 +40,7 @@ function StarRow({ rating, size = "sm" }: { rating: number; size?: "sm" | "md" }
 
 export default function ProfileReviewsPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [reviews, setReviews] = useState<UserReview[]>([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<number | null>(null);
@@ -61,9 +63,9 @@ export default function ProfileReviewsPage() {
       await reviewService.remove(id);
       setReviews((prev) => prev.filter((r) => r.id !== id));
       setConfirmDeleteId(null);
-      toast.success("Avis supprimé avec succès.");
+      toast.success(t("profileReviews.deleteSuccess"));
     } catch {
-      toast.error("Impossible de supprimer l'avis. Réessayez.");
+      toast.error(t("profileReviews.deleteError"));
     } finally {
       setDeletingId(null);
     }
@@ -89,9 +91,9 @@ export default function ProfileReviewsPage() {
           : r
       ));
       setEditTarget(null);
-      toast.success("Avis modifié avec succès.");
+      toast.success(t("profileReviews.updateSuccess"));
     } catch {
-      toast.error("Impossible de modifier l'avis. Réessayez.");
+      toast.error(t("profileReviews.updateError"));
     } finally {
       setEditLoading(false);
     }
@@ -103,7 +105,7 @@ export default function ProfileReviewsPage() {
     <div className="pb-10">
       <div className="flex items-center gap-3 py-2">
         <BackButton onClick={() => navigate(-1)} />
-        <h1 className="text-2xl font-extrabold text-foreground">Mes avis</h1>
+        <h1 className="text-2xl font-extrabold text-foreground">{t("profileReviews.title")}</h1>
       </div>
 
       {loading ? (
@@ -113,10 +115,10 @@ export default function ProfileReviewsPage() {
       ) : reviews.length === 0 ? (
         <div className="mt-16 flex flex-col items-center gap-3 text-center">
           <Star className="size-12 text-muted-foreground/30" strokeWidth={1} />
-          <p className="text-lg font-semibold text-foreground">Aucun avis publié</p>
-          <p className="text-sm text-muted-foreground">Vos avis sur les laveries apparaîtront ici.</p>
+          <p className="text-lg font-semibold text-foreground">{t("profileReviews.empty")}</p>
+          <p className="text-sm text-muted-foreground">{t("profileReviews.emptyHint")}</p>
           <Button variant="outline" onClick={() => navigate(ROUTES.HOME)}>
-            Découvrir les laveries
+            {t("profileReviews.discover")}
           </Button>
         </div>
       ) : (
@@ -158,7 +160,7 @@ export default function ProfileReviewsPage() {
                   onClick={() => openEdit(review)}
                 >
                   <Pencil className="size-3.5" />
-                  Modifier
+                  {t("profileReviews.edit")}
                 </Button>
                 <Button
                   size="sm"
@@ -167,7 +169,7 @@ export default function ProfileReviewsPage() {
                   onClick={() => setConfirmDeleteId(review.id)}
                 >
                   <Trash2 className="size-3.5" />
-                  Supprimer
+                  {t("profileReviews.delete")}
                 </Button>
               </div>
             </div>
@@ -179,14 +181,14 @@ export default function ProfileReviewsPage() {
       <Dialog open={confirmDeleteId !== null} onOpenChange={(open) => { if (!open) setConfirmDeleteId(null); }}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Supprimer cet avis ?</DialogTitle>
+            <DialogTitle>{t("profileReviews.deleteConfirmTitle")}</DialogTitle>
             <DialogDescription>
-              Cette action est définitive. Votre avis sera supprimé.
+              {t("profileReviews.deleteConfirmDescription")}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="flex gap-3 sm:flex-row">
             <Button variant="outline" className="flex-1" onClick={() => setConfirmDeleteId(null)}>
-              Annuler
+              {t("profileReviews.cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -194,7 +196,7 @@ export default function ProfileReviewsPage() {
               disabled={deletingId !== null}
               onClick={() => confirmDeleteId !== null && handleDelete(confirmDeleteId)}
             >
-              {deletingId !== null ? "Suppression…" : "Supprimer"}
+              {deletingId !== null ? t("profileReviews.deleting") : t("profileReviews.delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -204,11 +206,11 @@ export default function ProfileReviewsPage() {
       <Dialog open={editTarget !== null} onOpenChange={(open) => { if (!open) setEditTarget(null); }}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Modifier votre avis</DialogTitle>
+            <DialogTitle>{t("profileReviews.editTitle")}</DialogTitle>
           </DialogHeader>
 
           {/* Star picker */}
-          <div className="flex gap-1" role="group" aria-label="Note">
+          <div className="flex gap-1" role="group" aria-label={t("profileReviews.ratingLabel")}>
             {[1, 2, 3, 4, 5].map((s) => (
               <button
                 key={s}
@@ -235,7 +237,7 @@ export default function ProfileReviewsPage() {
               onChange={(e) => setEditComment(e.target.value)}
               maxLength={MAX_CHARS}
               rows={4}
-              placeholder="Votre commentaire (facultatif)"
+              placeholder={t("profileReviews.commentPlaceholder")}
               className="resize-none pb-6"
             />
             <span className={cn(
@@ -248,14 +250,14 @@ export default function ProfileReviewsPage() {
 
           <DialogFooter className="flex gap-3 sm:flex-row">
             <Button variant="outline" className="flex-1" onClick={() => setEditTarget(null)}>
-              Annuler
+              {t("profileReviews.cancel")}
             </Button>
             <Button
               className="flex-1"
               disabled={editLoading || editRating === 0 || editComment.length > MAX_CHARS}
               onClick={handleUpdate}
             >
-              {editLoading ? "Enregistrement…" : "Enregistrer"}
+              {editLoading ? t("profileReviews.saving") : t("profileReviews.save")}
             </Button>
           </DialogFooter>
         </DialogContent>

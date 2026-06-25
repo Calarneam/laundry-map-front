@@ -81,9 +81,17 @@ async function fetchSuggestions(query: string, options: FetchSuggestionsOptions 
   }
 
   const data: NominatimResult[] = await response.json();
-  return data
+  const suggestions = data
     .map(mapResult)
     .filter((value): value is GeocodingSuggestion => value !== null);
+
+  const seen = new Set<string>();
+  return suggestions.filter((s) => {
+    const key = s.displayName;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 export const geocodingService = {

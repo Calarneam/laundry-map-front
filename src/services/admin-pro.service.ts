@@ -28,7 +28,7 @@ export interface PendingLaundry {
         firstName: string;
         lastName: string;
         email: string;
-    };
+    } | null;
     services: string[];
     machines: {
         id: number;

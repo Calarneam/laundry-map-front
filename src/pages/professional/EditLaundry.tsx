@@ -75,7 +75,7 @@ export default function EditLaundry() {
         initialPhotoIds.current = (loadedLaundry.photos ?? []).map((p) => p.id);
       })
       .catch(() => {
-        toast.banner.error("Impossible de charger la laverie.");
+        toast.banner.error(t("professionalLaundryForm.page.loadError"));
         navigate(ROUTES.PROFESSIONAL.DASHBOARD);
       })
       .finally(() => setPageLoading(false));
@@ -109,8 +109,8 @@ export default function EditLaundry() {
       photosChanged ? keptExistingPhotoIds : undefined,
     );
 
-    toast.banner.success("Laverie mise à jour", {
-      description: "Votre laverie est en attente de validation.",
+    toast.banner.success(t("professionalLaundryForm.page.updatedSuccess"), {
+      description: t("professionalLaundryForm.page.pendingValidationDescription"),
       duration: 6000,
     });
     navigate(ROUTES.PROFESSIONAL.DASHBOARD);

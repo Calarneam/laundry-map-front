@@ -1,10 +1,8 @@
 import { createContext, use } from "react";
 import type { authService } from "@/services/auth.service";
+import type { User } from "@/types/user";
 
-export interface AuthUser {
-  email: string;
-  roles: string[];
-}
+export type AuthUser = User;
 
 export interface AuthContextType {
   user: AuthUser | null;
