@@ -120,14 +120,16 @@ export function RatingOverview({
       </div>
 
       {/* CTA */}
-      <Button
-        className="w-full text-base font-bold"
-        size="lg"
-        onClick={onWriteReview}
-        aria-label="Écrire un avis"
-      >
-        Écrire un avis
-      </Button>
+      {onWriteReview && (
+        <Button
+          className="w-full text-base font-bold"
+          size="lg"
+          onClick={onWriteReview}
+          aria-label="Écrire un avis"
+        >
+          Écrire un avis
+        </Button>
+      )}
     </section>
   )
 }

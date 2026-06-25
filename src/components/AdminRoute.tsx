@@ -14,7 +14,7 @@ function AdminRoute() {
     );
   }
 
-  if (!isAuthenticated || !user?.roles.includes('ROLE_ADMIN')) {
+  if (!isAuthenticated || user?.type !== 'admin') {
     return <Navigate to={ROUTES.LOGIN} replace />;
   }
 

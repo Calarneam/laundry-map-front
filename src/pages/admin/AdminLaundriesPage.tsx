@@ -137,21 +137,27 @@ export function AdminLaundriesPage() {
                         {/* Professionnel */}
                         <div className="rounded-2xl bg-white p-5 space-y-2">
                             <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Professionnel</p>
-                            <div className="flex items-center gap-2.5">
-                                <Building2 className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
-                                <span className="text-[13px] text-gray-700 font-medium">{selectedLaundry.professional.companyName}</span>
-                                <span className="text-[12px] text-gray-400">SIREN {selectedLaundry.professional.siren}</span>
-                            </div>
-                            <div className="flex items-center gap-2.5">
-                                <User className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
-                                <span className="text-[13px] text-gray-500">
-                                    {selectedLaundry.professional.firstName} {selectedLaundry.professional.lastName}
-                                </span>
-                            </div>
-                            <div className="flex items-center gap-2.5">
-                                <span className="size-4 shrink-0 flex items-center justify-center text-gray-400 text-[11px]">@</span>
-                                <span className="text-[13px] text-gray-500">{selectedLaundry.professional.email}</span>
-                            </div>
+                            {selectedLaundry.professional ? (
+                                <>
+                                    <div className="flex items-center gap-2.5">
+                                        <Building2 className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
+                                        <span className="text-[13px] text-gray-700 font-medium">{selectedLaundry.professional.companyName}</span>
+                                        <span className="text-[12px] text-gray-400">SIREN {selectedLaundry.professional.siren}</span>
+                                    </div>
+                                    <div className="flex items-center gap-2.5">
+                                        <User className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
+                                        <span className="text-[13px] text-gray-500">
+                                            {selectedLaundry.professional.firstName} {selectedLaundry.professional.lastName}
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center gap-2.5">
+                                        <span className="size-4 shrink-0 flex items-center justify-center text-gray-400 text-[11px]">@</span>
+                                        <span className="text-[13px] text-gray-500">{selectedLaundry.professional.email}</span>
+                                    </div>
+                                </>
+                            ) : (
+                                <span className="text-[13px] text-gray-400">Professionnel introuvable</span>
+                            )}
                         </div>
 
                         {/* Machines */}
@@ -297,10 +303,12 @@ export function AdminLaundriesPage() {
                                         </span>
                                     </div>
                                 )}
-                                <div className="flex items-center gap-2.5">
-                                    <Building2 className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
-                                    <span className="text-[13px] text-gray-500">{laundry.professional.companyName}</span>
-                                </div>
+                                {laundry.professional && (
+                                    <div className="flex items-center gap-2.5">
+                                        <Building2 className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />
+                                        <span className="text-[13px] text-gray-500">{laundry.professional.companyName}</span>
+                                    </div>
+                                )}
                                 {laundry.addedDate && (
                                     <div className="flex items-center gap-2.5">
                                         <Calendar className="size-4 shrink-0 text-gray-400" strokeWidth={1.75} />

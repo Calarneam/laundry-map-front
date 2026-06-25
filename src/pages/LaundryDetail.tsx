@@ -110,7 +110,7 @@ export default function LaundryDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
 
   // Laundry passed from the map/list click — may be a partial Laundry (no weekSchedule)
   const existingLaundry = (location.state as { laundry?: Laundry } | null)?.laundry ?? null;
@@ -319,8 +319,22 @@ export default function LaundryDetailPage() {
   const machines = buildMachines(t("common.machine"), t("common.dryer"), laundry?.machines, laundry?.machineCount, laundry?.dryerCount);
   const activeClosure = getActiveClosure(laundry?.exceptionalClosures);
 
-  // Tarifs : machines avec prix (depuis WI-LINE ou équipements DB)
-  const machinesWithPrice = (laundry?.machines ?? []).filter((m) => m.price != null);
+  // Tarifs : machines avec prix (depuis WI-LINE ou équipements DB), groupées par type+capacité+prix
+  const machinesWithPrice = Array.from(
+    (laundry?.machines ?? [])
+      .filter((m) => m.price != null)
+      .reduce((acc, m) => {
+        const key = `${m.type}-${m.capacity ?? "x"}-${m.price}`;
+        const existing = acc.get(key);
+        if (existing) {
+          existing.count += 1;
+        } else {
+          acc.set(key, { ...m, count: 1 });
+        }
+        return acc;
+      }, new Map<string, MachineInfo & { count: number }>())
+      .values(),
+  );
 
   // ── Error state ───────────────────────────────────────────────────────────────
   if (error && !laundry) {
@@ -560,7 +574,6 @@ export default function LaundryDetailPage() {
 
       {/* ── Horaires ── */}
       <div className="mt-8 px-4 md:px-0">
-        <h2 className="mb-4 text-xl font-bold text-foreground">Horaires d'ouverture</h2>
         {loading && !laundry ? (
           <div className="space-y-3">
             {["mon","tue","wed","thu","fri","sat","sun"].map((day) => (
@@ -596,6 +609,9 @@ export default function LaundryDetailPage() {
                     {m.type === "washer" ? t("common.machine") : t("common.dryer")}
                     {m.capacity != null && (
                       <span className="text-muted-foreground">({m.capacity} kg)</span>
+                    )}
+                    {m.count > 1 && (
+                      <span className="text-muted-foreground">x{m.count}</span>
                     )}
                   </span>
                   <span className="font-bold text-primary">{m.price} €</span>
@@ -666,7 +682,11 @@ export default function LaundryDetailPage() {
                             timeAgo={review.commentedAt ?? review.ratedAt ?? undefined}
                             text={review.comment ?? ""}
                             responses={responses}
-                            onDelete={() => handleDeleteReview(review.id)}
+                            onDelete={
+                              user && review.user && Number(user.id) === review.user.id
+                                ? () => handleDeleteReview(review.id)
+                                : undefined
+                            }
                             onReport={isAuthenticated ? () => setReportTargetId(review.id) : undefined}
                             onDeleteResponse={isOwner && review.response ? () => handleDeleteReply(review.id) : undefined}
                           />
