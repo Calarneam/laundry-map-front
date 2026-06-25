@@ -3,6 +3,31 @@
     "title": "Laundry Map",
     "comingSoon": "Coming soon..."
   },
+  "proDashboard": {
+    "statusValidated": "Validated",
+    "statusPending": "Pending",
+    "statusRefused": "Refused",
+    "deleteAriaLabel": "Delete",
+    "createdOn": "Created on",
+    "updatedOn": "• Updated on",
+    "edit": "Edit",
+    "deleteLaundryTitle": "Delete this laundromat?",
+    "deleteLaundryIrreversible": "irreversible",
+    "deleteLaundryDescription": "This action is {{irreversible}}. The laundromat {{name}} will be permanently deleted.",
+    "deleting": "Deleting...",
+    "delete": "Delete",
+    "deleteSuccess": "Laundromat deleted.",
+    "genericError": "Something went wrong.",
+    "greeting": "Hello, {{firstName}}",
+    "activitySubtitle": "Here's the activity for your establishments.",
+    "averageRating": "Average rating",
+    "totalReviews": "Total reviews",
+    "myLaundries": "My laundromats",
+    "seeMore": "See more →",
+    "emptyTitle": "No laundromats",
+    "emptyDescription": "Add your first laundromat so it appears on the map.",
+    "addLaundryAriaLabel": "Add a laundromat"
+  },
   "exceptionalClosure": {
     "title": "Exceptional closures",
     "addTitle": "Add a closure",
@@ -111,7 +136,11 @@
       "addTitle": "Add a laundromat",
       "addSubmit": "Submit",
       "editTitle": "Edit laundromat",
-      "editSubmit": "Save changes"
+      "editSubmit": "Save changes",
+      "createdSuccess": "Laundromat created",
+      "updatedSuccess": "Laundromat updated",
+      "pendingValidationDescription": "Your laundromat is pending validation.",
+      "loadError": "Could not load this laundromat."
     },
     "submit": {
       "genericError": "An error occurred."

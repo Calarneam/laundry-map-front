@@ -30,23 +30,24 @@ function formatDate(iso: string | null) {
 }
 
 function StatusBadge({ status }: { status: ProLaundry["status"] }) {
+  const { t } = useTranslation();
   if (status === "validated") {
     return (
       <span className="inline-flex h-5 items-center rounded-full bg-green-500 px-2.5 text-xs font-semibold text-white">
-        Validé
+        {t("proDashboard.statusValidated")}
       </span>
     );
   }
   if (status === "pending") {
     return (
       <span className="inline-flex h-5 items-center rounded-full bg-amber-400 px-2.5 text-xs font-semibold text-amber-950">
-        En attente
+        {t("proDashboard.statusPending")}
       </span>
     );
   }
   return (
     <span className="inline-flex h-5 items-center rounded-full bg-red-500 px-2.5 text-xs font-semibold text-white">
-      Refusé
+      {t("proDashboard.statusRefused")}
     </span>
   );
 }
@@ -290,10 +291,10 @@ function ProLaundryCard({ laundry, onDeleted }: ProLaundryCardProps) {
     setDeleting(true);
     try {
       await proService.deleteLaundry(laundry.id);
-      toast.banner.success("Laverie supprimée.");
+      toast.banner.success(t("proDashboard.deleteSuccess"));
       onDeleted(laundry.id);
     } catch {
-      toast.banner.error("Une erreur est survenue.");
+      toast.banner.error(t("proDashboard.genericError"));
       setDeleting(false);
     } finally {
       setShowDeleteModal(false);
@@ -309,7 +310,7 @@ function ProLaundryCard({ laundry, onDeleted }: ProLaundryCardProps) {
             <Button
               variant="ghost"
               size="icon-xs"
-              aria-label="Supprimer"
+              aria-label={t("proDashboard.deleteAriaLabel")}
               onClick={() => setShowDeleteModal(true)}
               className="text-muted-foreground hover:text-destructive"
             >
@@ -328,9 +329,9 @@ function ProLaundryCard({ laundry, onDeleted }: ProLaundryCardProps) {
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Créée le {formatDate(laundry.addedDate)}
+            {t("proDashboard.createdOn")} {formatDate(laundry.addedDate)}
             {laundry.updatedAt && laundry.updatedAt !== laundry.addedDate && (
-              <> • Modifiée le {formatDate(laundry.updatedAt)}</>
+              <> {t("proDashboard.updatedOn")} {formatDate(laundry.updatedAt)}</>
             )}
           </p>
 
@@ -340,7 +341,7 @@ function ProLaundryCard({ laundry, onDeleted }: ProLaundryCardProps) {
               className="flex-1"
               onClick={() => navigate(`/professional/laundries/${laundry.id}/edit`)}
             >
-              Modifier
+              {t("proDashboard.edit")}
             </Button>
             <Button
               size="sm"
@@ -370,14 +371,12 @@ function ProLaundryCard({ laundry, onDeleted }: ProLaundryCardProps) {
       <ModalConfirmDelete
         open={showDeleteModal}
         onOpenChange={setShowDeleteModal}
-        title="Supprimer la laverie ?"
-        description={
-          <>
-            Cette action est <strong className="font-semibold text-destructive">irréversible</strong>.
-            La laverie <strong>{laundry.establishmentName}</strong> sera définitivement supprimée.
-          </>
-        }
-        confirmLabel={deleting ? "Suppression..." : "Supprimer"}
+        title={t("proDashboard.deleteLaundryTitle")}
+        description={t("proDashboard.deleteLaundryDescription", {
+          irreversible: t("proDashboard.deleteLaundryIrreversible"),
+          name: laundry.establishmentName,
+        })}
+        confirmLabel={deleting ? t("proDashboard.deleting") : t("proDashboard.delete")}
         onConfirm={handleDelete}
       />
     </>
@@ -415,9 +414,9 @@ export default function ProfessionalDashboard() {
 
       <main className="container flex flex-col gap-6 pb-24 px-4">
         <div>
-          <h1 className="text-2xl font-bold">Bonjour, {firstName}</h1>
+          <h1 className="text-2xl font-bold">{t("proDashboard.greeting", { firstName })}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Voici l'activité de vos établissements.
+            {t("proDashboard.activitySubtitle")}
           </p>
         </div>
 
@@ -425,28 +424,28 @@ export default function ProfessionalDashboard() {
           <div className="rounded-2xl bg-card border border-border shadow-sm p-4 flex flex-col gap-1.5">
             <div className="flex items-center gap-1.5 text-primary">
               <Star className="size-4 fill-primary" />
-              <span className="text-xs font-medium text-muted-foreground">Note moyenne</span>
+              <span className="text-xs font-medium text-muted-foreground">{t("proDashboard.averageRating")}</span>
             </div>
             <p className="text-3xl font-bold">—</p>
           </div>
           <div className="rounded-2xl bg-card border border-border shadow-sm p-4 flex flex-col gap-1.5">
             <div className="flex items-center gap-1.5 text-primary">
               <MessageSquare className="size-4" />
-              <span className="text-xs font-medium text-muted-foreground">Avis totaux</span>
+              <span className="text-xs font-medium text-muted-foreground">{t("proDashboard.totalReviews")}</span>
             </div>
             <p className="text-3xl font-bold">0</p>
           </div>
         </div>
 
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold">Mes laveries</h2>
+          <h2 className="text-lg font-bold">{t("proDashboard.myLaundries")}</h2>
           {laundries.length > 3 && (
             <button
               type="button"
               onClick={() => navigate("/professional/laundries")}
               className="text-sm text-primary font-medium cursor-pointer hover:underline"
             >
-              Voir plus →
+              {t("proDashboard.seeMore")}
             </button>
           )}
         </div>
@@ -454,8 +453,8 @@ export default function ProfessionalDashboard() {
         {laundries.length === 0 ? (
           <EmptyState
             icon={<WashingMachine className="size-6" />}
-            title="Aucune laverie"
-            description="Ajoutez votre première laverie pour qu'elle apparaisse sur la carte."
+            title={t("proDashboard.emptyTitle")}
+            description={t("proDashboard.emptyDescription")}
           />
         ) : (
           <div className="flex flex-col gap-3">
@@ -471,7 +470,7 @@ export default function ProfessionalDashboard() {
       </main>
 
       <Button
-        aria-label="Ajouter une laverie"
+        aria-label={t("proDashboard.addLaundryAriaLabel")}
         onClick={() => navigate(ROUTES.PROFESSIONAL.LAUNDRIES_NEW)}
         size="icon-lg"
         className="fixed bottom-24 right-4 rounded-2xl shadow-lg z-30"

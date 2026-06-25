@@ -3,6 +3,31 @@
     "title": "Laundry Map",
     "comingSoon": "Bientôt disponible..."
   },
+  "proDashboard": {
+    "statusValidated": "Validé",
+    "statusPending": "En attente",
+    "statusRefused": "Refusé",
+    "deleteAriaLabel": "Supprimer",
+    "createdOn": "Créée le",
+    "updatedOn": "• Modifiée le",
+    "edit": "Modifier",
+    "deleteLaundryTitle": "Supprimer la laverie ?",
+    "deleteLaundryIrreversible": "irréversible",
+    "deleteLaundryDescription": "Cette action est {{irreversible}}. La laverie {{name}} sera définitivement supprimée.",
+    "deleting": "Suppression...",
+    "delete": "Supprimer",
+    "deleteSuccess": "Laverie supprimée.",
+    "genericError": "Une erreur est survenue.",
+    "greeting": "Bonjour, {{firstName}}",
+    "activitySubtitle": "Voici l'activité de vos établissements.",
+    "averageRating": "Note moyenne",
+    "totalReviews": "Avis totaux",
+    "myLaundries": "Mes laveries",
+    "seeMore": "Voir plus →",
+    "emptyTitle": "Aucune laverie",
+    "emptyDescription": "Ajoutez votre première laverie pour qu'elle apparaisse sur la carte.",
+    "addLaundryAriaLabel": "Ajouter une laverie"
+  },
   "exceptionalClosure": {
     "title": "Fermetures exceptionnelles",
     "addTitle": "Ajouter une fermeture",
@@ -111,7 +136,11 @@
       "addTitle": "Ajouter une laverie",
       "addSubmit": "Soumettre",
       "editTitle": "Modifier la laverie",
-      "editSubmit": "Enregistrer les modifications"
+      "editSubmit": "Enregistrer les modifications",
+      "createdSuccess": "Laverie créée",
+      "updatedSuccess": "Laverie mise à jour",
+      "pendingValidationDescription": "Votre laverie est en attente de validation.",
+      "loadError": "Impossible de charger la laverie."
     },
     "submit": {
       "genericError": "Une erreur est survenue."
