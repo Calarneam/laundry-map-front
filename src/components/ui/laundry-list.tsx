@@ -23,8 +23,8 @@ const SERVICE_VALUES = [
 
 const PAYMENT_VALUES = [
   { value: "Carte bancaire", icon: <CreditCard className="size-3.5" />, tKey: "laundryList.paymentCard" },
-  { value: "EspÃ¨ces",        icon: <Banknote className="size-3.5" />,   tKey: "laundryList.paymentCash" },
-  { value: "PiÃ¨ces",         icon: <Coins className="size-3.5" />,      tKey: "laundryList.paymentCoins" },
+  { value: "Esp\u00e8ces",   icon: <Banknote className="size-3.5" />,   tKey: "laundryList.paymentCash" },
+  { value: "Pi\u00e8ces",    icon: <Coins className="size-3.5" />,      tKey: "laundryList.paymentCoins" },
 ] as const;
 
 // â”€â”€ Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -60,8 +60,6 @@ function sortLaundries(items: Laundry[], by: LaundrySort): Laundry[] {
       return copy.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
     case "rating":
       return copy.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
-    case "open":
-      return copy.sort((a, b) => Number(b.isOpen ?? false) - Number(a.isOpen ?? false));
     default:
       return copy;
   }
@@ -186,15 +184,12 @@ export function LaundryList({
               <Select value={sortBy} onValueChange={(v) => setSortBy(v as LaundrySort)}>
                 <SelectTrigger className="h-9 flex-1 rounded-lg text-xs font-medium">
                   <SelectValue placeholder={t("laundryList.sortDistance")}>
-                    {sortBy === "distance" ? t("laundryList.sortDistance")
-                     : sortBy === "rating" ? t("laundryList.sortRating")
-                     : t("laundryList.sortOpen")}
+                    {sortBy === "rating" ? t("laundryList.sortRating") : t("laundryList.sortDistance")}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="distance">{t("laundryList.sortDistance")}</SelectItem>
                   <SelectItem value="rating">{t("laundryList.sortRating")}</SelectItem>
-                  <SelectItem value="open">{t("laundryList.sortOpen")}</SelectItem>
                 </SelectContent>
               </Select>
 

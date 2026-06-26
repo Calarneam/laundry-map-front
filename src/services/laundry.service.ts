@@ -275,7 +275,6 @@ export const laundryService = {
       limit: String(limit),
     });
     if (query?.trim()) search.set("query", query.trim());
-    if (openNow) search.set("openNow", "1");
     services?.forEach((s) => search.append("services[]", s));
     paymentMethods?.forEach((pm) => search.append("paymentMethods[]", pm));
 
