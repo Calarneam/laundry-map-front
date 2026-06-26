@@ -280,7 +280,12 @@ export const laundryService = {
     paymentMethods?.forEach((pm) => search.append("paymentMethods[]", pm));
 
     const data: BackendLaundry[] = await apiFetch(`/laundromat/search?${search}`, { signal });
-    return Array.isArray(data) ? data.map((b) => mapBackendLaundry(b, userLat, userLng)) : [];
+    if (!Array.isArray(data)) {
+      return [];
+    }
+
+    const laundries = data.map((b) => mapBackendLaundry(b, userLat, userLng));
+    return openNow ? laundries.filter((laundry) => laundry.isOpen) : laundries;
   },
 
   getById: async (id: number, existing?: Laundry | null): Promise<LaundryDetail> => {
