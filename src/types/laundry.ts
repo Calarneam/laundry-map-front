@@ -54,7 +54,7 @@ export interface LaundryDetail extends Laundry {
   exceptionalClosures?: ExceptionalClosure[];
 }
 
-export type LaundrySort = "distance" | "name" | "rating" | "open";
+export type LaundrySort = "distance" | "name" | "rating";
 
 export interface LaundryActiveFilters {
   openNow?: boolean;
