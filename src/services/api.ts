@@ -1,6 +1,11 @@
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 export const STORAGE_BASE_URL: string = API_BASE_URL.replace(/\/api$/, '');
 
+/** Préfixe `path` par STORAGE_BASE_URL, sauf si c'est déjà une URL absolue (ex: logo WI-LINE hébergé ailleurs). */
+export function resolveMediaUrl(path: string): string {
+  return /^https?:\/\//i.test(path) ? path : `${STORAGE_BASE_URL}${path}`;
+}
+
 export const apiFetch = async (endpoint: string, options: RequestInit = {}) => {
   const url = `${API_BASE_URL}${endpoint}`;
   

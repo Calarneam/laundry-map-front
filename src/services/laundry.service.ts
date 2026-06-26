@@ -1,4 +1,4 @@
-import { apiFetch, STORAGE_BASE_URL } from "./api";
+import { apiFetch, resolveMediaUrl } from "./api";
 import type { Laundry, LaundryDetail, ExceptionalClosure } from "@/types/laundry";
 import type { WeekSchedule } from "@/components/ui/opening-hours";
 
@@ -153,9 +153,9 @@ function mapBackendLaundryDetail(b: BackendLaundryDetail, existing?: Laundry | n
 
   const firstPhoto = b.photos?.[0]?.url;
   const imageSrc = b.logoUrl
-    ? `${STORAGE_BASE_URL}${b.logoUrl}`
+    ? resolveMediaUrl(b.logoUrl)
     : firstPhoto
-      ? `${STORAGE_BASE_URL}${firstPhoto}`
+      ? resolveMediaUrl(firstPhoto)
       : existing?.imageSrc;
 
   return {
@@ -239,7 +239,7 @@ function mapBackendLaundry(
     id: b.id,
     name: b.name,
     address: b.address,
-    imageSrc: b.image ? `${STORAGE_BASE_URL}${b.image}` : undefined,
+    imageSrc: b.image ? resolveMediaUrl(b.image) : undefined,
     machineCount: b.machineCount,
     longitude,
     latitude,
