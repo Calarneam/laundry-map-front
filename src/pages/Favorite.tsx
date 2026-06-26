@@ -6,7 +6,7 @@ import { LaundryCard } from "@/components/ui/laundry-card";
 import { SearchInput } from "@/components/ui/search-input";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { STORAGE_BASE_URL } from "@/services/api";
+import { resolveMediaUrl } from "@/services/api";
 import type { FavoriteLaundry } from "@/types/laundry";
 import { userService } from "@/services/user.service";
 import type { FavoriteLoaderData } from "@/loaders/favorite.loader";
@@ -103,7 +103,7 @@ export default function Favorite() {
                                 name={laundry.name}
                                 imageSrc={
                                     laundry.medias[0]?.url
-                                        ? `${STORAGE_BASE_URL}${laundry.medias[0].url}`
+                                        ? resolveMediaUrl(laundry.medias[0].url)
                                         : undefined
                                 }
                                 machineCount={laundry.equipments?.washer}

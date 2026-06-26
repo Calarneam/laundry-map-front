@@ -5,7 +5,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/sonner";
 import { LaundryForm, type LaundryFormInitialData, type LaundryFormSubmitData } from "@/components/professional/LaundryForm";
 import { proService, type ProLaundry } from "@/services/pro.service";
-import { STORAGE_BASE_URL } from "@/services/api";
+import { resolveMediaUrl } from "@/services/api";
 import { ROUTES } from "@/routes";
 
 const DAYS = [
@@ -90,7 +90,7 @@ export default function EditLaundry() {
     if (!laundry) return [];
     return (laundry.photos ?? []).map((photo) => ({
       id: photo.id,
-      url: `${STORAGE_BASE_URL}${photo.url}`,
+      url: resolveMediaUrl(photo.url),
       name: photo.name,
     }));
   }, [laundry]);

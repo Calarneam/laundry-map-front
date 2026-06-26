@@ -1,7 +1,7 @@
 import { useEffect, useState, type ElementType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { adminProService, type PendingLaundry } from '@/services/admin-pro.service';
-import { STORAGE_BASE_URL } from '@/services/api';
+import { resolveMediaUrl } from '@/services/api';
 import { AdminLayout } from '@/components/admin/AdminLayout';
 import { ConfirmModal } from '@/components/admin/ConfirmModal';
 import { RejectModal } from '@/components/admin/RejectModal';
@@ -239,7 +239,7 @@ export function AdminLaundriesPage() {
                                     <div className="grid grid-cols-3 gap-2 lg:grid-cols-2">
                                         {(selectedLaundry.photos ?? []).map((photo) => (
                                             <div key={photo.id} className="aspect-square rounded-xl overflow-hidden bg-muted">
-                                                <img src={`${STORAGE_BASE_URL}${photo.url}`} alt={photo.name ?? ''} className="h-full w-full object-cover" />
+                                                <img src={resolveMediaUrl(photo.url)} alt={photo.name ?? ''} className="h-full w-full object-cover" />
                                             </div>
                                         ))}
                                     </div>
