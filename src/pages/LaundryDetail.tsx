@@ -172,9 +172,9 @@ export default function LaundryDetailPage() {
 
   // ── Check favorite status ─────────────────────────────────────────────────────
   useEffect(() => {
-    if (!id) return;
+    if (!id || !isAuthenticated) return;
     userService.checkFavorite(Number(id)).then(setIsFavorite).catch(console.error);
-  }, [id]);
+  }, [id, isAuthenticated]);
 
   // ── Check if pro is owner of this laundry ────────────────────────────────────
   useEffect(() => {
