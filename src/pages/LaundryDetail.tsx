@@ -560,17 +560,22 @@ export default function LaundryDetailPage() {
 
       {/* ── Horaires ── */}
       <div className="mt-8 px-4 md:px-0">
-        <h2 className="mb-4 text-xl font-bold text-foreground">Horaires d'ouverture</h2>
         {loading && !laundry ? (
-          <div className="space-y-3">
-            {["mon","tue","wed","thu","fri","sat","sun"].map((day) => (
-              <Skeleton key={day} className="h-10 w-full rounded-xl" />
-            ))}
-          </div>
+          <>
+            <h2 className="mb-4 text-xl font-bold text-foreground">Horaires d'ouverture</h2>
+            <div className="space-y-3">
+              {["mon","tue","wed","thu","fri","sat","sun"].map((day) => (
+                <Skeleton key={day} className="h-10 w-full rounded-xl" />
+              ))}
+            </div>
+          </>
         ) : laundry?.weekSchedule ? (
           <OpeningHours schedule={laundry.weekSchedule} />
         ) : (
-          <NoInfo label="Horaires" />
+          <>
+            <h2 className="mb-4 text-xl font-bold text-foreground">Horaires d'ouverture</h2>
+            <NoInfo label="Horaires" />
+          </>
         )}
       </div>
 
