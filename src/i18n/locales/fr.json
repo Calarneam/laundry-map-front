@@ -68,6 +68,14 @@
     "general": {
       "establishmentNameLabel": "Nom de l'établissement"
     },
+    "webLinks": {
+      "helper": "Tous les liens sont facultatifs. Si un champ est renseigné, il doit contenir une URL valide.",
+      "websiteLabel": "Site web",
+      "facebookLabel": "Page Facebook",
+      "instagramLabel": "Compte Instagram",
+      "xLabel": "Compte X",
+      "linkedinLabel": "Page LinkedIn"
+    },
     "address": {
       "fullAddressLabel": "Adresse complète",
       "fullAddressPlaceholder": "123 Rue de la République, 75001 Paris",
@@ -101,6 +109,7 @@
     "sections": {
       "wiline": "Intégration WI-LINE",
       "general": "Informations Générales",
+      "webLinks": "Liens externes",
       "machines": "Liste des Machines",
       "services": "Services",
       "paymentMethods": "Moyens de paiement",
@@ -160,6 +169,20 @@
     "loadError": "Impossible de charger les laveries.",
     "retry": "Réessayer",
     "empty": "Aucune laverie trouvée."
+  },
+  "laundryDetail": {
+    "webLinks": {
+      "website": "Site web",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "x": "X",
+      "linkedin": "LinkedIn",
+      "openWebsite": "Ouvrir le site web",
+      "openFacebook": "Ouvrir la page Facebook",
+      "openInstagram": "Ouvrir le compte Instagram",
+      "openX": "Ouvrir le compte X",
+      "openLinkedin": "Ouvrir la page LinkedIn"
+    }
   },
   "accessibility": {
     "videoBackground": "Vidéo d'arrière-plan montrant une laverie automatique",
@@ -471,6 +494,11 @@
       "invalid_photo": "La photo doit être une image JPG ou PNG de 5 Mo maximum",
       "invalid_address": "L'adresse de la laverie est invalide",
       "invalid_laundromat": "Les informations de la laverie sont invalides",
+      "invalid_website_url": "L'URL du site web est invalide",
+      "invalid_facebook_url": "L'URL Facebook est invalide",
+      "invalid_instagram_url": "L'URL Instagram est invalide",
+      "invalid_x_url": "L'URL du compte X est invalide",
+      "invalid_linkedin_url": "L'URL LinkedIn est invalide",
       "invalid_service": "Un service sélectionné est invalide",
       "invalid_payment_method": "Un moyen de paiement sélectionné est invalide",
       "invalid_laundromat_closure": "Les horaires de la laverie sont invalides",

@@ -10,6 +10,14 @@ export interface MachineInfo {
   duration?: number;
 }
 
+export interface WebLinks {
+  website?: string;
+  facebook?: string;
+  instagram?: string;
+  x?: string;
+  linkedin?: string;
+}
+
 export interface Laundry {
   id: number;
   name: string;
@@ -52,6 +60,7 @@ export interface LaundryDetail extends Laundry {
   weekSchedule?: WeekSchedule;
   machines?: MachineInfo[];
   exceptionalClosures?: ExceptionalClosure[];
+  webLinks?: WebLinks;
 }
 
 export type LaundrySort = "distance" | "name" | "rating";

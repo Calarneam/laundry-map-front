@@ -68,6 +68,14 @@
     "general": {
       "establishmentNameLabel": "Establishment name"
     },
+    "webLinks": {
+      "helper": "All links are optional. When a field is filled in, it must contain a valid URL.",
+      "websiteLabel": "Website",
+      "facebookLabel": "Facebook page",
+      "instagramLabel": "Instagram account",
+      "xLabel": "X account",
+      "linkedinLabel": "LinkedIn page"
+    },
     "address": {
       "fullAddressLabel": "Full address",
       "fullAddressPlaceholder": "123 Rue de la Republique, 75001 Paris",
@@ -101,6 +109,7 @@
     "sections": {
       "wiline": "WI-LINE Integration",
       "general": "General Information",
+      "webLinks": "External links",
       "machines": "Machine List",
       "services": "Services",
       "paymentMethods": "Payment methods",
@@ -160,6 +169,20 @@
     "loadError": "Failed to load laundries.",
     "retry": "Retry",
     "empty": "No laundry found."
+  },
+  "laundryDetail": {
+    "webLinks": {
+      "website": "Website",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "x": "X",
+      "linkedin": "LinkedIn",
+      "openWebsite": "Open website",
+      "openFacebook": "Open Facebook page",
+      "openInstagram": "Open Instagram account",
+      "openX": "Open X account",
+      "openLinkedin": "Open LinkedIn page"
+    }
   },
   "accessibility": {
     "videoBackground": "Background video showing an automatic laundry facility",
@@ -471,6 +494,11 @@
       "invalid_photo": "The photo must be a JPG or PNG image up to 5 MB",
       "invalid_address": "The laundry address is invalid",
       "invalid_laundromat": "The laundry information is invalid",
+      "invalid_website_url": "The website URL is invalid",
+      "invalid_facebook_url": "The Facebook URL is invalid",
+      "invalid_instagram_url": "The Instagram URL is invalid",
+      "invalid_x_url": "The X account URL is invalid",
+      "invalid_linkedin_url": "The LinkedIn URL is invalid",
       "invalid_service": "A selected service is invalid",
       "invalid_payment_method": "A selected payment method is invalid",
       "invalid_laundromat_closure": "The laundry opening hours are invalid",

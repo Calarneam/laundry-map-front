@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import { Phone, Navigation, WashingMachine, Wind, Eye, Star, Clock, MessageSquareReply } from "lucide-react";
+import { Phone, Navigation, WashingMachine, Wind, Eye, Star, Clock, MessageSquareReply, Globe, Facebook, Instagram, Linkedin } from "lucide-react";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { cn, hasRole } from "@/lib/utils";
@@ -19,6 +19,7 @@ import { ModalDirections } from "@/components/ui/modal-directions";
 import { ImageViewer } from "@/components/ui/image-viewer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import xLogo from "@/assets/X_logo_2023.svg?raw";
 import { laundryService } from "@/services/laundry.service";
 import { userService } from "@/services/user.service";
 import { reviewService } from "@/services/review.service";
@@ -27,6 +28,13 @@ import { useAuth } from "@/contexts/AuthContext";
 import { ROUTES } from "@/routes";
 import type { Laundry, LaundryDetail, MachineInfo, ExceptionalClosure } from "@/types/laundry";
 import type { Review, ReportReviewPayload } from "@/types/review";
+const EXTERNAL_LINKS = [
+  { key: "website", icon: Globe, iconSrc: null, ariaLabelKey: "laundryDetail.webLinks.openWebsite" },
+  { key: "facebook", icon: Facebook, iconSrc: null, ariaLabelKey: "laundryDetail.webLinks.openFacebook" },
+  { key: "instagram", icon: Instagram, iconSrc: null, ariaLabelKey: "laundryDetail.webLinks.openInstagram" },
+  { key: "x", icon: null, iconSrc: xLogo, ariaLabelKey: "laundryDetail.webLinks.openX" },
+  { key: "linkedin", icon: Linkedin, iconSrc: null, ariaLabelKey: "laundryDetail.webLinks.openLinkedin" },
+] as const;
 
 // ── Exceptional closure helpers ───────────────────────────────────────────────
 
@@ -318,6 +326,7 @@ export default function LaundryDetailPage() {
   const isWiLine = laundry?.isLive ?? false;
   const machines = buildMachines(t("common.machine"), t("common.dryer"), laundry?.machines, laundry?.machineCount, laundry?.dryerCount);
   const activeClosure = getActiveClosure(laundry?.exceptionalClosures);
+  const externalLinks = EXTERNAL_LINKS.filter(({ key }) => Boolean(laundry?.webLinks?.[key]));
 
   // Tarifs : machines avec prix (depuis WI-LINE ou équipements DB)
   const machinesWithPrice = (laundry?.machines ?? []).filter((m) => m.price != null);
@@ -478,6 +487,36 @@ export default function LaundryDetailPage() {
                 <p className="mt-3 text-sm text-muted-foreground leading-relaxed">
                   {laundry.description}
                 </p>
+              )}
+
+              {externalLinks.length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {externalLinks.map(({ key, icon: Icon, iconSrc, ariaLabelKey }) => {
+                    const url = laundry?.webLinks?.[key];
+                    if (!url) return null;
+
+                    return (
+                      <a
+                        key={key}
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={t(ariaLabelKey)}
+                        className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {Icon ? (
+                          <Icon className="size-4" />
+                        ) : iconSrc ? (
+                          <span
+                            aria-hidden="true"
+                            className="inline-flex size-4 text-foreground [&_svg]:h-full [&_svg]:w-full"
+                            dangerouslySetInnerHTML={{ __html: iconSrc }}
+                          />
+                        ) : null}
+                      </a>
+                    );
+                  })}
+                </div>
               )}
             </>
           )}
