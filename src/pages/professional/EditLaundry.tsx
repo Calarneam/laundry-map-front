@@ -41,6 +41,13 @@ const buildInitialData = (laundry: ProLaundry): LaundryFormInitialData => {
     city: laundry.address?.city ?? "",
     wiLineClientCode: laundry.wiLineReference ? String(laundry.wiLineReference) : "",
     contactPhone: laundry.contactPhone ?? "",
+    socialLinks: {
+      website: laundry.socialLinks?.website ?? "",
+      facebook: laundry.socialLinks?.facebook ?? "",
+      instagram: laundry.socialLinks?.instagram ?? "",
+      x: laundry.socialLinks?.x ?? "",
+      linkedin: laundry.socialLinks?.linkedin ?? "",
+    },
     selectedServices: laundry.services,
     selectedPaymentMethods: laundry.paymentMethods ?? [],
     machines: laundry.machines.map((m) => ({

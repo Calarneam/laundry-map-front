@@ -68,6 +68,17 @@
     "general": {
       "establishmentNameLabel": "Nom de l'établissement"
     },
+    "socialLinks": {
+      "optional": "Optionnel",
+      "helper": "Ajoutez les liens vers votre site web et vos réseaux sociaux. Chaque champ est facultatif et doit être une URL valide (https://...).",
+      "invalidUrl": "Veuillez saisir une URL valide commençant par http:// ou https://.",
+      "wrongDomain": "Ce lien doit pointer vers un domaine {{network}} officiel.",
+      "website": "Site web",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "x": "X (Twitter)",
+      "linkedin": "LinkedIn"
+    },
     "address": {
       "fullAddressLabel": "Adresse complète",
       "fullAddressPlaceholder": "123 Rue de la République, 75001 Paris",
@@ -101,6 +112,7 @@
     "sections": {
       "wiline": "Intégration WI-LINE",
       "general": "Informations Générales",
+      "socialLinks": "Liens externes",
       "machines": "Liste des Machines",
       "services": "Services",
       "paymentMethods": "Moyens de paiement",
@@ -115,6 +127,17 @@
     },
     "submit": {
       "genericError": "Une erreur est survenue."
+    }
+  },
+  "laundryDetail": {
+    "socialLinks": {
+      "title": "Réseaux sociaux",
+      "ariaLabel": "{{network}} (nouvel onglet)",
+      "website": "Site web",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "x": "X (Twitter)",
+      "linkedin": "LinkedIn"
     }
   },
   "home": {
@@ -476,6 +499,7 @@
       "invalid_laundromat_closure": "Les horaires de la laverie sont invalides",
       "invalid_laundromat_equipment": "Les informations des machines sont invalides",
       "invalid_laundromat_media": "Les médias de la laverie sont invalides",
+      "invalid_social_url": "Un lien externe est invalide ou ne pointe pas vers un domaine officiel.",
       "invalid_credentials": "Email ou mot de passe incorrect",
       "invalid_status": "Statut invalide",
       "reason_required_for_refusal": "Un motif est requis pour refuser",

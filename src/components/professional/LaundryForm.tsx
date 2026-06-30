@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentType, type SVGProps } from "react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
   Wifi, ParkingCircle, ShoppingBag, CreditCard, Accessibility, Shield,
   Trash2, Plus, WashingMachine, Wind, ImagePlus, X, Pencil, Tag, Coins, Banknote,
+  Globe,
 } from "lucide-react";
+import { FacebookIcon, InstagramIcon, XIcon, LinkedinIcon } from "@/components/ui/brand-icons";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +18,7 @@ import { proService, type CreateLaundryPayload } from "@/services/pro.service";
 import { geocodingService, type GeocodingSuggestion } from "@/services/geocoding.service";
 import { referenceDataService } from "@/services/reference-data.service";
 import { cn } from "@/lib/utils";
+import { type SocialLinkKey } from "@/types/laundry";
 
 const DEFAULT_SERVICE_ICON = Tag;
 const SERVICE_ICON_BY_NAME: Record<string, typeof Wifi> = {
@@ -51,6 +54,56 @@ const DAYS = [
 
 const DEFAULT_HOURS = { startTime: "07:00", endTime: "22:00" };
 
+
+const SOCIAL_FIELDS: ReadonlyArray<{
+  key: SocialLinkKey;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  labelKey: string;
+  placeholder: string;
+  /** Domaines autorisés (vide = n'importe quel domaine, ex. site web). */
+  hosts: readonly string[];
+}> = [
+  { key: "website", icon: Globe, labelKey: "professionalLaundryForm.socialLinks.website", placeholder: "https://ma-laverie.fr", hosts: [] },
+  { key: "facebook", icon: FacebookIcon, labelKey: "professionalLaundryForm.socialLinks.facebook", placeholder: "https://facebook.com/ma-laverie", hosts: ["facebook.com", "fb.com", "fb.me"] },
+  { key: "instagram", icon: InstagramIcon, labelKey: "professionalLaundryForm.socialLinks.instagram", placeholder: "https://instagram.com/ma-laverie", hosts: ["instagram.com", "instagr.am"] },
+  { key: "x", icon: XIcon, labelKey: "professionalLaundryForm.socialLinks.x", placeholder: "https://x.com/ma-laverie", hosts: ["x.com", "twitter.com"] },
+  { key: "linkedin", icon: LinkedinIcon, labelKey: "professionalLaundryForm.socialLinks.linkedin", placeholder: "https://linkedin.com/company/ma-laverie", hosts: ["linkedin.com", "lnkd.in"] },
+];
+
+const EMPTY_SOCIAL_LINKS: Record<SocialLinkKey, string> = {
+  website: "",
+  facebook: "",
+  instagram: "",
+  x: "",
+  linkedin: "",
+};
+
+const isValidHttpUrl = (value: string): boolean => {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Vérifie que l'hôte de l'URL correspond à un domaine autorisé (ou un sous-domaine).
+ * Empêche `facebook.com.evil.com` (sous-domaine d'evil.com) et `evilfacebook.com`.
+ * `hosts` vide => aucune restriction de domaine (ex. site web).
+ */
+const matchesAllowedHost = (value: string, hosts: readonly string[]): boolean => {
+  if (hosts.length === 0) return true;
+  let host: string;
+  try {
+    host = new URL(value).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  if (host.startsWith("www.")) host = host.slice(4);
+  return hosts.some((domain) => host === domain || host.endsWith(`.${domain}`));
+};
+
 type MachineForm = { type: "washer" | "dryer"; capacity: string; price: string; duration: string };
 type NewMachine = MachineForm & { uid: string };
 type DayHours = { day: string; startTime: string; endTime: string };
@@ -67,6 +120,7 @@ export interface LaundryFormInitialData {
   city: string;
   wiLineClientCode: string;
   contactPhone?: string;
+  socialLinks?: Partial<Record<SocialLinkKey, string | null>>;
   selectedServices: string[];
   selectedPaymentMethods: string[];
   machines: MachineForm[];
@@ -94,6 +148,7 @@ interface LaundryFormValues {
   zipCode: string;
   city: string;
   wiLineClientCode: string;
+  socialLinks: Record<SocialLinkKey, string>;
   selectedServices: string[];
   selectedPaymentMethods: string[];
   machines: MachineForm[];
@@ -119,6 +174,7 @@ const DEFAULT_INITIAL_DATA: LaundryFormInitialData = {
   zipCode: "",
   city: "",
   wiLineClientCode: "",
+  socialLinks: { ...EMPTY_SOCIAL_LINKS },
   selectedServices: [],
   selectedPaymentMethods: [],
   machines: [],
@@ -182,6 +238,13 @@ export function LaundryForm({
       zipCode: initialData.zipCode,
       city: initialData.city,
       wiLineClientCode: initialData.wiLineClientCode,
+      socialLinks: {
+        website: initialData.socialLinks?.website ?? "",
+        facebook: initialData.socialLinks?.facebook ?? "",
+        instagram: initialData.socialLinks?.instagram ?? "",
+        x: initialData.socialLinks?.x ?? "",
+        linkedin: initialData.socialLinks?.linkedin ?? "",
+      },
       selectedServices: initialData.selectedServices,
       selectedPaymentMethods: initialData.selectedPaymentMethods,
       machines: initialData.machines,
@@ -768,6 +831,14 @@ export function LaundryForm({
         endTime: hours.endTime,
       }));
 
+    const socialLinks = SOCIAL_FIELDS.reduce<Record<string, string>>((acc, { key }) => {
+      const value = (data.socialLinks?.[key] ?? "").trim();
+      if (value) {
+        acc[key] = value;
+      }
+      return acc;
+    }, {});
+
     const payload: CreateLaundryPayload = {
       establishmentName: data.establishmentName.trim(),
       description: data.description.trim(),
@@ -778,6 +849,7 @@ export function LaundryForm({
       longitude: coordinates.longitude,
       country: "France",
       ...(data.wiLineClientCode.trim() && { wiLineClientCode: data.wiLineClientCode.trim() }),
+      socialLinks,
       services: data.selectedServices,
       paymentMethods: data.selectedPaymentMethods,
       machines: data.machines.map((m) => ({
@@ -798,7 +870,7 @@ export function LaundryForm({
         keptExistingPhotoIds: existingPhotos.map((photo) => photo.id),
       });
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : t("professionalLaundryForm.submit.genericError"));
+      setSubmitError(error instanceof Error ? t(error.message, { defaultValue: error.message }) : t("professionalLaundryForm.submit.genericError"));
       requestAnimationFrame(() => {
         submitErrorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       });
@@ -992,6 +1064,41 @@ export function LaundryForm({
               {...register("street")}
             />
           </Field>
+        </section>
+
+        <section className="flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold">{t("professionalLaundryForm.sections.socialLinks")}</h2>
+            <span className="text-xs text-primary font-medium">{t("professionalLaundryForm.socialLinks.optional")}</span>
+          </div>
+          <p className="text-xs text-muted-foreground">{t("professionalLaundryForm.socialLinks.helper")}</p>
+
+          {SOCIAL_FIELDS.map(({ key, icon: Icon, labelKey, placeholder, hosts }) => (
+            <Field key={key}>
+              <FieldLabel className="flex items-center gap-2">
+                <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
+                {t(labelKey)}
+              </FieldLabel>
+              <Input
+                type="url"
+                inputMode="url"
+                placeholder={placeholder}
+                aria-invalid={!!errors.socialLinks?.[key]}
+                {...register(`socialLinks.${key}` as const, {
+                  validate: (value) => {
+                    const raw = (value ?? "").trim();
+                    if (!raw) return true;
+                    if (!isValidHttpUrl(raw)) return t("professionalLaundryForm.socialLinks.invalidUrl");
+                    if (!matchesAllowedHost(raw, hosts)) {
+                      return t("professionalLaundryForm.socialLinks.wrongDomain", { network: t(labelKey) });
+                    }
+                    return true;
+                  },
+                })}
+              />
+              <FieldError>{errors.socialLinks?.[key]?.message}</FieldError>
+            </Field>
+          ))}
         </section>
 
         <section className="flex flex-col gap-3">

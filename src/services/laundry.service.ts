@@ -1,5 +1,5 @@
 import { apiFetch, resolveMediaUrl } from "./api";
-import type { Laundry, LaundryDetail, ExceptionalClosure } from "@/types/laundry";
+import type { Laundry, LaundryDetail, ExceptionalClosure, SocialLinks } from "@/types/laundry";
 import type { WeekSchedule } from "@/components/ui/opening-hours";
 
 export interface NearbyParams {
@@ -84,6 +84,7 @@ interface BackendLaundryDetail {
     reason: string | null;
     openingHours: BackendOpeningHour[];
   }>;
+  socialLinks?: SocialLinks;
   // WiLine optional
   phone?: string;
   contactPhone?: string;
@@ -200,6 +201,7 @@ function mapBackendLaundryDetail(b: BackendLaundryDetail, existing?: Laundry | n
       reason: c.reason,
       openingHours: c.openingHours ?? [],
     })),
+    socialLinks: b.socialLinks,
   };
 }
 

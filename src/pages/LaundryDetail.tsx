@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, type ComponentType, type SVGProps } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { Phone, Navigation, WashingMachine, Wind, Eye, Star, Clock, MessageSquareReply } from "lucide-react";
-import { Heart } from "lucide-react";
+import { Heart, Globe } from "lucide-react";
+import { FacebookIcon, InstagramIcon, XIcon, LinkedinIcon } from "@/components/ui/brand-icons";
 import { toast } from "sonner";
 import { cn, hasRole } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -25,8 +26,20 @@ import { reviewService } from "@/services/review.service";
 import { proService } from "@/services/pro.service";
 import { useAuth } from "@/contexts/AuthContext";
 import { ROUTES } from "@/routes";
-import type { Laundry, LaundryDetail, MachineInfo, ExceptionalClosure } from "@/types/laundry";
+import type { Laundry, LaundryDetail, MachineInfo, ExceptionalClosure, SocialLinkKey } from "@/types/laundry";
 import type { Review, ReportReviewPayload } from "@/types/review";
+
+const SOCIAL_LINK_CONFIG: ReadonlyArray<{
+  key: SocialLinkKey;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  labelKey: string;
+}> = [
+  { key: "website", icon: Globe, labelKey: "laundryDetail.socialLinks.website" },
+  { key: "facebook", icon: FacebookIcon, labelKey: "laundryDetail.socialLinks.facebook" },
+  { key: "instagram", icon: InstagramIcon, labelKey: "laundryDetail.socialLinks.instagram" },
+  { key: "x", icon: XIcon, labelKey: "laundryDetail.socialLinks.x" },
+  { key: "linkedin", icon: LinkedinIcon, labelKey: "laundryDetail.socialLinks.linkedin" },
+];
 
 // ── Exceptional closure helpers ───────────────────────────────────────────────
 
@@ -535,6 +548,34 @@ export default function LaundryDetailPage() {
           )}
         </div>
       </div>
+
+      {/* ── Réseaux sociaux — affichés uniquement si au moins un lien */}
+      {(() => {
+        const links = SOCIAL_LINK_CONFIG.filter(({ key }) => !!laundry?.socialLinks?.[key]);
+        if (links.length === 0) return null;
+        return (
+          <section className="mt-6 px-4 md:px-0">
+            <div className="flex flex-wrap items-center gap-3">
+              {links.map(({ key, icon: Icon, labelKey }) => {
+                const label = t(labelKey);
+                return (
+                  <a
+                    key={key}
+                    href={laundry!.socialLinks![key]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={t("laundryDetail.socialLinks.ariaLabel", { network: label })}
+                    title={label}
+                    className="inline-flex size-10 items-center justify-center rounded-full border border-border bg-background text-foreground transition-colors hover:bg-muted-hover"
+                  >
+                    <Icon className="size-5" aria-hidden="true" />
+                  </a>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })()}
 
       {/* ── En Direct — WI-LINE uniquement ── */}
       {isWiLine && machines.length > 0 && (

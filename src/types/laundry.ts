@@ -48,10 +48,15 @@ export interface ExceptionalClosure {
   }>;
 }
 
+export type SocialLinkKey = "website" | "facebook" | "instagram" | "x" | "linkedin";
+
+export type SocialLinks = Partial<Record<SocialLinkKey, string>>;
+
 export interface LaundryDetail extends Laundry {
   weekSchedule?: WeekSchedule;
   machines?: MachineInfo[];
   exceptionalClosures?: ExceptionalClosure[];
+  socialLinks?: SocialLinks;
 }
 
 export type LaundrySort = "distance" | "name" | "rating";
