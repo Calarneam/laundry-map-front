@@ -39,6 +39,7 @@ export interface ProLaundry {
   }[];
   isOpenTwentyFourSeven: boolean;
   photos: { id: number; url: string; name: string; description: string }[];
+  socialLinks: { type: string; url: string }[];
 }
 
 export interface CreateLaundryPayload {
@@ -59,6 +60,7 @@ export interface CreateLaundryPayload {
   openingHours: { day: string; startTime: string; endTime: string }[];
   isOpenTwentyFourSeven: boolean;
   keepPhotoIds?: number[];
+  socialLinks?: Record<string, string>;
 }
 
 export interface WiLineDetailsResponse {

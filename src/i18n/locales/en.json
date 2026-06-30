@@ -98,6 +98,16 @@
       "invalidSlot": "Each time slot must have a start time before its end time.",
       "overlap": "Two time slots on the same day cannot overlap."
     },
+    "socialLinks": {
+      "sectionTitle": "External links (optional)",
+      "website": "Website",
+      "facebook": "Facebook page",
+      "instagram": "Instagram account",
+      "x": "X (Twitter) account",
+      "linkedin": "LinkedIn page",
+      "invalidUrl": "The URL is not valid (e.g. https://example.com).",
+      "urlPlaceholder": "https://..."
+    },
     "sections": {
       "wiline": "WI-LINE Integration",
       "general": "General Information",
@@ -105,7 +115,8 @@
       "services": "Services",
       "paymentMethods": "Payment methods",
       "schedule": "Opening hours",
-      "photos": "Photos"
+      "photos": "Photos",
+      "socialLinks": "External links"
     },
     "page": {
       "addTitle": "Add a laundromat",

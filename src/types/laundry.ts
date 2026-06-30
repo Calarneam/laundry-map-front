@@ -48,10 +48,18 @@ export interface ExceptionalClosure {
   }>;
 }
 
+export type SocialLinkType = 'website' | 'facebook' | 'instagram' | 'x' | 'linkedin';
+
+export interface SocialLink {
+  type: SocialLinkType;
+  url: string;
+}
+
 export interface LaundryDetail extends Laundry {
   weekSchedule?: WeekSchedule;
   machines?: MachineInfo[];
   exceptionalClosures?: ExceptionalClosure[];
+  socialLinks?: SocialLink[];
 }
 
 export type LaundrySort = "distance" | "name" | "rating";

@@ -98,6 +98,16 @@
       "invalidSlot": "Chaque plage horaire doit avoir une heure de début avant l'heure de fin.",
       "overlap": "Deux plages horaires d'un même jour ne peuvent pas se chevaucher."
     },
+    "socialLinks": {
+      "sectionTitle": "Liens externes (facultatifs)",
+      "website": "Site web",
+      "facebook": "Page Facebook",
+      "instagram": "Compte Instagram",
+      "x": "Compte X (Twitter)",
+      "linkedin": "Page LinkedIn",
+      "invalidUrl": "L'URL saisie n'est pas valide (ex : https://example.com).",
+      "urlPlaceholder": "https://..."
+    },
     "sections": {
       "wiline": "Intégration WI-LINE",
       "general": "Informations Générales",
@@ -105,7 +115,8 @@
       "services": "Services",
       "paymentMethods": "Moyens de paiement",
       "schedule": "Horaires",
-      "photos": "Photos"
+      "photos": "Photos",
+      "socialLinks": "Liens externes"
     },
     "page": {
       "addTitle": "Ajouter une laverie",

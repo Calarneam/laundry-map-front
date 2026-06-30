@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import { Phone, Navigation, WashingMachine, Wind, Eye, Star, Clock, MessageSquareReply } from "lucide-react";
+import { Phone, Navigation, WashingMachine, Wind, Eye, Star, Clock, MessageSquareReply, Globe, Facebook, Instagram, Twitter, Linkedin } from "lucide-react";
 import { Heart } from "lucide-react";
 import { toast } from "sonner";
 import { cn, hasRole } from "@/lib/utils";
@@ -25,7 +25,7 @@ import { reviewService } from "@/services/review.service";
 import { proService } from "@/services/pro.service";
 import { useAuth } from "@/contexts/AuthContext";
 import { ROUTES } from "@/routes";
-import type { Laundry, LaundryDetail, MachineInfo, ExceptionalClosure } from "@/types/laundry";
+import type { Laundry, LaundryDetail, MachineInfo, ExceptionalClosure, SocialLinkType } from "@/types/laundry";
 import type { Review, ReportReviewPayload } from "@/types/review";
 
 // ── Exceptional closure helpers ───────────────────────────────────────────────
@@ -535,6 +535,34 @@ export default function LaundryDetailPage() {
           )}
         </div>
       </div>
+
+      {/* ── Liens externes ── */}
+      {(laundry?.socialLinks ?? []).length > 0 && (
+        <div className="mt-4 px-4 md:px-0 flex flex-wrap gap-3">
+          {(laundry?.socialLinks ?? []).map(({ type, url }) => {
+            const config: Record<SocialLinkType, { Icon: typeof Globe; label: string }> = {
+              website:   { Icon: Globe,     label: `Visiter le site web de ${laundry?.name}` },
+              facebook:  { Icon: Facebook,  label: `Voir la page Facebook de ${laundry?.name}` },
+              instagram: { Icon: Instagram, label: `Voir le compte Instagram de ${laundry?.name}` },
+              x:         { Icon: Twitter,   label: `Voir le compte X de ${laundry?.name}` },
+              linkedin:  { Icon: Linkedin,  label: `Voir la page LinkedIn de ${laundry?.name}` },
+            };
+            const { Icon, label } = config[type] ?? { Icon: Globe, label: url };
+            return (
+              <a
+                key={type}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="inline-flex items-center justify-center size-9 rounded-xl border border-border bg-background text-foreground hover:bg-muted transition-colors"
+              >
+                <Icon className="size-4" aria-hidden />
+              </a>
+            );
+          })}
+        </div>
+      )}
 
       {/* ── En Direct — WI-LINE uniquement ── */}
       {isWiLine && machines.length > 0 && (
