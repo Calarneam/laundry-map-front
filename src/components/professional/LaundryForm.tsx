@@ -15,7 +15,9 @@ import { Switch } from "@/components/ui/switch";
 import { proService, type CreateLaundryPayload } from "@/services/pro.service";
 import { geocodingService, type GeocodingSuggestion } from "@/services/geocoding.service";
 import { referenceDataService } from "@/services/reference-data.service";
+import { translateApiError } from "@/lib/translateApiError";
 import { cn } from "@/lib/utils";
+import type { WebLinks } from "@/types/laundry";
 
 const DEFAULT_SERVICE_ICON = Tag;
 const SERVICE_ICON_BY_NAME: Record<string, typeof Wifi> = {
@@ -67,6 +69,7 @@ export interface LaundryFormInitialData {
   city: string;
   wiLineClientCode: string;
   contactPhone?: string;
+  webLinks: WebLinks;
   selectedServices: string[];
   selectedPaymentMethods: string[];
   machines: MachineForm[];
@@ -94,6 +97,7 @@ interface LaundryFormValues {
   zipCode: string;
   city: string;
   wiLineClientCode: string;
+  webLinks: WebLinks;
   selectedServices: string[];
   selectedPaymentMethods: string[];
   machines: MachineForm[];
@@ -119,6 +123,7 @@ const DEFAULT_INITIAL_DATA: LaundryFormInitialData = {
   zipCode: "",
   city: "",
   wiLineClientCode: "",
+  webLinks: {},
   selectedServices: [],
   selectedPaymentMethods: [],
   machines: [],
@@ -170,7 +175,9 @@ export function LaundryForm({
     handleSubmit,
     control,
     getValues,
+    setError,
     setValue,
+    clearErrors,
     formState: { errors },
   } = useForm<LaundryFormValues>({
     mode: "onChange",
@@ -178,12 +185,13 @@ export function LaundryForm({
       establishmentName: initialData.establishmentName,
       description: initialData.description,
       fullAddressInput: initialData.fullAddressInput ?? [initialData.street, initialData.zipCode, initialData.city].filter(Boolean).join(", "),
-      street: initialData.street,
-      zipCode: initialData.zipCode,
-      city: initialData.city,
-      wiLineClientCode: initialData.wiLineClientCode,
-      selectedServices: initialData.selectedServices,
-      selectedPaymentMethods: initialData.selectedPaymentMethods,
+        street: initialData.street,
+        zipCode: initialData.zipCode,
+        city: initialData.city,
+        wiLineClientCode: initialData.wiLineClientCode,
+        webLinks: initialData.webLinks,
+        selectedServices: initialData.selectedServices,
+        selectedPaymentMethods: initialData.selectedPaymentMethods,
       machines: initialData.machines,
       isOpenTwentyFourSeven: initialData.isOpenTwentyFourSeven,
       openingHours: initialData.openingHours.length > 0 ? initialData.openingHours : DAYS.map((d) => ({ day: d.value, ...DEFAULT_HOURS })),
@@ -708,6 +716,7 @@ export function LaundryForm({
 
   const onSubmitForm = async (data: LaundryFormValues) => {
     setSubmitError("");
+    clearErrors(["webLinks.website", "webLinks.facebook", "webLinks.instagram", "webLinks.x", "webLinks.linkedin"]);
 
     const initialStreet = getValues("street").trim();
     const initialZipCode = getValues("zipCode").trim();
@@ -777,6 +786,13 @@ export function LaundryForm({
       latitude: coordinates.latitude,
       longitude: coordinates.longitude,
       country: "France",
+      webLinks: {
+        website: data.webLinks.website?.trim() || undefined,
+        facebook: data.webLinks.facebook?.trim() || undefined,
+        instagram: data.webLinks.instagram?.trim() || undefined,
+        x: data.webLinks.x?.trim() || undefined,
+        linkedin: data.webLinks.linkedin?.trim() || undefined,
+      },
       ...(data.wiLineClientCode.trim() && { wiLineClientCode: data.wiLineClientCode.trim() }),
       services: data.selectedServices,
       paymentMethods: data.selectedPaymentMethods,
@@ -798,8 +814,33 @@ export function LaundryForm({
         keptExistingPhotoIds: existingPhotos.map((photo) => photo.id),
       });
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : t("professionalLaundryForm.submit.genericError"));
+      const rawMessage = error instanceof Error ? error.message : "";
+      const webLinkFieldByErrorKey: Record<string, keyof WebLinks> = {
+        "api.messages.invalid_website_url": "website",
+        "api.messages.invalid_facebook_url": "facebook",
+        "api.messages.invalid_instagram_url": "instagram",
+        "api.messages.invalid_x_url": "x",
+        "api.messages.invalid_linkedin_url": "linkedin",
+      };
+      const webLinkField = webLinkFieldByErrorKey[rawMessage];
+
+      if (webLinkField) {
+        setError(`webLinks.${webLinkField}`, {
+          type: "server",
+          message: t(rawMessage),
+        });
+      } else {
+        setSubmitError(translateApiError(t, error, "professionalLaundryForm.submit.genericError"));
+      }
+
       requestAnimationFrame(() => {
+        const invalidField = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
+        if (invalidField) {
+          invalidField.scrollIntoView({ behavior: "smooth", block: "center" });
+          if ("focus" in invalidField) invalidField.focus();
+          return;
+        }
+
         submitErrorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       });
     } finally {
@@ -991,6 +1032,41 @@ export function LaundryForm({
               disabled
               {...register("street")}
             />
+          </Field>
+        </section>
+
+        <section className="flex flex-col gap-4">
+          <h2 className="text-lg font-bold">{t("professionalLaundryForm.sections.webLinks")}</h2>
+          <p className="text-sm text-muted-foreground">{t("professionalLaundryForm.webLinks.helper")}</p>
+
+          <Field>
+            <FieldLabel>{t("professionalLaundryForm.webLinks.websiteLabel")}</FieldLabel>
+            <Input type="url" placeholder="https://www.example.com" aria-invalid={!!errors.webLinks?.website} {...register("webLinks.website")} />
+            <FieldError>{errors.webLinks?.website?.message}</FieldError>
+          </Field>
+
+          <Field>
+            <FieldLabel>{t("professionalLaundryForm.webLinks.facebookLabel")}</FieldLabel>
+            <Input type="url" placeholder="https://www.facebook.com/example" aria-invalid={!!errors.webLinks?.facebook} {...register("webLinks.facebook")} />
+            <FieldError>{errors.webLinks?.facebook?.message}</FieldError>
+          </Field>
+
+          <Field>
+            <FieldLabel>{t("professionalLaundryForm.webLinks.instagramLabel")}</FieldLabel>
+            <Input type="url" placeholder="https://www.instagram.com/example" aria-invalid={!!errors.webLinks?.instagram} {...register("webLinks.instagram")} />
+            <FieldError>{errors.webLinks?.instagram?.message}</FieldError>
+          </Field>
+
+          <Field>
+            <FieldLabel>{t("professionalLaundryForm.webLinks.xLabel")}</FieldLabel>
+            <Input type="url" placeholder="https://x.com/example" aria-invalid={!!errors.webLinks?.x} {...register("webLinks.x")} />
+            <FieldError>{errors.webLinks?.x?.message}</FieldError>
+          </Field>
+
+          <Field>
+            <FieldLabel>{t("professionalLaundryForm.webLinks.linkedinLabel")}</FieldLabel>
+            <Input type="url" placeholder="https://www.linkedin.com/company/example" aria-invalid={!!errors.webLinks?.linkedin} {...register("webLinks.linkedin")} />
+            <FieldError>{errors.webLinks?.linkedin?.message}</FieldError>
           </Field>
         </section>
 

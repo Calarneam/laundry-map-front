@@ -1,5 +1,5 @@
 import { apiFetch, resolveMediaUrl } from "./api";
-import type { Laundry, LaundryDetail, ExceptionalClosure } from "@/types/laundry";
+import type { Laundry, LaundryDetail, ExceptionalClosure, WebLinks } from "@/types/laundry";
 import type { WeekSchedule } from "@/components/ui/opening-hours";
 
 export interface NearbyParams {
@@ -87,6 +87,7 @@ interface BackendLaundryDetail {
   // WiLine optional
   phone?: string;
   contactPhone?: string;
+  webLinks?: WebLinks;
   logoUrl?: string;
 }
 
@@ -181,6 +182,7 @@ function mapBackendLaundryDetail(b: BackendLaundryDetail, existing?: Laundry | n
     rating:         averageRating ?? existing?.rating,
     ratingCount:    b.ratingsCount ?? (ratings.length > 0 ? ratings.length : existing?.ratingCount),
     weekSchedule:   toWeekSchedule(b.openingHours ?? []),
+    webLinks:       b.webLinks ?? {},
     machines: (b.equipments ?? [])
       .filter((e): e is typeof e & { type: 'washer' | 'dryer' } =>
         e.type === 'washer' || e.type === 'dryer'
