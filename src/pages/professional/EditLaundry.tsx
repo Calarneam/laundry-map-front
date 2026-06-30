@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/sonner";
-import { LaundryForm, type LaundryFormInitialData, type LaundryFormSubmitData } from "@/components/professional/LaundryForm";
+import { LaundryForm, type LaundryFormInitialData, type LaundryFormSubmitData, type SocialLinksFormValues } from "@/components/professional/LaundryForm";
 import { proService, type ProLaundry } from "@/services/pro.service";
 import { resolveMediaUrl } from "@/services/api";
 import { ROUTES } from "@/routes";
@@ -51,6 +51,10 @@ const buildInitialData = (laundry: ProLaundry): LaundryFormInitialData => {
     })),
     isOpenTwentyFourSeven: laundry.isOpenTwentyFourSeven,
     openingHours,
+    socialLinks: (laundry.socialLinks ?? []).reduce<Partial<SocialLinksFormValues>>(
+      (acc, link) => ({ ...acc, [link.type]: link.url }),
+      {},
+    ),
   };
 };
 

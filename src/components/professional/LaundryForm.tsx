@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import {
   Wifi, ParkingCircle, ShoppingBag, CreditCard, Accessibility, Shield,
   Trash2, Plus, WashingMachine, Wind, ImagePlus, X, Pencil, Tag, Coins, Banknote,
+  Globe, Facebook, Instagram, Twitter, Linkedin,
 } from "lucide-react";
 import { TopAppBar } from "@/components/ui/top-app-bar";
 import { Button } from "@/components/ui/button";
@@ -58,6 +59,23 @@ type DayHours = { day: string; startTime: string; endTime: string };
 const newMachineUid = () => Math.random().toString(36).slice(2);
 const EMPTY_MACHINE = (): NewMachine => ({ uid: newMachineUid(), type: "washer", capacity: "", price: "", duration: "" });
 
+function isValidUrl(value: string): boolean {
+  try {
+    new URL(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export interface SocialLinksFormValues {
+  website: string;
+  facebook: string;
+  instagram: string;
+  x: string;
+  linkedin: string;
+}
+
 export interface LaundryFormInitialData {
   establishmentName: string;
   description: string;
@@ -72,6 +90,7 @@ export interface LaundryFormInitialData {
   machines: MachineForm[];
   isOpenTwentyFourSeven: boolean;
   openingHours: DayHours[];
+  socialLinks?: Partial<SocialLinksFormValues>;
 }
 
 export interface ExistingPhoto {
@@ -98,6 +117,7 @@ interface LaundryFormValues {
   selectedPaymentMethods: string[];
   machines: MachineForm[];
   isOpenTwentyFourSeven: boolean;
+  socialLinks: SocialLinksFormValues;
   openingHours: DayHours[];
 }
 
@@ -110,6 +130,14 @@ interface LaundryFormProps {
   initialExistingPhotos?: ExistingPhoto[];
   showWiLineHelper?: boolean;
 }
+
+const EMPTY_SOCIAL_LINKS: SocialLinksFormValues = {
+  website: "",
+  facebook: "",
+  instagram: "",
+  x: "",
+  linkedin: "",
+};
 
 const DEFAULT_INITIAL_DATA: LaundryFormInitialData = {
   establishmentName: "",
@@ -124,6 +152,7 @@ const DEFAULT_INITIAL_DATA: LaundryFormInitialData = {
   machines: [],
   isOpenTwentyFourSeven: false,
   openingHours: DAYS.map((d) => ({ day: d.value, ...DEFAULT_HOURS })),
+  socialLinks: EMPTY_SOCIAL_LINKS,
 };
 
 export function LaundryForm({
@@ -187,6 +216,7 @@ export function LaundryForm({
       machines: initialData.machines,
       isOpenTwentyFourSeven: initialData.isOpenTwentyFourSeven,
       openingHours: initialData.openingHours.length > 0 ? initialData.openingHours : DAYS.map((d) => ({ day: d.value, ...DEFAULT_HOURS })),
+      socialLinks: { ...EMPTY_SOCIAL_LINKS, ...initialData.socialLinks },
     },
   });
 
@@ -790,6 +820,16 @@ export function LaundryForm({
       isOpenTwentyFourSeven: data.isOpenTwentyFourSeven,
     };
 
+    const socialLinksPayload: Record<string, string> = {};
+    for (const [key, value] of Object.entries(data.socialLinks)) {
+      if (typeof value === "string" && value.trim() !== "") {
+        socialLinksPayload[key] = value.trim();
+      }
+    }
+    if (Object.keys(socialLinksPayload).length > 0) {
+      payload.socialLinks = socialLinksPayload;
+    }
+
     setIsSubmitting(true);
     try {
       await onSubmit({
@@ -1238,6 +1278,42 @@ export function LaundryForm({
             className="hidden"
             onChange={handlePhotoAdd}
           />
+        </section>
+
+        {/* ── Liens externes ── */}
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-bold">{t("professionalLaundryForm.sections.socialLinks")}</h2>
+          <p className="text-sm text-muted-foreground">{t("professionalLaundryForm.socialLinks.sectionTitle")}</p>
+
+          {(
+            [
+              { key: "website",   Icon: Globe,    label: t("professionalLaundryForm.socialLinks.website") },
+              { key: "facebook",  Icon: Facebook,  label: t("professionalLaundryForm.socialLinks.facebook") },
+              { key: "instagram", Icon: Instagram, label: t("professionalLaundryForm.socialLinks.instagram") },
+              { key: "x",        Icon: Twitter,   label: t("professionalLaundryForm.socialLinks.x") },
+              { key: "linkedin",  Icon: Linkedin,  label: t("professionalLaundryForm.socialLinks.linkedin") },
+            ] as const
+          ).map(({ key, Icon, label }) => (
+            <Field key={key}>
+              <FieldLabel htmlFor={`socialLinks.${key}`}>
+                <span className="inline-flex items-center gap-2">
+                  <Icon className="size-4" aria-hidden />
+                  {label}
+                </span>
+              </FieldLabel>
+              <Input
+                id={`socialLinks.${key}`}
+                type="url"
+                placeholder={t("professionalLaundryForm.socialLinks.urlPlaceholder")}
+                aria-invalid={!!errors.socialLinks?.[key]}
+                {...register(`socialLinks.${key}` as const, {
+                  validate: (v) =>
+                    !v || isValidUrl(v) || t("professionalLaundryForm.socialLinks.invalidUrl"),
+                })}
+              />
+              <FieldError>{errors.socialLinks?.[key]?.message}</FieldError>
+            </Field>
+          ))}
         </section>
 
         {submitError && <p ref={submitErrorRef} className="text-sm text-destructive">{submitError}</p>}
