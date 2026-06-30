@@ -68,6 +68,17 @@
     "general": {
       "establishmentNameLabel": "Establishment name"
     },
+    "socialLinks": {
+      "optional": "Optional",
+      "helper": "Add links to your website and social networks. Each field is optional and must be a valid URL (https://...).",
+      "invalidUrl": "Please enter a valid URL starting with http:// or https://.",
+      "wrongDomain": "This link must point to an official {{network}} domain.",
+      "website": "Website",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "x": "X (Twitter)",
+      "linkedin": "LinkedIn"
+    },
     "address": {
       "fullAddressLabel": "Full address",
       "fullAddressPlaceholder": "123 Rue de la Republique, 75001 Paris",
@@ -101,6 +112,7 @@
     "sections": {
       "wiline": "WI-LINE Integration",
       "general": "General Information",
+      "socialLinks": "External links",
       "machines": "Machine List",
       "services": "Services",
       "paymentMethods": "Payment methods",
@@ -115,6 +127,17 @@
     },
     "submit": {
       "genericError": "An error occurred."
+    }
+  },
+  "laundryDetail": {
+    "socialLinks": {
+      "title": "Social networks",
+      "ariaLabel": "{{network}} (new tab)",
+      "website": "Website",
+      "facebook": "Facebook",
+      "instagram": "Instagram",
+      "x": "X (Twitter)",
+      "linkedin": "LinkedIn"
     }
   },
   "home": {
@@ -476,6 +499,7 @@
       "invalid_laundromat_closure": "The laundry opening hours are invalid",
       "invalid_laundromat_equipment": "The machine information is invalid",
       "invalid_laundromat_media": "The laundry media is invalid",
+      "invalid_social_url": "An external link is invalid or does not point to an official domain.",
       "invalid_credentials": "Incorrect email or password",
       "invalid_status": "Invalid status",
       "reason_required_for_refusal": "A reason is required to refuse",

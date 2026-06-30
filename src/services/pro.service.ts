@@ -1,4 +1,5 @@
 import { apiFetch, API_BASE_URL } from "./api";
+import { type SocialLinks } from "@/types/laundry";
 
 export interface ProLaundry {
   id: number;
@@ -6,6 +7,7 @@ export interface ProLaundry {
   description: string | null;
   contactEmail: string | null;
   contactPhone: string | null;
+  socialLinks: SocialLinks;
   wiLineReference: string | null;
   status: "pending" | "validated" | "refused";
   address: {
@@ -52,6 +54,7 @@ export interface CreateLaundryPayload {
   country?: string;
   contactEmail?: string;
   contactPhone?: string;
+  socialLinks?: SocialLinks;
   wiLineClientCode?: string;
   services: string[];
   paymentMethods: string[];
