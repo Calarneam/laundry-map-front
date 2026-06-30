@@ -101,11 +101,17 @@
     "sections": {
       "wiline": "Intégration WI-LINE",
       "general": "Informations Générales",
+      "socialLinks": "Liens sociaux",
       "machines": "Liste des Machines",
       "services": "Services",
       "paymentMethods": "Moyens de paiement",
       "schedule": "Horaires",
       "photos": "Photos"
+    },
+    "socialLinks": {
+      "optional": "Optionnel",
+      "placeholder": "URL {{label}}",
+      "invalidUrl": "Le lien {{label}} n'est pas valide."
     },
     "page": {
       "addTitle": "Ajouter une laverie",
@@ -160,6 +166,12 @@
     "loadError": "Impossible de charger les laveries.",
     "retry": "Réessayer",
     "empty": "Aucune laverie trouvée."
+  },
+  "laundryDetail": {
+    "socialLinks": {
+      "ariaLabel": "Liens sociaux de la laverie",
+      "openLink": "Ouvrir {{label}}"
+    }
   },
   "accessibility": {
     "videoBackground": "Vidéo d'arrière-plan montrant une laverie automatique",
@@ -476,6 +488,9 @@
       "invalid_laundromat_closure": "Les horaires de la laverie sont invalides",
       "invalid_laundromat_equipment": "Les informations des machines sont invalides",
       "invalid_laundromat_media": "Les médias de la laverie sont invalides",
+      "invalid_social_link": "Un lien social est invalide",
+      "invalid_social_link_type": "Le type de lien social est invalide",
+      "duplicate_social_link_type": "Un type de lien social est renseigné plusieurs fois",
       "invalid_credentials": "Email ou mot de passe incorrect",
       "invalid_status": "Statut invalide",
       "reason_required_for_refusal": "Un motif est requis pour refuser",

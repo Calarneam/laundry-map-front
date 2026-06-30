@@ -15,7 +15,10 @@ import { Switch } from "@/components/ui/switch";
 import { proService, type CreateLaundryPayload } from "@/services/pro.service";
 import { geocodingService, type GeocodingSuggestion } from "@/services/geocoding.service";
 import { referenceDataService } from "@/services/reference-data.service";
+import { getSocialLinkIcon } from "@/components/ui/social-links";
+import { translateApiError } from "@/lib/translateApiError";
 import { cn } from "@/lib/utils";
+import type { SocialLinkType } from "@/types/laundry";
 
 const DEFAULT_SERVICE_ICON = Tag;
 const SERVICE_ICON_BY_NAME: Record<string, typeof Wifi> = {
@@ -54,6 +57,7 @@ const DEFAULT_HOURS = { startTime: "07:00", endTime: "22:00" };
 type MachineForm = { type: "washer" | "dryer"; capacity: string; price: string; duration: string };
 type NewMachine = MachineForm & { uid: string };
 type DayHours = { day: string; startTime: string; endTime: string };
+type SocialLinkForm = { type: string; url: string };
 
 const newMachineUid = () => Math.random().toString(36).slice(2);
 const EMPTY_MACHINE = (): NewMachine => ({ uid: newMachineUid(), type: "washer", capacity: "", price: "", duration: "" });
@@ -69,6 +73,7 @@ export interface LaundryFormInitialData {
   contactPhone?: string;
   selectedServices: string[];
   selectedPaymentMethods: string[];
+  socialLinks: SocialLinkForm[];
   machines: MachineForm[];
   isOpenTwentyFourSeven: boolean;
   openingHours: DayHours[];
@@ -96,6 +101,7 @@ interface LaundryFormValues {
   wiLineClientCode: string;
   selectedServices: string[];
   selectedPaymentMethods: string[];
+  socialLinks: SocialLinkForm[];
   machines: MachineForm[];
   isOpenTwentyFourSeven: boolean;
   openingHours: DayHours[];
@@ -121,10 +127,29 @@ const DEFAULT_INITIAL_DATA: LaundryFormInitialData = {
   wiLineClientCode: "",
   selectedServices: [],
   selectedPaymentMethods: [],
+  socialLinks: [],
   machines: [],
   isOpenTwentyFourSeven: false,
   openingHours: DAYS.map((d) => ({ day: d.value, ...DEFAULT_HOURS })),
 };
+
+function createRegexFromBackendPattern(pattern: string): RegExp | null {
+  const trimmed = pattern.trim();
+  if (!trimmed) return null;
+
+  try {
+    if (trimmed.startsWith("/")) {
+      const lastSlashIndex = trimmed.lastIndexOf("/");
+      if (lastSlashIndex > 0) {
+        return new RegExp(trimmed.slice(1, lastSlashIndex), trimmed.slice(lastSlashIndex + 1));
+      }
+    }
+
+    return new RegExp(trimmed);
+  } catch {
+    return null;
+  }
+}
 
 export function LaundryForm({
   title,
@@ -138,8 +163,10 @@ export function LaundryForm({
   const { t, i18n } = useTranslation();
   const [availableServices, setAvailableServices] = useState<string[]>([]);
   const [availablePaymentMethods, setAvailablePaymentMethods] = useState<string[]>([]);
+  const [availableSocialLinkTypes, setAvailableSocialLinkTypes] = useState<SocialLinkType[]>([]);
   const [servicesLoading, setServicesLoading] = useState(true);
   const [paymentMethodsLoading, setPaymentMethodsLoading] = useState(true);
+  const [socialLinkTypesLoading, setSocialLinkTypesLoading] = useState(true);
   const formRef = useRef<HTMLFormElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const submitErrorRef = useRef<HTMLParagraphElement>(null);
@@ -184,6 +211,7 @@ export function LaundryForm({
       wiLineClientCode: initialData.wiLineClientCode,
       selectedServices: initialData.selectedServices,
       selectedPaymentMethods: initialData.selectedPaymentMethods,
+      socialLinks: initialData.socialLinks,
       machines: initialData.machines,
       isOpenTwentyFourSeven: initialData.isOpenTwentyFourSeven,
       openingHours: initialData.openingHours.length > 0 ? initialData.openingHours : DAYS.map((d) => ({ day: d.value, ...DEFAULT_HOURS })),
@@ -231,6 +259,38 @@ export function LaundryForm({
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    referenceDataService
+      .listSocialLinkTypes()
+      .then((types) => {
+        if (cancelled) return;
+        setAvailableSocialLinkTypes(types);
+
+        const currentLinks = getValues("socialLinks") ?? [];
+        const currentByType = new Map(currentLinks.map((link) => [link.type, link.url]));
+        setValue(
+          "socialLinks",
+          types.map((type) => ({
+            type: type.code,
+            url: currentByType.get(type.code) ?? "",
+          })),
+          { shouldDirty: false, shouldValidate: false },
+        );
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setAvailableSocialLinkTypes([]);
+      })
+      .finally(() => {
+        if (cancelled) return;
+        setSocialLinkTypesLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [getValues, setValue]);
 
   const { fields: machineFields, append: appendMachine, remove: removeMachine, update: updateMachine } = useFieldArray({
     control,
@@ -780,6 +840,12 @@ export function LaundryForm({
       ...(data.wiLineClientCode.trim() && { wiLineClientCode: data.wiLineClientCode.trim() }),
       services: data.selectedServices,
       paymentMethods: data.selectedPaymentMethods,
+      socialLinks: (data.socialLinks ?? [])
+        .map((link) => ({
+          type: link.type,
+          url: link.url.trim(),
+        }))
+        .filter((link) => link.type && link.url),
       machines: data.machines.map((m) => ({
         type: m.type,
         capacity: parseInt(m.capacity, 10),
@@ -798,7 +864,7 @@ export function LaundryForm({
         keptExistingPhotoIds: existingPhotos.map((photo) => photo.id),
       });
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : t("professionalLaundryForm.submit.genericError"));
+      setSubmitError(translateApiError(t, error, "professionalLaundryForm.submit.genericError"));
       requestAnimationFrame(() => {
         submitErrorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       });
@@ -993,6 +1059,56 @@ export function LaundryForm({
             />
           </Field>
         </section>
+
+        {(socialLinkTypesLoading || availableSocialLinkTypes.length > 0) && (
+          <section className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-bold">{t("professionalLaundryForm.sections.socialLinks")}</h2>
+              <span className="text-xs font-medium text-primary">{t("professionalLaundryForm.socialLinks.optional")}</span>
+            </div>
+
+            {socialLinkTypesLoading ? (
+              <div className="flex items-center justify-center rounded-xl border border-border py-4">
+                <Spinner className="size-5 text-primary" />
+              </div>
+            ) : (
+              <div className="grid gap-3 md:grid-cols-2">
+                {availableSocialLinkTypes.map((type, index) => {
+                  const Icon = getSocialLinkIcon(type.code);
+                  const regex = createRegexFromBackendPattern(type.validationRegex);
+
+                  return (
+                    <Field key={type.code}>
+                      <FieldLabel htmlFor={`social-link-${type.code}`} className="flex items-center gap-2">
+                        <Icon className="size-4 text-muted-foreground" aria-hidden />
+                        {type.label}
+                      </FieldLabel>
+                      <input
+                        type="hidden"
+                        value={type.code}
+                        {...register(`socialLinks.${index}.type` as const)}
+                      />
+                      <Input
+                        id={`social-link-${type.code}`}
+                        type="url"
+                        placeholder={t("professionalLaundryForm.socialLinks.placeholder", { label: type.label })}
+                        aria-invalid={!!errors.socialLinks?.[index]?.url}
+                        {...register(`socialLinks.${index}.url` as const, {
+                          validate: (value) => {
+                            const url = value.trim();
+                            if (!url || !regex) return true;
+                            return regex.test(url) || t("professionalLaundryForm.socialLinks.invalidUrl", { label: type.label });
+                          },
+                        })}
+                      />
+                      <FieldError>{errors.socialLinks?.[index]?.url?.message}</FieldError>
+                    </Field>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
 
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-bold">{t("professionalLaundryForm.sections.machines")}</h2>
