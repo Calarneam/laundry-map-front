@@ -19,6 +19,7 @@ import { ModalDirections } from "@/components/ui/modal-directions";
 import { ImageViewer } from "@/components/ui/image-viewer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { SocialLinks } from "@/components/ui/social-links";
 import { laundryService } from "@/services/laundry.service";
 import { userService } from "@/services/user.service";
 import { reviewService } from "@/services/review.service";
@@ -472,6 +473,13 @@ export default function LaundryDetailPage() {
               {laundry?.address && (
                 <p className="mt-1 text-sm text-muted-foreground">{laundry.address}</p>
               )}
+
+              <SocialLinks
+                links={laundry?.socialLinks}
+                className="mt-3"
+                ariaLabel={t("laundryDetail.socialLinks.ariaLabel")}
+                getLinkAriaLabel={(label) => t("laundryDetail.socialLinks.openLink", { label })}
+              />
 
               {/* Description — masquée si vide (RG0005) */}
               {laundry?.description && (

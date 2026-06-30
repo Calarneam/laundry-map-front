@@ -1,4 +1,5 @@
 import { apiFetch, API_BASE_URL } from "./api";
+import type { SocialLink } from "@/types/laundry";
 
 export interface ProLaundry {
   id: number;
@@ -39,6 +40,7 @@ export interface ProLaundry {
   }[];
   isOpenTwentyFourSeven: boolean;
   photos: { id: number; url: string; name: string; description: string }[];
+  socialLinks: SocialLink[];
 }
 
 export interface CreateLaundryPayload {
@@ -58,6 +60,7 @@ export interface CreateLaundryPayload {
   machines: { type: string; capacity: number; price: number; duration: number }[];
   openingHours: { day: string; startTime: string; endTime: string }[];
   isOpenTwentyFourSeven: boolean;
+  socialLinks?: Array<{ type: string; url: string }>;
   keepPhotoIds?: number[];
 }
 

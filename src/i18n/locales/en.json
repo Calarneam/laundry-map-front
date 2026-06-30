@@ -101,11 +101,17 @@
     "sections": {
       "wiline": "WI-LINE Integration",
       "general": "General Information",
+      "socialLinks": "Social links",
       "machines": "Machine List",
       "services": "Services",
       "paymentMethods": "Payment methods",
       "schedule": "Opening hours",
       "photos": "Photos"
+    },
+    "socialLinks": {
+      "optional": "Optional",
+      "placeholder": "{{label}} URL",
+      "invalidUrl": "The {{label}} link is invalid."
     },
     "page": {
       "addTitle": "Add a laundromat",
@@ -160,6 +166,12 @@
     "loadError": "Failed to load laundries.",
     "retry": "Retry",
     "empty": "No laundry found."
+  },
+  "laundryDetail": {
+    "socialLinks": {
+      "ariaLabel": "Laundry social links",
+      "openLink": "Open {{label}}"
+    }
   },
   "accessibility": {
     "videoBackground": "Background video showing an automatic laundry facility",
@@ -476,6 +488,9 @@
       "invalid_laundromat_closure": "The laundry opening hours are invalid",
       "invalid_laundromat_equipment": "The machine information is invalid",
       "invalid_laundromat_media": "The laundry media is invalid",
+      "invalid_social_link": "A social link is invalid",
+      "invalid_social_link_type": "The social link type is invalid",
+      "duplicate_social_link_type": "A social link type is filled more than once",
       "invalid_credentials": "Incorrect email or password",
       "invalid_status": "Invalid status",
       "reason_required_for_refusal": "A reason is required to refuse",

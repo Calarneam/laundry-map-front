@@ -43,6 +43,10 @@ const buildInitialData = (laundry: ProLaundry): LaundryFormInitialData => {
     contactPhone: laundry.contactPhone ?? "",
     selectedServices: laundry.services,
     selectedPaymentMethods: laundry.paymentMethods ?? [],
+    socialLinks: (laundry.socialLinks ?? []).map((link) => ({
+      type: link.type,
+      url: link.url,
+    })),
     machines: laundry.machines.map((m) => ({
       type: m.type,
       capacity: String(m.capacity),

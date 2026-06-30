@@ -32,6 +32,7 @@ export interface Laundry {
   rating?: number;
   ratingCount?: number;
   isLive?: boolean;
+  socialLinks?: SocialLink[];
 }
 
 export interface ExceptionalClosure {
@@ -52,6 +53,20 @@ export interface LaundryDetail extends Laundry {
   weekSchedule?: WeekSchedule;
   machines?: MachineInfo[];
   exceptionalClosures?: ExceptionalClosure[];
+}
+
+export interface SocialLink {
+  id?: number;
+  type: string;
+  label?: string;
+  url: string;
+}
+
+export interface SocialLinkType {
+  id: number;
+  code: string;
+  label: string;
+  validationRegex: string;
 }
 
 export type LaundrySort = "distance" | "name" | "rating";
